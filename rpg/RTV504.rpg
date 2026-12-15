@@ -1,0 +1,487 @@
+      ***********************************************************
+      *          *COMPANY*          SOFTWARE DEVELOPMENT        *
+      *---------------------------------------------------------*
+      * PROGRAM NAME:  RTV504                                   *
+      * TITLE       :  RTV SEARCH SCREEN                        *
+      * AUTHOR      :  *REDACTED*                                  *
+      * START DATE  :  05/07/92                                 *
+      * ----------------  PROGRAM FUNCTION  ------------------- *
+      * AS-PER: MICHAEL DAVIS                                   *
+      * RTV SCREEN SEARCH  PROJECT-373                          *
+      *                                                         *
+      * PROJECT#                                                *
+      ***********************************************************
+      * MODIFICATION LOGS                                       *
+      *---------------------------------------------------------*
+      *  Mod #      |  Name    | Comments                       *
+      *---------------------------------------------------------*
+      *3802 12/13/94|G. THOMAS | Modified to calculate freight  *
+      *             |          | base upon RTVTYP               *
+      *---------------------------------------------------------*
+      *4968 10/13/95|...AXG....| CHANGED RTV NUMBER FIELD FROM  *
+      *             |          | NUMERIC TO CHARACTER. (INYNUM) *
+      *---------------------------------------------------------*
+      *4995 10/17/95|...AXG....| 1-CHANGED PARMS FIELDS BETWEEN *
+      *             |          |   RTV580S AND RTV504 ALL FROM  *
+      *             |          |   NUMERIC TO CHARACTER.        *
+      *             |          | 2-CHANGED PROGRAM SO THAT DTL  *
+      *             |          |   IS DISPLAYED IMMEDIATELY     *
+      *             |          |   AFTER SELECTION IS MADE FROM *
+      *             |          |   RTV SEARCH SCREEN.           *
+      *---------------------------------------------------------*
+      *7487 02/02/98....WXS....| YEAR 2000 UPDATE.              *
+      *---------------------------------------------------------*
+      *10025  2000-03-14  *REDACTED*  ADD ADDITIONAL NOTES         *
+      *---------------------------------------------------------*
+      *STONE  2002-05-21  KXK   EXPAND LOC TO 4/0 IN RTVNOT
+      *---------------------------------------------------------*
+      *   DATE MODIFIED.: 2002-05-30
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   WHSRADPF
+      ***********************************************************
+      *  09/23/2002 |..*REDACTED*..| ADDED NEW FREIGHT CODES        *
+      *             |          |  SEARCH FOR 20923              *
+      *---------------------------------------------------------*
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 03/27/2003                                 |*
+      *   PROJECT NAME..: EXW030320                                  |*
+      *   MODIFIED BY...: EXW                                        |*
+      *   DESCRIPTION...: Add RTVTYP 'P' (Destroy/Do Not Return).    |*
+      *                   Will be treated the same as 'J'.           |*
+      *                                                               *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 01/26/2004                                 |*
+      *   PROJECT NAME..: UPCCONVJDA                                 |*
+      *   MODIFIED BY...: EXW                                        |*
+      *   DESCRIPTION...: Sunrise 2005 - UPC Expansion               |*
+      *                   Modified the display screen also.          |*
+      *                                                               *
+      *  DXM40729   08/20/2004  GXF  Recompile due to changes into
+      *                              INVPCD
+      *===============================================================*
+     FRTV504FMCF  E                    WORKSTN      KINFDS INFDS
+     F                                        RRN   KSFILE SCRN2
+     FMENUCTL IF  E                    DISK                           UC
+6687 FWHSRADL7IF  E           K        DISK
+     FRTVHDR  IF  E           K        DISK
+     FRTVDTLZ1IF  E           K        DISK
+     FINVPCDL1IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+0025 FRTVNOT  IF  E           K        DISK
+     FTBLFLD  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FOPTIONS IF  E           K        DISK                           UC
+     FRTVSUP  IF  E           K        DISK                                    |
+     E                    TM1     1   3 10
+     I**
+     IRRTVDTL
+     I              RTVFLC                          DTLFLC
+     I              RTVVND                          DTLVND
+     I              RTVNUM                          DTLNUM
+     I            DS
+     I                                        1  30 RTVAPB
+     I                                        1   1 POTYPE
+     I                                        2   7 PO#
+     I                                        8  16 RCVNO
+     IINFDS       DS
+     I                                    B 378 3790SFLLOC
+     C*****************************************************************
+     C*
+     C           *LIKE     DEFN RTVNUM    INXNUM
+     C                     Z-ADD0         INXFLC
+4968 C*****************    Z-ADD0         INYNUM           D-AXG
+4968 C                     MOVE *BLANKS   INYNUM           A-AXG
+     C                     MOVEL*ALL'0'   INXNUM
+     C                     MOVEL*ALL'0'   INYNUM
+     C*
+     C                     Z-ADD11        SCRNSZ  30       SCREEN SIZE
+     C*
+     C                     OPEN MENUCTL                    OPEN AND
+     C           1         CHAINMENUCTL              98    READ ONCE
+     C                     CLOSEMENUCTL                    ONLY-TITLES
+     C*
+     C                     OPEN OPTIONS
+6687 C           1446      CHAINOPTIONS              99
+6687 C                     Z-ADDCTLQNV    AVGWT   52
+     C*
+6687 C           1447      CHAINOPTIONS              99
+6687 C                     Z-ADDCTLQNV    AVGCS   52
+     C                     CLOSEOPTIONS
+     C*
+     C           START     TAG                             START
+4995 C   20                GOTO BEGIN                      A-AXG
+     C                     WRITESCRN3                      BOTTOM/SCRN
+     C                     EXFMTSCRN1                      SCRN1/CNTRL
+     C   KC                GOTO END                        CMD 03-END
+     C*
+     C   KG                DO                              CMD-07 PRINT
+     C           RTVNUM    CABEQ*BLANKS   START
+     C           RTVFLC    CABEQ*ZEROS    START
+     C                     CALL 'RTV504CL'                 RE-PRINT
+     C                     PARM           RTVNUM
+     C                     PARM           RTVFLC
+     C                     GOTO START
+     C                     END
+     C*
+     C                     Z-ADDSFLLOC    SFSTRT           START DISPLY
+     C*-------------------------------------------------------
+     C*
+     C* NEW SEARCH FIELD ENTERED?
+     C*
+     C* INDICATOR 02 - ONE OR MORE FIELDS ON SCRN1 CHANGED.
+     C*
+4995 C           BEGIN     TAG                             A-AXG
+     C*
+     C           *IN02     IFEQ *ON                        02 = CHG ON SCR
+     C           *IN20     OREQ *ON                        02 = CHG ON SCR
+     C                     EXSR NEWOPT                     RESET FILE
+     C                     SETOF                     20
+     C                     GOTO START
+     C                     END
+     C*-------------------------------------------------------
+     C* ROLLUP KEY ACTIVATED, LOAD NEXT PAGE
+     C*
+     C* INDICATOR 03 MEANS THE ROLLUP KEY WAS PRESSED AND SUB-FILE
+     C* WAS FULL, THEREFORE, FILL UP ANOTHER SUBFILE PAGE.
+     C*
+     C   03                DO
+     C                     EXSR LDSFLE
+     C                     GOTO START
+     C                     END
+     C*
+     C* INDICATOR 04 - RTV SEARCH
+     C*
+     C   04                DO                                          SCR
+     C                     CALL 'RTV580S'
+4995 C**                   PARM           PARM1   80       D-AXG
+4995 C**                   PARM           PARM2   60       D-AXG
+4995 C**                   PARM           PARM3   30       D-AXG
+     C*
+4995 C                     PARM           PARM1   8        A-AXG
+4995 C                     PARM           PARM2   6        A-AXG
+4995 C                     PARM           PARM3   4        A-AXG
+     C*
+     C                     MOVE PARM1     INYNUM
+     C                     MOVE PARM1     INXNUM
+     C                     MOVE PARM2     RTVVND
+     C                     MOVE PARM3     INXFLC
+     C                     SETON                     20
+     C                     GOTO START
+     C                     END
+     C*
+     C*
+     C*-------------------------------------------------------
+     C* SEE IF THERE WAS A SELECTION (IF SUBFILE NOT EMPTY)
+     C                     GOTO START                       NO DETAIL
+     C*-------------------------------------------------------
+     C*
+     C           END       TAG
+     C                     SETON                     LR
+     C                     RETRN
+     C*****************************************************************
+     C* A NEW SELECTION OPTION WAS SPECIFIED SO GO AND REDISPLAY THE
+     C* SUBFILE
+     C*
+     C           NEWOPT    BEGSR
+     C*
+     C                     Z-ADD0         RRN     50
+     C                     Z-ADD0         SAVRRN  50
+     C*
+     C                     MOVEL*BLANKS   RTVAPB
+     C                     MOVEL*BLANKS   RTVRA#
+     C                     MOVEL*BLANKS   STRNAM
+     C                     Z-ADD0         RTVSDT
+     C                     Z-ADD0         RTVVND
+     C                     MOVEL*BLANKS   ASNAME
+     C                     MOVEL*BLANKS   RTVTYP
+     C                     MOVEL*BLANKS   TYPDSC
+     C                     MOVEL*BLANKS   STSDSC
+0025 C                     CLEARRTVINS
+     C*
+7487 C**                   Z-ADD0         #TOQTY  60
+7487 C                     Z-ADD0         #TOQTY  80
+     C                     Z-ADD0         #RTOT   92
+7487 C**                   Z-ADD0         #SBTOT  92
+7487 C                     Z-ADD0         #SBTOT 112
+7487 C**                   Z-ADD0         #FRTOT  92
+7487 C                     Z-ADD0         #FRTOT 112
+7487 C**                   Z-ADD0         #FTOT   92
+7487 C                     Z-ADD0         #FTOT  112
+     C*
+     C                     SETON                     50    CLEAR SUBFILE
+     C                     WRITESCRN1
+     C                     SETOF                     505155
+     C*
+     C************* * * ******************
+     C* KEY LIST FOR RTVTYP DESCRIPTION  *
+     C*
+     C           KRTVD     KLIST
+     C                     KFLD           FIELD
+     C                     KFLD           TYPE
+     C*
+     C           SUPKEY    KLIST                                               |
+     C                     KFLD           RTVFLC                               |
+     C                     KFLD           RTVNUM                               |
+     C**
+     C************* * * ******************
+     C* KEY LIST FOR RTVTYP DESCRIPTION  *
+     C*
+     C           RTVKEY    KLIST
+     C                     KFLD           INXFLC
+     C                     KFLD           INXNUM
+     C*
+     C                     MOVE INYNUM    INXNUM           NUM TO ALPHA
+     C*
+     C* SET THE FILE AT THE INPUTTED RECORD
+     C*
+     C* RTV HEADER RECORD
+     C*
+     C           RTVKEY    CHAINRTVHDR               99    NOT ON FILE
+     C           *IN99     CABEQ'1'       ENDOPT
+     C           SUPKEY    CHAINRRTVSUP              77
+     C   77      *NOKEY    CLEARRRTVSUP
+     C*
+0025 C                     CLEARNTNOT
+0025 C           SUPKEY    CHAINRRTVNOT              49
+     C*
+     C*  CONVERT DATES TO MM/DD/YY
+     C*
+7487 C**         RTVSDT    MULT 100.0001  RTVSDT
+7487 C           RTVSDT    MULT 10000.0001RTVSDT
+     C*
+     C* CHAIN TO APSUPP BY RTV VENDOR TO GET VENDOR NAME
+     C*
+     C           RTVVND    CHAINAPSUPP               98
+     C*
+     C* CHAIN TO TBLSTR BY RTV STORE TO GET STORE NAME
+     C*
+     C           RTVFLC    CHAINTBLSTR               98
+     C*
+     C* CHAIN TO TBLFLD BY RTV TYPE TO GET REASON FOR RETURN
+     C*
+     C                     MOVE 'RTVTYP'  FIELD   6
+     C                     MOVELRTVTYP    TYPE    6
+     C           KRTVD     CHAINTBLFLD               98
+     C  N98                MOVELTBLDSC    TYPDSC
+     C*
+     C* CHAIN TO TBLFLD BY RTV TYPE TO GET STATUS FOR RETURN
+     C*
+     C                     MOVE 'RTVSTS'  FIELD   6
+     C                     MOVELRTVSTS    TYPE    6
+     C           KRTVD     CHAINTBLFLD               98
+     C  N98                MOVELTBLDSC    STSDSC
+     C*
+     C           RTVKEY    SETLLRTVDTLZ1
+     C**
+     C*
+     C** IF A VOID RTV THEN MAKE RTVCST NEGATIVE WHEN DETAIL IS READ
+     C*
+     C                     SETOF                     2526
+     C           RTVSTS    IFEQ 'V'
+     C                     SETON                     25
+     C                     END
+     C*
+     C* IF TYPE C 0R E DO NOT CHARGE FRT
+     C*
+     C           RTVTYP    IFEQ 'C'
+     C           RTVTYP    OREQ 'E'
+20923C           RTVTYP    OREQ 'J'
+20923C           RTVTYP    OREQ 'K'
+20923C           RTVTYP    OREQ 'M'
+20923C           RTVTYP    OREQ 'O'
+EXW  C           RTVTYP    OREQ 'P'
+     C                     SETON                     26
+     C                     END
+     C*
+     C*    LOAD ONE PAGE OF SUBFILE
+     C*
+     C                     EXSR LDSFLE
+     C*
+     C           ENDOPT    ENDSR
+     C********************************************************************
+     C* LDSFLE - LOAD ONE PAGE OF SUBFILE.                               *
+     C********************************************************************
+     C           LDSFLE    BEGSR
+     C*
+     C                     Z-ADDSAVRRN    RRN
+     C******     1         DO   SCRNSZ                     LVL-01
+     C*
+     C*****      READER    TAG
+     C*******              SETOF                     55
+     C           RTVKEY    CHAINRTVDTLZ1             55
+     C           *IN55     DOWEQ'0'                        LVL-02 55
+     C*
+     C           INUMBR    CABEQ0         READER
+     C           RTVFLC    CABNEDTLFLC    READER
+     C           RTVVND    CABNEDTLVND    READER
+     C**
+     C*  GET SKU DESC, SIZE AND CALC COST
+     C**
+     C                     MOVEL*BLANKS   IDESCR
+     C           INUMBR    CHAININVMST               98
+     C                     MOVELIDESCR    #DESCR 17
+     C           INUMBR    CHAININVPCDL1             98
+     C                     MOVELIMLAB1    #IMLAB 10
+     C*
+     C           *IN25     IFEQ '1'                        LVL-03
+     C           RTVCST    MULT -1        RTVCST
+     C           RTVROU    MULT -1        RTVROU
+     C                     END                             END-03
+     C*
+     C* GET EXTENDED COST AND RETAIL
+     C*
+7487 C**         RTVQTY    MULT RTVCST    #ECST   82H
+7487 C           RTVQTY    MULT RTVCST    #ECST  102H
+7487 C**                   Z-ADDRTVCST    #RTCST  82
+7487 C                     Z-ADDRTVCST    #RTCST 102
+7487 C**         RTVQTY    MULT RTVROU    #ERTL   82H
+JXF  C***HALF ADJUST HAS NO MEANING IN THIS SPECIFICATION. RMV HALF ADJ
+7487 C           RTVQTY    MULT RTVROU    #ERTL  102
+     C**
+     C* ACCUM COST AND RETAIL TOTALS
+     C*
+7487 C**                   ADD  RTVQTY    #TOQTY  60
+7487 C                     ADD  RTVQTY    #TOQTY  80
+     C                     ADD  #ERTL     #RTOT   92
+7487 C**                   ADD  #ECST     #SBTOT  92
+7487 C                     ADD  #ECST     #SBTOT 112
+     C*
+     C*
+     C* ACCUM FREIGHT TOTAL
+     C*
+ GXT C           RTVTYP    IFEQ 'A'                        LVL-03
+  |  C           RTVTYP    OREQ 'C'
+  |  C           RTVTYP    OREQ 'E'
+20923C           RTVTYP    OREQ 'J'
+20923C           RTVTYP    OREQ 'L'
+20923C           RTVTYP    OREQ 'N'
+EXW  C           RTVTYP    OREQ 'P'
+  |  C**7487     #ECST     MULT .05       #FRT    72H
+7487 C           #ECST     MULT .05       #FRT    92H
+  |  C**7487               ADD  #FRT      #FRTOT  92
+7487 C                     ADD  #FRT      #FRTOT 112
+  |  C                     END                             END-03
+  |   *
+  |  C           RTVTYP    IFEQ 'B'                        LVL-03
+  |  C           RTVTYP    OREQ 'D'
+  |  C           RTVTYP    OREQ 'F'
+6811 C           RTVTYP    OREQ 'I'
+20923C           RTVTYP    OREQ 'K'
+20923C           RTVTYP    OREQ 'M'
+20923C           RTVTYP    OREQ 'O'
+  |  C**7487     #ECST     MULT .10       #FRT    72H
+7487 C           #ECST     MULT .10       #FRT    92H
+  |  C**7487               ADD  #FRT      #FRTOT  92
+7487 C                     ADD  #FRT      #FRTOT 112
+  |  C                     END                             END-03
+ GXT C*
+     C  N51                SETON                     51
+     C                     ADD  1         RRN
+     C*
+     C                     WRITESCRN2
+     C*                    END                             END-02
+     C           READER    TAG
+     C*
+STONEC                     Z-ADDINXFLC    INXFL3  30
+     C           RTVKEY    READERTVDTLZ1                 55
+     C                     END                             END-01
+     C*
+     C* TOTALS
+     C*
+     C           *IN55     IFEQ '1'                        LVL-02
+     C           1         DO   3         X       20       LVL-03
+     C                     ADD  1         RRN
+     C                     Z-ADD0         IUPC
+     C                     MOVE *BLANKS   #DESCR
+     C                     MOVE *BLANKS   #IMLAB
+     C                     MOVE TM1,X     #IMLAB
+     C                     Z-ADD0         RTVQTY
+     C                     Z-ADD0         #RTCST
+     C*-------------------------------------------------------
+     C           X         IFEQ 1                          LVL-04
+     C                     Z-ADD#TOQTY    RTVQTY
+     C                     Z-ADD#SBTOT    #ECST
+     C                     END                             END-04
+     C*-------------------------------------------------------
+     C           X         IFEQ 2                          LVL-04
+6687 C* "H" TYPES
+6687 C           RTVTYP    CASEQ'H'       HTYPE
+6687 C                     END
+     C*
+     C*  MAKE TOTAL 5.00
+     C           #FRTOT    IFLT 5.00
+     C           *IN25     ANDEQ'0'
+     C           *IN26     ANDEQ'0'
+7487 C**                   Z-ADD5.00      #FRTOT  92
+7487 C                     Z-ADD5.00      #FRTOT 112
+     C                     END
+     C*  MAKE TOTAL NE 5.00
+     C           #FRTOT    IFGT -5.00
+     C           *IN25     ANDEQ'1'
+     C           *IN26     ANDEQ'0'
+7487 C**                   Z-ADD-5.00     #FRTOT  92
+7487 C                     Z-ADD-5.00     #FRTOT 112
+     C                     END
+     C                     Z-ADD#FRTOT    #ECST
+     C                     END                             END-04
+     C*-------------------------------------------------------
+     C           X         IFEQ 3                          LVL-04
+7487 C**         #SBTOT    ADD  #FRTOT    #FTOT   92
+7487 C           #SBTOT    ADD  #FRTOT    #FTOT  112
+     C                     Z-ADD#FTOT     #ECST
+     C                     END                             END-04
+     C*-------------------------------------------------------
+     C                     WRITESCRN2
+     C                     END                             END-03
+     C                     END                             END-02
+     C*
+     C*
+     C                     Z-ADDRRN       SFSTRT
+     C                     Z-ADDRRN       SAVRRN
+     C*
+     C                     ENDSR
+6687  *****************************************************************
+ ""   * "H" TYPE RECORDS
+ ""   *****************************************************************
+ ""  C           HTYPE     BEGSR
+ ""   *
+6687 C           RADKEY    KLIST
+     C                     KFLD           RTVFLC
+6687 C                     KFLD           RCVR#
+ ""   *
+ ""  C                     CLEAR#FRTOT
+ ""  C                     CLEARHVBR
+ ""  C                     CLEARCARTNS
+ ""   *
+ ""  C                     TESTN          RCVNO      49
+ ""  C           *IN49     IFEQ '1'
+ ""   *
+6687 C                     MOVE RCVNO     RCVR#   90
+6687 C           RADKEY    CHAINRWHSRAD              21
+ ""  C           *IN21     DOWEQ'0'
+ ""   *
+ ""  C           ASVBR     IFNE HVBR
+ ""  C                     ADD  1         CARTNS  70
+ ""  C                     MOVE ASVBR     HVBR   20
+ ""  C                     END
+ ""   *
+ ""  C           RADKEY    READERWHSRAD                  21
+ ""  C                     END
+ ""   ****HALF ADJUST HAS NO MEANING IN THIS SPECIFICATION. RMV HALF AD
+ ""  C           CARTNS    MULT AVGWT     TTLWT   92
+ ""  C           TTLWT     MULT AVGCS     #FRT
+ ""  C                     ADD  #FRT      #FRTOT
+ ""   *
+ ""  C                     END
+ ""   *
+ ""  C                     ENDSR
+     C*****************************************************************
+**   TM1
+ SUB-TOTAL 1
+   FREIGHT 2
+     TOTAL 3

@@ -1,0 +1,232 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7030                                    |*
+      *   DATE CREATED..:  1996-08-13                                |*
+      *   S. R. NUMBER..:  5961                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  SHIPPING AUDIT                            |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 98-12-08                                   |*
+      *   S. R. NUMBER..: 7947                                       |*
+      *   CHANGED BY....: SXI                                        |*
+      *   DESCRIPTION...: MODS FOR MULT WHS                          |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-05-26                                 |*
+      *   S. R. NUMBER..: 8668                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: MODS FOR INCREASE SIZE OF LANE FIELD       |*
+      *
+      *   DATE MODIFIED.: 2002-04-04
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2002-07-22
+      *   S. R. NUMBER..: STRCNVJDA
+      *   CHANGED BY....: *REDACTED*             
+      *   DESCRIPTION...: REVISIT STORE 4 DIGIT.
+      *                                                               *
+      *****************************************************************
+     FRF7030FMCF  E                    WORKSTN
+     FTBLSTR  IF  E           K        DISK
+     FLANSTRL1IF  E           K        DISK
+     FSHPAUDL1IF  E           K        DISK                      A
+7947 FWHSDFT  IF  E           K        DISK
+      *****************************************************************
+     E                    ERR     1   7 19
+8668 E                    LS       9999  4
+      *****************************************************************
+     I            DS
+     I                                        1   8 DATE8
+     I                                        1   4 MMDD
+     I                                        5   8 YYYY
+     I            DS
+     I                                        1  20 INLBR
+     I                                        1   3 FOUR
+STONEI                                        7  100STR
+     I           SDS
+     I                                      244 253 WSID
+     I                                      254 263 USER
+      *****************************************************************
+     C                     CLEARINLAN
+     C                     MOVE ERR,1     ERROR
+     C           *IN50     DOUEQ'0'
+     C                     EXFMTSCRN1
+     C*
+     C           *INKA     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C                     MOVE '0'       *IN50
+     C                     CLEARERROR
+     C*
+     C           LANKEY    CHAINRLANSTR              50
+     C           *IN50     IFEQ '1'
+     C                     MOVE ERR,2     ERROR
+     C                     END
+     C                     END
+     C*
+     C                     CLEARINLBR
+     C                     MOVE ERR,3     ERROR
+     C                     EXSR LABEL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- EDIT A LABEL SCAN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LABEL     BEGSR
+     C*
+     C           1         DOUEQ2
+     C*
+     C           START     TAG
+     C                     EXFMTSCRN2
+     C*
+     C                     MOVE '0'       *IN50
+     C                     CLEARERROR
+     C*
+     C           *INKA     CABEQ'1'       ENDLBL
+     C*
+     C           FOUR      IFNE '004'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,6     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           STR       SETLLRTBLSTR                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           LS,STR    CASEQINLAN     GSCAN
+     C                     CAS            BSCAN
+     C                     END
+     C*
+     C                     END
+     C*
+     C           ENDLBL    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GOOD SCAN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GSCAN     BEGSR
+     C*
+     C           SHPKEY    SETLLRSHPAUD                  49
+     C           *IN49     IFEQ '0'
+STONEC                     Z-ADDINWHS     SAWHS
+     C                     MOVE INLAN     SALAN
+     C                     MOVE INLBR     SALBR
+     C                     MOVE LS,STR    SACLN
+     C                     MOVE USER      SAUSR
+     C                     MOVE DAT8      SADAT
+     C                     TIME           SATIM
+     C                     MOVELSATIM     HH      20
+     C           HH        IFEQ 0
+     C                     MOVEL'2359'    SATIM
+     C                     END
+     C                     WRITERSHPAUD
+     C                     END
+     C*
+     C                     EXFMTSCRN3
+     C*
+     C                     CLEARINLBR
+     C                     MOVE ERR,3     ERROR
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- BAD SCAN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           BSCAN     BEGSR
+     C*
+     C           SHPKEY    SETLLRSHPAUD                  49
+     C           *IN49     IFEQ '0'
+STONEC                     Z-ADDINWHS     SAWHS
+     C                     MOVE INLAN     SALAN
+     C                     MOVE INLBR     SALBR
+     C                     MOVE LS,STR    SACLN
+     C                     MOVE USER      SAUSR
+     C                     MOVE DAT8      SADAT
+     C                     TIME           SATIM
+     C                     MOVELSATIM     HH
+     C           HH        IFEQ 0
+     C                     MOVEL'2359'    SATIM
+     C                     END
+     C                     WRITERSHPAUD
+     C                     END
+     C*
+     C                     EXFMTSCRN4
+     C*
+     C                     CLEARINLBR
+     C                     MOVE '0'       *IN50
+     C                     MOVE ERR,3     ERROR
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           LANKEY    KLIST
+STONEC                     KFLD           INWHS
+     C                     KFLD           INLAN
+     C*
+     C           SHPKEY    KLIST
+STONEC                     KFLD           INWHS
+     C                     KFLD           INLBR
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           INWHS   40
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+7947 C           INWHS     IFNE *HIVAL
+ ""  C           INWHS     SETLLRWHSDFT                  49
+ ""  C           *IN49     IFEQ '0'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""   *
+ ""  C                     ELSE
+ ""   *
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+ ""  C                     CALL 'GETWHS'
+ ""  C                     PARM           INWHS
+ ""  C                     PARM           KILPGM  1
+ ""  C           KILPGM    IFEQ 'Y'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""  C                     ENDIF
+     C*
+     C****CHAIN WAS INWHS**********
+STONEC           INWHS     CHAINRLANSTR              21
+     C           *IN21     DOWEQ'0'
+     C                     Z-ADDLSSTR     I       40
+     C                     MOVELLSLAN     LS,I
+STONEC           INWHS     READERLANSTR                  21
+     C                     END
+     C*
+     C                     MOVE *DATE     DATE8
+     C           YYYY      CAT  MMDD:0    DAT8    8
+     C*
+     C                     ENDSR
+**
+Enter Lane Number       1
+Invalid Lane            2
+Scan *COMPANY* Label       3
+Store not Found         4
+Box in Wrong Lane       5
+Not a Ship Label        6
+Invalid Warehouse.      7

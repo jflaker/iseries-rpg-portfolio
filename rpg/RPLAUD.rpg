@@ -1,0 +1,202 @@
+      *   PROGRAM NAME..:  RPLAUD                                    |*
+      *   DATE CREATED..:  06-01-2000                                |*
+      *   S. R. NUMBER..:  10528                                     |*
+      *   WRITTEN BY....:  JXB                                       |*
+      *   DESCRIPTION...:  WRITE SUGGESTED ORDERS FROM RPLORD FILE   |*
+      *                    TO RPLAUDPF FILE UPON RELEASE AND UNPASSED|*
+      *                    *ENTRY LIST = PACALL IS PROGRAM NAME CALL
+      *                    FROM
+      *                    THIS PROGRAM WILL CALL FROM EITHER
+      *                    RP0235C/UNPASSED RPLORD OR RPL054A/RELEASE
+      *                    NO SHIP DATE FOR UNPASS ORDER
+      *
+      *                    IF SKU/STORE HAS BEEN RELEASED AND ANOTHER
+      *                    IS IN RPLORD THAT WAS UNPASSED DO NOT WRITE.
+      *                    FOR THAT WEEK.
+      *
+      **-------------------------------------------------------------**
+      * *                 PROGRAM MODIFICATIONS LOG|                  *
+      *  JXB 10752 MOD: FOR UNPASSED ORDERS RELEASED QUANTITY = 0
+      *  JXB 10830 FIX: RLDATE TO USE YEAR,PERIOD,WEEK
+      * RPLPROFREC  - Recompile due to file change.  INPROF/RPLPRF             |
+      *               Profile numbr field has been chganged from               |
+      *               from 5 to 10 bytes                                       |
+      * ------------------------------------------------------------- *
+      *      STONE  2002/03/27                                                 |
+      *JEFF FLAKER    STORE NUMBER EXPANSION                                   |
+      *               CHANGED FIELD NAME IN RPLAUDPFED                         |
+      *               (ISTORE TO EDSSTR)                                       |
+      *               FILE: RPLAUDPFED WAS CHANGED                             |
+      *      STONE 05/06/02                                                    |
+      *      KMS      CORRECTED. PARM1 CONTAINS EDSSTR FROM THE RPL0*          |
+      *               PROGRAMS. RPLAUDPF HAS ISTORE AS 4 RENAMED TO            |
+      *               TO STR4. STR4K IS THE KEY FIELD USED TO CHECK            |
+      *               RPLAUD TO SEE IF WE NEED TO WRITE THE RECORD.            |
+      *      STONE 07/09/02                                                    |
+      *      WXS      FINAL CHANGES. FILES RPLORD, RPLPRF, INVBAL            |
+      *               ALL CHANGED TO 4 DIGIT STORE.                   |
+      * ------------------------------------------------------------- *
+     FRPLORD  IF  E           K        DISK                           UC
+     FRPLPRF  IF  E           K        DISK
+     FINVBAL  IF  E           K        DISK
+     FINVCAL  IF  E           K        DISK                           UC
+STONEFRPLAUDPFIF  E           K        DISK                      A
+      * ------------------------------------------------------------- *
+10752IRRPLAUD
+10752I              SHPDAT                          DATSH
+     I**------------------------------------------------------------- *
+10830I            DS
+10830I                                        1   40DATCYR
+10830I                                        5   60DATPER
+     I                                        7   70DATWKP
+     I                                        1   70DSDATE
+     I**
+     IPARM1     E DSRPLAUDPFED                  256
+     I**          PROGRAM PARAMETERS DATA STRUCTURE
+     I           SDS
+     I**          PROGRAM DATA STRUCTURE
+     I                                     *PROGRAM QPROG                 Screen
+     I                                     *PARMS   QPARMS                Number
+      * ------------------------------------------------------------- *
+     C**
+     C           PACALL    IFEQ 'RP0235C'                  READ RPLORD
+     C**
+     C                     CLEARSHPDAT
+     C                     CLEARDATSH
+     C                     OPEN RPLORD
+     C           *LOVAL    SETLLRPLORD
+     C                     READ RPLORD                   99
+     C           *IN99     DOWEQ*OFF
+     C**
+     C           INUMBR    IFNE *ZEROS
+     C                     Z-ADDRPOODQ    ORGQTY           =ORDERED QTY
+     C                     Z-ADD*ZEROS    RELQTY           RELEASE QTY
+     C                     MOVE 'U'       RPFLAG
+     C**
+     C           AUDKEY    SETLLRPLAUDPF                 97
+     C           *IN97     IFEQ *OFF                       NOT FOUND
+     C                     EXSR SRPROC
+     C                     ENDIF
+     C**
+     C                     ENDIF
+     C**
+     C                     READ RPLORD                   99
+     C                     ENDDO
+     C**
+     C                     CLOSERPLORD
+     C                     MOVE *ON       *INLR
+     C**
+     C                     ELSE
+     C**
+STONEC                     Z-ADDEDSSTR    ISTORE
+     C                     EXSR SRPROC                     FROM RPL054A
+     C                     RETRN
+     C                     ENDIF
+     C**---------------------------------------------------------------
+     C**   PROCESS SUGGESTED ORDERS READ FROM RPLORD THAT WERE
+     C**   RELEASED OR UNPASSED
+     C**---------------------------------------------------------------
+     C           SRPROC    BEGSR
+     C**
+     C                     EXSR SRCLR                      CLEAR FIELDS
+     C**                                                                       |
+     C**  GET THE ON ORDER                                                     |
+     C**                                                                       |
+     C                     Z-ADDINUMBR    PASKU#
+     C                     Z-ADDISTORE    PASTR
+     C                     CALL 'GETORQ'
+     C                     PARM           PASKU#
+     C                     PARM           PASTR
+     C                     PARM 0         OUTORD  70
+     C                     PARM 0         OUTPOM  70
+     C                     PARM 0         OUTRES  70
+     C                     PARM 0         OUTTRF  70
+     C                     PARM 0         OUTDST  70
+     C**
+     C                     Z-ADDOUTORD    ONORDR
+     C**                                                                       |
+     C**  GET THE SYSTEM ON HAND                                               |
+     C**                                                                       |
+     C           SSKEY     CHAININVBAL               95    =SKU/STORE
+     C           *IN95     IFEQ *OFF
+     C**
+     C                     Z-ADDIBHAND    ONHAND
+     C**                                                                       |
+     C**  GET THE EIGHT WEEKS SUPPLY                                           |
+     C**                                                                       |
+     C           IBWK01    ADD  IBWK02    L8WEEK
+     C                     ADD  IBWK03    L8WEEK
+     C                     ADD  IBWK04    L8WEEK
+     C                     ADD  IBWK05    L8WEEK
+     C                     ADD  IBWK06    L8WEEK
+     C                     ADD  IBWK07    L8WEEK
+     C                     ADD  IBWK08    L8WEEK
+     C**
+     C                     ENDIF
+     C**                                                                       |
+     C**  GET THE RPLPRF                                                       |
+     C**                                                                       |
+     C           SSKEY     CHAINRPLPRF               95    =SKU/STORE
+     C**
+     C           *IN95     IFEQ *OFF
+     C                     MOVE RFASWN    SLSAVG
+     C                     MOVE RFLEAD    VNLEAD
+     C                     MOVE RFRPCD    VELCOD
+     C           RFASWF    MULT 10        FC10WK    H
+     C                     ENDIF
+     C*
+10752C                     Z-ADDSHPDAT    DATSH
+     C**
+     C                     WRITERRPLAUD
+     C                     ENDSR
+     C**-------------------------------------------------------------
+     C** INITIALIZED FIELD NAMES
+     C**-------------------------------------------------------------
+     C           SRCLR     BEGSR
+     C**
+     C**
+     C                     CLEARONHAND
+     C                     CLEARONORDR
+     C                     CLEARVNLEAD
+     C                     CLEARSLSAVG
+     C                     CLEARL8WEEK
+     C                     CLEARFC10WK
+     C                     CLEARRFASWF
+     C                     CLEARRFDSPY
+     C                     CLEARRFMSTK
+     C                     ENDSR
+     C**------------------------------------------------------------
+     C**
+     C           *INZSR    BEGSR
+     C**
+     C           *ENTRY    PLIST
+     C                     PARM           PARM1
+     C                     PARM           PACALL 10
+     C**
+     C           SSKEY     KLIST                           SKU/STORE
+     C                     KFLD           INUMBR
+     C                     KFLD           ISTORE
+     C**
+     C           AUDKEY    KLIST                           SKU/STORE
+     C                     KFLD           INUMBR
+STONEC                     KFLD           ISTORE
+     C                     KFLD           RLDATE
+     C**
+     C           *LIKE     DEFN INUMBR    PASKU#
+     C           *LIKE     DEFN ISTORE    PASTR
+     C**
+     C                     OPEN INVCAL
+     C                     MOVE *DATE     TODAY   80
+     C           TODAY     MULT 10000.0001TODAY
+     C           TODAY     CHAININVCAL               95
+     C           *IN95     IFEQ *OFF
+     C                     MOVELDSDATE    RLDATE           YYYYMMW
+     C                     ELSE
+     C                     MOVE TODAY     RLDATE
+     C                     ENDIF
+     C                     CLOSEINVCAL
+     C           RPFLAG    IFEQ 'T'
+     C                     CLEARDATSH
+     C                     ENDIF
+     C**
+     C                     ENDSR

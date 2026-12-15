@@ -1,0 +1,298 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7045                                    |*
+      *   DATE CREATED..:  1996-12-09                                |*
+      *   S. R. NUMBER..:  6284                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  MANUAL REC' AUDIT - GATHER DATA           |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 1998-06-09                                 |*
+      *   S. R. NUMBER..: 7619                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: USE SKU INSTEAD OF UPC                     |*
+      *                                                               *
+      *   DATE MODIFIED.: 2000-05-11                                 |*
+      *   S. R. NUMBER..: 9392                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: MODS TO REPORT TO SHOW RETAIL              |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-02-20                                 |*
+      *   S. R. NUMBER..: STRCONVJDA                                 |*
+      *   CHANGED BY....: *REDACTED*                                 |*
+      *   DESCRIPTION...: CHG STR/WHS TO 4 DIGITS                    |*
+      *
+      *   DATE MODIFIED.: 2002-03-21
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *   DESCRIPTION...: RECOMPILE ONLY                             |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-02-02                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *                                                               *
+      *****************************************************************
+     FWRKMADPFIP  E           K        DISK
+     FWHDORDL8IF  E           K        DISK
+     FWHDORDH3IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FMANSUMPFUF  E           K        DISK                      A
+      *
+     IRWRKMAD
+     I                                              MAVND L2
+     I                                              MABAR L1
+      *
+     C           *INL1     IFEQ '1'
+     C                     CLEARTAUNT
+     C                     CLEARTEUNT
+     C                     CLEARTCSHT
+     C                     CLEARTCOVR
+     C                     CLEARTUSHT
+     C                     CLEARTUOVR
+     C                     CLEARTARTL
+     C                     CLEARTERTL
+     C                     CLEARTVRTL
+     C                     CLEARMSACTN
+     C                     CLEARMSTCTN
+     C                     CLEARMSTUNT
+     C                     CLEARCINERR
+     C                     ADD  MAECTN    MSACTN
+     C                     ENDIF
+     C*
+     C                     EXSR GETAUD
+     C*
+     CL1                   EXSR LODFIL
+     CLR                   EXSR GETDOR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET AUDIT DATA
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETAUD    BEGSR
+     C*
+     C                     CLEARCSHT
+     C                     CLEARCOVR
+     C           MAACTN    IFGT MAECTN
+     C           MAACTN    SUB  MAECTN    CSHT    70
+     C                     ADD  CSHT      TCSHT   70
+     C                     END
+     C           MAECTN    IFGT MAACTN
+     C           MAECTN    SUB  MAACTN    COVR    70
+     C                     ADD  COVR      TCOVR   70
+     C                     END
+     C*
+     C           MAACTN    MULT MAACPK    AUNT    70
+     C           MAECTN    MULT MAECPK    EUNT    70
+     C                     ADD  AUNT      TAUNT   70
+     C                     ADD  EUNT      TEUNT   70
+     C*
+     C                     CLEARUSHT
+     C                     CLEARUOVR
+     C           AUNT      IFGT EUNT
+     C           AUNT      SUB  EUNT      USHT    70
+     C                     ADD  USHT      TUSHT   70
+     C                     END
+     C           EUNT      IFGT AUNT
+     C           EUNT      SUB  AUNT      UOVR    70
+     C                     ADD  UOVR      TUOVR   70
+     C                     END
+     C*
+     C           MAARTL    MULT AUNT      ACTRTL  72
+     C           MAERTL    MULT EUNT      ENTRTL  72
+     C           ACTRTL    IFNE ENTRTL
+     C           ENTRTL    SUB  ACTRTL    RTLVAR  72
+     C                     ADD  RTLVAR    TVRTL   72
+     C                     ENDIF
+     C*
+     C                     ADD  ACTRTL    TARTL   72
+     C                     ADD  ENTRTL    TERTL   72
+     C*
+     C                     CLEARCINERR
+     C                     SELEC
+     C           MASUB     WHEQ 'Y'
+     C                     MOVE 'Y'       CINERR  1
+     C           MAPOD     WHEQ 'D'
+     C           MAELBL    ANDNEMAACTN
+     C                     MOVE 'Y'       CINERR  1
+7619 C           MAESKU    WHNE MAASKU
+     C                     MOVE 'Y'       CINERR
+     C           TCSHT     WHGT 0
+     C                     MOVE 'Y'       CINERR
+     C           TCOVR     WHGT 0
+     C                     MOVE 'Y'       CINERR
+     C           TUSHT     WHGT 0
+     C                     MOVE 'Y'       CINERR
+     C           TUOVR     WHGT 0
+     C                     MOVE 'Y'       CINERR
+9392 C           TVRTL     WHNE 0
+     C                     MOVE 'Y'       CINERR
+     C                     ENDSL
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET DOOR FILE DATA
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETDOR    BEGSR
+     C*
+     C           DATKEY    SETLLRWHDORD
+     C           WHS       READERWHDORD                  21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           WHDDAT    IFGT TODATE
+     C                     LEAVE
+     C                     END
+     C*
+     C           WHDSKU    IFNE HLDSKU
+     C                     CLEARASNUM
+     C           WHDSKU    CHAINRINVMST              49
+     C                     Z-ADDWHDSKU    HLDSKU  60
+     C                     END
+     C*
+     C                     MOVELWHDCTN    FIRST   1
+     C           FIRST     IFEQ '7'
+     C           FIRST     OREQ '9'
+     C                     MOVE 'D'       MAPOD
+     C                     ELSE
+     C                     MOVE 'P'       MAPOD
+     C                     END
+     C*
+     C           WRKKEY    CHAINRMANSUM              49
+     C           *IN49     IFEQ '0'
+     C                     ADD  1         MSTCTN
+     C                     ADD  WHDQTY    MSTUNT
+     C                     UPDATRMANSUM
+     C                     END
+     C*
+     C           WHS       READERWHDORD                  21
+     C                     END
+     C*
+     C*
+     C           DATKEY    SETLLRWHDHST
+     C           WHS       READERWHDHST                  21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           WHDDAT    IFGT TODATE
+     C                     LEAVE
+     C                     END
+     C*
+     C           WHDSKU    IFNE HLDSKU
+     C                     CLEARASNUM
+     C           WHDSKU    CHAINRINVMST              49
+     C                     Z-ADDWHDSKU    HLDSKU
+     C                     END
+     C*
+     C                     MOVELWHDCTN    FIRST
+     C           FIRST     IFEQ '7'
+     C           FIRST     OREQ '9'
+     C                     MOVE 'D'       MAPOD
+     C                     ELSE
+     C                     MOVE 'P'       MAPOD
+     C                     END
+     C*
+     C           WRKKEY    CHAINRMANSUM              49
+     C           *IN49     IFEQ '0'
+     C                     ADD  1         MSTCTN
+     C                     ADD  WHDQTY    MSTUNT
+     C                     UPDATRMANSUM
+     C                     END
+     C*
+     C           WHS       READERWHDHST                  21
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD FILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODFIL    BEGSR
+     C*
+     C                     Z-ADDMAVND     ASNUM
+     C           WRKKEY    CHAINRMANSUM              49
+     C           *IN49     IFEQ '1'
+     C                     Z-ADDMAWHS     MSWHS
+     C                     MOVE MAPOD     MSPOD
+     C                     Z-ADDMAVND     MSVNO
+     C                     Z-ADDMAECTN    MSACTN
+     C           CINERR    IFEQ 'Y'
+     C                     Z-ADDMAECTN    MSCERR
+     C                     ELSE
+     C                     CLEARMSCERR
+     C                     ENDIF
+     C                     Z-ADDTCOVR     MSCOVR
+     C                     Z-ADDTCSHT     MSCSHT
+     C                     Z-ADDTEUNT     MSAUNT
+     C                     Z-ADDTUOVR     MSUOVR
+     C                     Z-ADDTUSHT     MSUSHT
+     C                     Z-ADDTARTL     MSARTL
+     C                     Z-ADDTERTL     MSERTL
+     C                     Z-ADDTVRTL     MSVRTL
+     C           MASUB     IFEQ 'Y'
+     C                     Z-ADD1         MSSUBS
+     C                     ELSE
+     C                     CLEARMSSUBS
+     C                     END
+     C                     WRITERMANSUM
+     C*
+     C                     ELSE
+     C*
+     C                     ADD  MAECTN    MSACTN
+     C           CINERR    IFEQ 'Y'
+     C                     ADD  MAECTN    MSCERR
+     C                     ELSE
+     C                     ADD  0         MSCERR
+     C                     ENDIF
+     C                     ADD  TCOVR     MSCOVR
+     C                     ADD  TCSHT     MSCSHT
+     C                     ADD  TEUNT     MSAUNT
+     C                     ADD  TUOVR     MSUOVR
+     C                     ADD  TUSHT     MSUSHT
+     C                     ADD  TARTL     MSARTL
+     C                     ADD  TERTL     MSERTL
+     C                     ADD  TVRTL     MSVRTL
+     C           MASUB     IFEQ 'Y'
+     C                     ADD  1         MSSUBS
+     C                     END
+     C                     UPDATRMANSUM
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+STONEC*                    PARM           AWHS    3
+     C                     PARM           AWHS    4
+     C                     PARM           AFDT    8
+     C                     PARM           ATDT    8
+     C*
+     C           MANKEY    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           MAPID
+     C*
+     C           WRKKEY    KLIST
+     C                     KFLD           MAPOD
+     C                     KFLD           ASNUM
+     C*
+     C           DATKEY    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           FRDATE
+      *
+      * **note awhs is 4 digit.
+      *
+     C                     MOVE AWHS      WHS     40
+     C                     MOVE AFDT      FRDATE  80
+     C                     MOVE ATDT      TODATE  80
+     C*
+     C                     ENDSR

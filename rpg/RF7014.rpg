@@ -1,0 +1,762 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7014                                    |*
+      *   DATE CREATED..:  05-17-96                                  |*
+      *   S. R. NUMBER..:  5659                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ASN INBOUND AUDIT                         |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 1999-08-31                                 |*
+      *   S. R. NUMBER..: 9101                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: MODIFY REPORT TO INCLUDE RETAIL $          |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-12-06                                 |*
+      *   S. R. NUMBER..: 9587                                       |*
+      *   CHANGED BY....: DXV                                        |*
+      *   DESCRIPTION...: MODIFY REPORT TO SHOW ---INVALID--- WHEN   |*
+      *                   UPC IS INVALID                             |*
+      *
+      *   DATE MODIFIED.: 2002-04-22
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2003-07-27
+      *   S. R. NUMBER..: KS000071
+      *   CHANGED BY....: *REDACTED*      
+      *   DESCRIPTION...: ADD LABEL SPECIFICATION ERROR.
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-29
+      *   S. R. NUMBER..: UPCCONVJDA
+      *   CHANGED BY....: *REDACTED*
+      *   DESCRIPTION...: UPC CODE EXPANSION           .
+      *                                                               *
+      *   DATE MODIFIED.: 2005-03-18                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: IM01                                       |*
+      *   DESCRIPTION...: TRANSFER NUMBER EXPANSION. RECOMPILE ONLY. |*
+      *                                                               *
+      *****************************************************************
+     FINWRKDPFIP  E           K        DISK
+     FASNDETLGIF  E           K        DISK
+     FASNDETHGIF  E           K        DISK
+     FAUDQCDWKIF  E           K        DISK
+     F            RAUDQCD                           KRENAMEWQC
+     FAUDQCDL1IF  E           K        DISK
+     F            RAUDQCD                           KRENAMEPQC
+     FINVSETL1IF  E           K        DISK
+     FINVUPCLAIF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+9101 F*CTNSELPFIF  E           K        DISK
+     FWHN071LFIF  E           K        DISK
+     FREPORT  O   F     132     OV     PRINTER
+      *
+     E                    TXT     1   1 16
+      *
+     IRINWRKD
+     I                                              WRWHS L1
+     I                                              WRBOL L1
+     I                                              WRVNO L1
+     I                                              WRLBR L1
+     I            DS
+     I                                        1  20 WRLBR
+     I                                        1   1 THREE
+     I                                        1   70CRT3
+     I                                       11  190CRT79
+     I** LABEL SPECIFICATION
+     I            DS
+     I                                        1   6 @CHERR
+     I                                        1   2 IBPT
+     I                                        3   4 @FILL
+     I                                        5   6 IBLS
+     I            DS
+     I                                        1  10 WRUSR
+     I                                        1   5 USR5
+     I            DS
+UPCCOI* UPCCONVJDA                            1  130TSTUPC
+UPCCOI                                        1  150TSTUPC
+     I                                        1   10FIRST
+     I            DS
+     I                                        1   80WRDAT
+     I                                        3   4 YYYY
+     I                                        5   8 MMDD
+      *
+     C           *INL1     IFEQ '1'
+     C                     CLEARSH
+     C                     CLEAROV
+     C                     CLEARSU
+     C                     ADD  1         NOCRT   70
+     C           ASNKY1    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKY1    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '1'
+     C                     CLEARVCTN
+     C                     ELSE
+     C                     MOVE ASVBR     VCTN   20
+     C                     MOVE ASNNO     SHIPID 30
+     C                     END
+     C                     EXCPTVCART
+     C                     CLEARCAQT
+     C                     CLEARCEQT
+     C                     CLEARCOVER
+     C                     CLEARCSHRT
+     C                     CLEARCSUBB
+     C                     CLEARCTNAR
+     C                     CLEARCTNER
+     C                     CLEARCRTERR
+     C                     CLEARCOVRET
+     C                     CLEARCSHRET
+     C                     CLEARCSURET
+     C                     CLEARUERROR
+     C                     END
+     C*
+     C                     CLEARCRT
+     C                     CLEARUPC
+     C                     CLEARRTL
+     C                     CLEARQTY
+     C                     CLEARSUB
+     C*
+     C           ASNKY1    SETLLRASNDET                  49
+     C           *IN49     IFEQ '0'
+     C           ASNKY1    SETLLRASNDETH                 49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     MOVE '*'       CRT     1
+     C                     END
+     C*
+     C                     EXSR CHKUPC
+     C*
+     C           WRERT     IFNE 0
+     C           WRART     IFNE WRERT
+     C                     MOVE '*'       RTL     1
+     C                     END
+     C                     END
+     C*
+9101 C                     CLEARSUBRET
+9101 C                     CLEARSHTRET
+9101 C                     CLEAROVRRET
+     C*
+     C                     SELEC
+     C           WRAQT     WHEQ 0
+     C                     MOVE '*'       SUB     1
+     C                     MOVE 'Y'       SU      1
+     C                     Z-ADDWREQT     SUBB    50
+9101 C           WRERT     MULT SUBB      SUBRET  72
+9101 C                     ADD  SUBRET    CSURET  72
+9101 C                     ADD  SUBRET    ASURET  72
+     C           WRAQT     WHGT WREQT
+     C                     MOVE '*'       QTY     1
+     C                     MOVE 'Y'       SH      1
+     C           WRAQT     SUB  WREQT     SHRT    70
+9101 C           WRART     MULT SHRT      SHTRET  72
+9101 C                     ADD  SHTRET    CSHRET  72
+9101 C                     ADD  SHTRET    ASHRET  72
+     C           WRAQT     WHLT WREQT
+     C                     MOVE '*'       QTY
+     C                     MOVE 'Y'       OV      1
+     C           WREQT     SUB  WRAQT     OVER    70
+9101 C           WRERT     MULT OVER      OVRRET  72
+9101 C                     ADD  OVRRET    COVRET  72
+9101 C                     ADD  OVRRET    AOVRET  72
+     C                     ENDSL
+     C*
+9101 C                     ADD  SUBRET    CRTERR 112
+9101 C                     ADD  SHTRET    CRTERR
+9101 C                     ADD  OVRRET    CRTERR
+     C*
+9101 C                     ADD  SUBRET    ARTERR 112
+9101 C                     ADD  SHTRET    ARTERR
+9101 C                     ADD  OVRRET    ARTERR
+     C*
+9101 C           WRART     MULT WRAQT     ASNRET 112
+9101 C           WRERT     MULT WREQT     ENTRET 112
+     C*
+9101 C                     ADD  ASNRET    CTNAR  112
+9101 C                     ADD  ENTRET    CTNER  112
+     C*
+9101 C                     ADD  ASNRET    AUDAR  112
+9101 C                     ADD  ENTRET    AUDER  112
+     C*
+     C           WRSKU     CHAINRINVMST              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARIDEPT
+     C                     CLEARDESC60
+9587 C                     MOVELINVAL     DESC60
+     C                     ELSE
+     C           IDESCR    CAT  ', ':0    DESC60 60 P
+     C                     CAT  IMLAB1:0  DESC60
+     C                     CAT  ', ':0    DESC60
+     C                     CAT  IMLAB2:0  DESC60
+     C                     END
+     C*
+     C                     ADD  WRAQT     CAQT    70
+     C                     ADD  WREQT     CEQT    70
+     C                     ADD  OVER      COVER   70
+     C                     ADD  SHRT      CSHRT   70
+     C                     ADD  SUBB      CSUBB   50
+     C*
+     C           MMDD      CAT  YYYY:0    WRK6    6
+     C                     MOVE WRK6      DAT     60
+     C*
+     C           THREE     IFEQ '3'
+     C                     Z-ADDCRT3      CARTON  90
+     C                     ELSE
+     C                     Z-ADDCRT79     CARTON
+     C                     END
+     C*
+     C                     MOVE '1'       *IN69
+     C*
+     C           ERRKEY    CHAINPQC                  49
+     C           *IN49     IFEQ '0'
+     C           ADERR     ANDNE*BLANKS
+     C                     MOVE '1'       *IN35
+     C                     ELSE
+     C           ERRKEY    CHAINWQC                  49
+     C           *IN49     IFEQ '0'
+     C           ADERR     ANDNE*BLANKS
+     C                     MOVE '1'       *IN35
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           WRSPL     IFEQ 'Y'
+     C                     MOVE '*'       WRSPL
+     C                     ELSE
+     C                     MOVE ' '       WRSPL
+     C                     ENDIF
+     C*
+     C           WRPCC     IFEQ '1'
+     C                     EXCPTPRCMSG
+     C                     ENDIF
+     C*__________________
+     C* KS71 LABEL SPECI ERROR
+     C                     MOVE *BLANK    @CHERR
+     C* PT ERROR
+     C           WRAPT     IFEQ 'Y'
+     C           WREPT     ANDEQ'N'
+     C                     MOVE 'PT'      IBPT
+     C                     MOVE *BLANK    @FILL
+     C                     MOVE *BLANK    IBLS
+     C                     ENDIF
+     C* LS ERROR - OVERRIDES PT ERROR
+     C           LSEKEY    CHAINRWHN071              79
+     C           *IN79     IFEQ *OFF
+     C                     MOVE *BLANK    IBPT
+     C                     MOVE *BLANK    @FILL
+     C                     MOVE 'LS'      IBLS
+     C                     ENDIF
+     C*
+     C                     EXCPTDETL
+     C*
+     C           WRAPT     IFEQ 'Y'
+     C           WREPT     ANDEQ'N'
+     C                     EXCPTDETLPT
+     C                     ENDIF
+     C*
+     C                     EXCPTSPACE
+     C*
+     C   OV                EXCPTHEAD
+     C                     MOVE '0'       *IN35
+     C*
+     C                     CLEAROVER
+     C                     CLEARSHRT
+     C                     CLEARSUBB
+     C*
+     CL1                   EXSR L1TIME
+9101 CLR                   EXSR LRTIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CHECK FOR A VALID UPC
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CHKUPC    BEGSR
+     C*
+     C                     MOVE '*'       UPC     1
+     C                     CLEARSUBSKU
+     C*
+UPCCOC* UPCCONVJDA         Z-ADDWRUPC     TSTUPC 130
+UPCCOC                     Z-ADDWRUPC     TSTUPC 150
+     C*
+     C           WRSKU     CHAINRINVSET              49
+     C           *IN49     IFEQ '0'
+     C           INUMBR    CHAINRINVUPC              49
+     C           *IN49     IFEQ '1'
+     C                     GOTO ENDCHK
+     C                     ELSE
+     C                     MOVE 'Y'       SUBSKU  1
+     C                     Z-ADDIUPC      TSTUPC
+     C                     END
+     C                     END
+     C*
+     C                     CLEARFIRST
+     C           ASNKY2    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKY2    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C*
+     C                     Z-ADD1         FIRST
+     C           FIRST     DOUEQ9
+     C           ASNKY2    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKY2    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C                     ADD  1         FIRST
+     C                     END
+     C*
+     C           SUBSKU    IFEQ 'Y'
+     C*
+     C                     Z-ADDWRUPC     TSTUPC
+     C*
+     C                     CLEARFIRST
+     C           ASNKY2    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKY2    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C*
+     C                     Z-ADD1         FIRST
+     C           FIRST     DOUEQ9
+     C           ASNKY2    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKY2    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C                     ADD  1         FIRST
+     C                     END
+     C*
+     C                     END
+     C*
+     C           ENDCHK    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- L1 TOTAL TIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           L1TIME    BEGSR
+     C*
+     C                     ADD  CAQT      FAQT    70
+     C                     ADD  CEQT      FEQT    70
+     C                     ADD  COVER     FOVER   70
+     C                     ADD  CSHRT     FSHRT   70
+     C                     ADD  CSUBB     FSUBB   50
+     C*
+9101 C                     ADD  COVER     CUEROR  70
+9101 C                     ADD  CSHRT     CUEROR
+9101 C                     ADD  CSUBB     CUEROR
+     C*
+9101 C                     ADD  CUEROR    TUEROR 112
+     C*
+9101 C           CAQT      IFNE 0
+9101 C           CUEROR    DIV  CAQT      UNCTER  74
+9101 C           UNCTER    MULT 100       UERROR  71
+9101 C                     ENDIF
+     C*
+     C           UERROR    COMP 0                    7171
+     C*
+     C           SH        IFEQ 'Y'
+     C                     ADD  1         NOSHRT  50
+     C                     END
+     C           OV        IFEQ 'Y'
+     C                     ADD  1         NOOVER  50
+     C                     END
+     C           SU        IFEQ 'Y'
+     C                     ADD  1         NOSUBS  50
+     C                     END
+     C*
+     C           *IN69     IFEQ '1'
+     C                     EXCPTL1TOT
+     C   OV                EXCPTHEAD
+     C                     END
+     C*
+     C                     MOVE '0'       *IN69
+     C                     CLEARCAQT
+     C                     CLEARCEQT
+     C                     CLEARCOVER
+     C                     CLEARCSHRT
+     C                     CLEARCUEROR
+     C*
+     C                     ENDSR
+9101 C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+ ||  C*--- LR TOTAL TIME
+ ||  C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+ ||  C           LRTIME    BEGSR
+ ||  C*
+ ||  C           FAQT      IFNE 0
+ ||  C           TUEROR    DIV  FAQT      AUDERR  74
+ ||  C           AUDERR    MULT 100       TERROR  71
+ ||  C                     ENDIF
+ ||  C*
+ ||  C           CART      IFNE 0
+ ||  C           NOCRT     DIV  CART      PCTN    74
+ ||  C           PCTN      MULT 100       PRCCTN  72
+ ||  C                     ENDIF
+ ||  C*
+ ||  C           UNITS     IFNE 0
+ ||  C           FAQT      DIV  UNITS     PUNIT   74
+ ||  C           PUNIT     MULT 100       PRCUNT  72
+ ||  C                     ENDIF
+ ||  C*
+     C           PRCUNT    COMP 0                    7474
+     C           PRCCTN    COMP 0                    7373
+     C           TERROR    COMP 0                    7272
+ ||  C*
+ ||  C                     EXCPTLRTOT
+ ||  C   OV                EXCPTHEAD
+ ||  C*
+9101 C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           AWHS    4
+     C                     PARM           ABOL   30
+     C                     PARM           AVNO    6
+     C                     PARM           CART    70
+     C                     PARM           FDAT    8
+     C                     PARM           TDAT    8
+     C                     PARM           DORS    1
+9101 C                     PARM           UNITS   90
+9101 C                     PARM           RETAIL 112
+     C*
+9587 C                     MOVEL'---INV'  INVAL  13
+9587 C                     MOVE 'ALID---' INVAL
+     C           ASNKY1    KLIST
+     C***************      KFLD           WRWHS
+     C                     KFLD           WRLBR
+     C*
+     C           ASNKY2    KLIST
+     C***************      KFLD           WRWHS
+     C                     KFLD           WRLBR
+     C                     KFLD           TSTUPC
+     C*
+9101 C*          PRCKEY    KLIST
+9101 C*                    KFLD           WRWHS
+9101 C*                    KFLD           WRVNO
+     C*
+     C           ERRKEY    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           WRVNO
+     C                     KFLD           WRBOL
+     C                     KFLD           VCTN
+     C                     KFLD           WRUPC
+     C*
+     C* LABEL SPECIFICATION OR EAS
+     C           LSEKEY    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           WRBOL
+     C                     KFLD           WRVNO
+     C                     KFLD           WRLBR
+     C                     KFLD           WRSKU
+     C                     MOVE AWHS      WRWHS
+     C                     MOVE ABOL      WRBOL
+     C                     MOVE AVNO      WRVNO
+     C*
+     C                     MOVE FDAT      FDATE   80
+     C                     MOVE TDAT      TDATE   80
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+STONEC           WRWHS     CHAINRTBLSTR              49
+     C                     MOVE STRNAM    WHSNAM 30
+     C*
+     C           WRVNO     CHAINRAPSUPP              49
+     C                     MOVELASNAME    VNAME  25
+     C*
+     C           FDATE     COMP 0                        99
+     C*
+9101 C*          PRCKEY    CHAINRCTNSEL              47
+     C*
+     C                     EXCPTHEAD
+     C*
+     C                     ENDSR
+     OREPORT  E  101           HEAD
+     O                                    6 'RF7014'
+     O                         TXT,1     73
+     O                         WHSNAM   115
+     O                                  124 'PAGE'
+     O                         PAGE     130
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   74 'ASN INBOUND AUDIT'
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  1             HEAD
+     O                                   57 'DATE RANGE:'
+     O                 99                76 'ALL DATES SELECTED'
+     O                N99      FDATE     68 '    -  -  '
+     O                N99                73 'THRU'
+     O                N99      TDATE     84 '    -  -  '
+     O        E  1             HEAD
+     O                                   13 'B.O.L..:'
+     O                         WRBOL     44
+     O        E  1             HEAD
+     O                                   13 'VENDOR.:'
+     O                         WRVNO Z   20
+     O                         VNAME     47
+     O*                                  96 'PARMS:'
+     O*                                 102 'CTNS:'
+     O*                        CSCTN Z  106
+     O*                                 108 '/'
+     O*                                 113 'PCT:'
+     O*                        CSUPC Z  117
+     O*                                 119 '/'
+     O*                                 125 'SKIP:'
+     O*                        CSSKP Z  129
+     O        E  1             HEAD
+     O                                   13 'CARTONS:'
+     O                         CART  Z   20
+     O                                   31 'UNITS:'
+     O                         UNITS Z   40
+     O                                   52 'RETAIL:'
+     O                         RETAIL4   64 '$'
+     O        E  1             HEAD
+     O*                                 126 'C'
+     O*                                 128 'U'
+     O*                                 130 'R'
+     O*                                 132 'Q'
+     O        E  1             HEAD
+     O                                   32 'P'
+     O                                   41 '*------'
+     O                                   48 'RETAIL'
+     O                                   56 '------*'
+     O                                   74 '*--------------'
+     O                                   90 'Q U A N T I T Y'
+     O                                  106 '--------------*'
+     O                                  113 'ERROR'
+     O*                                 126 'R'
+     O*                                 128 'P'
+     O*                                 130 'T'
+     O*                                 132 'T'
+     O        E  1             HEAD
+     O                                    6 'UPC'
+UPCCOO*
+  |  O********                           21 'PO NUM'
+  |  O********                           26 'STR'
+  |  O********                           30 'DPT'
+  |  O********                           32 'T'
+  |  O********                           41 'ASN'
+  |  O********                           55 'ENTERED'
+  |  O********                           66 'ASN'
+  |  O********                           76 'ENT'
+  |  O********                           86 'OVER'
+  |  O********                           96 'SHORT'
+  |  O********                          106 'SUB'
+  |  O********                          112 'TYPE'
+  |  O********                          120 'USER'
+  |  O********                          128 'DATE'
+  |  O*
+  |  O                                   23 'PO NUM'
+  |  O                                   28 'STR'
+  |  O                                   32 'DPT'
+  |  O                                   34 'T'
+  |  O                                   43 'ASN'
+  |  O                                   57 'ENTERED'
+  |  O                                   68 'ASN'
+  |  O                                   78 'ENT'
+  |  O                                   88 'OVER'
+  |  O                                   98 'SHORT'
+  |  O                                  108 'SUB'
+  |  O                                  114 'TYPE'
+  |  O                                  122 'USER'
+upccoO                                  130 'DATE'
+     O*
+     O*                                 126 'T'
+     O*                                 128 'C'
+     O*                                 130 'L'
+     O*                                 132 'Y'
+     O        E  2             HEAD
+     O                                   20 '--------------------'
+     O                                   40 '--------------------'
+     O                                   60 '--------------------'
+     O                                   80 '--------------------'
+     O                                  100 '--------------------'
+     O                                  120 '--------------------'
+     O                                  132 '------------'
+     O        E  1             VCART
+     O                                    7 'SHIPID:'
+     O                         SHIPID    38
+     O        E  1             VCART
+     O                                    7 'V-BAR.:'
+     O                         VCTN      28
+     O        E  2             VCART
+     O                                    7 'L-BAR.:'
+     O                         WRLBR     28
+     O        E  1             PRCMSG
+     O                                  118 '* PRICE CHANGE'
+     O                                  132 'IN PROGRESS *'
+     O        E  1             SPACE
+     O        E  1             DETL
+UPCCOC*
+  |  O********                 WRUPC     13
+  |  O********                 WRSPL     14
+  |  O********                 WRPOT     16
+  |  O********                 WRPON     22
+  |  O********                 WRPOS Z   26
+  |  O********                 IDEPT Z   30
+  |  O********                 WREPT     32
+  |  O********                 WRART 4   43 '$'
+  |  O********                 WRERT 4   56 '$'
+  |  O********                 WRAQT Z   66
+  |  O********                 WREQT Z   76
+  |  O********                 OVER  ZB  86
+  |  O********                 SHRT  ZB  96
+  |  O********                 SUBB  ZB 106
+  |  O********                 @CHERR   114
+  |  O********                 USR5     122
+  |  O********                 DAT      130 '  /  /  '
+  |  C*
+  |  O                         WRUPC     15
+  |  O                         WRSPL     16
+  |  O                         WRPOT     18
+  |  O                         WRPON     24
+  |  O                         WRPOS Z   28
+  |  O                         IDEPT Z   32
+  |  O                         WREPT     34
+  |  O                         WRART 4   45 '$'
+  |  O                         WRERT 4   58 '$'
+  |  O                         WRAQT Z   68
+  |  O                         WREQT Z   78
+  |  O                         OVER  ZB  88
+  |  O                         SHRT  ZB  98
+  |  O                         SUBB  ZB 108
+  |  O                         @CHERR   116
+  |  O                         USR5     124
+  |  O                         DAT      132 '  /  /  '
+UPCCOC*
+     O*                        CRT      126
+     O*                        UPC      128
+     O*                        RTL      130
+     O*                        QTY      132
+     O        E  1             DETL
+     O                         WRSKU Z    6
+     O                         DESC60    68
+     O                 35               106 'ERROR CODE:'
+     O                         ADERR  B 114
+     O                         ADUSR  B 130
+     O        E  1             DETLPT
+     O                                   15 '*** NO PRICE ON'
+     O                                   31 'MERCHANDISE ***'
+      ***>             52                13 '*** VENDOR IS'
+      ***>             52                25 'PRE-PRICING'
+      ***>             52                41 'MERCHANDISE ***'
+     O        E  1             L1TOT
+     O                                   30 'CARTON QTY TOTAL.:'
+UPCCOO*******                  CAQT  ZB  66
+  |  O*******                  CEQT  ZB  76
+  |  O*******                  COVER ZB  86
+  |  O*******                  CSHRT ZB  96
+  |  O*******                  CSUBB ZB 106
+  |  O                         CAQT  ZB  68
+  |  O                         CEQT  ZB  78
+  |  O                         COVER ZB  88
+  |  O                         CSHRT ZB  98
+UPCCOO                         CSUBB ZB 108
+     O        E  1             L1TOT
+     O                                   30 'CARTON RTL TOTAL.:'
+UPCCOO******                   CTNAR 4B  43 '$'
+  |  O******                   CTNER 4B  56 '$'
+  |  O                         CTNAR 4B  45 '$'
+UPCCOO                         CTNER 4B  58 '$'
+     O        E  1             L1TOT
+     O                                   30 'RTL ERROR TOTAL..:'
+UPCCOO*****                    CRTERR4B  43 '$'
+  |  O*****                    COVRET4B  86 '$'
+  |  O*****                    CSHRET4B  96 '$'
+  |  O*****                    CSURET4B 106 '$'
+  |  O                         CRTERR4B  45 '$'
+  |  O                         COVRET4B  88 '$'
+  |  O                         CSHRET4B  98 '$'
+UPCCOO                         CSURET4B 108 '$'
+     O        E  3             L1TOT
+     O                                   30 'UNIT ERROR %.....:'
+UPCCOO******           71      UERROR4B  42
+  |  O******                             43 '%'
+  |  O                 71      UERROR4B  44
+UPCCOO                                   45 '%'
+     O        E  1             LRTOT
+     O                                   30 '*** AUDITED QTY TOTAL:'
+UPCCOO******                   FAQT  Z   66
+  |  O******                   FEQT  Z   76
+  |  O******                   FOVER Z   86
+  |  O******                   FSHRT Z   96
+  |  O******                   FSUBB Z  106
+  |  O                         FAQT  Z   68
+  |  O                         FEQT  Z   78
+  |  O                         FOVER Z   88
+  |  O                         FSHRT Z   98
+UPCCOO                         FSUBB Z  108
+     O        E  1             LRTOT
+     O                                   30 'AUDITED RTL TOTAL:'
+UPCCOO******                   AUDAR 4B  43 '$'
+  |  O******                   AUDER 4B  56 '$'
+  |  O                         AUDAR 4B  45 '$'
+UPCCOO                         AUDER 4B  58 '$'
+     O        E  1             LRTOT
+     O                                   30 'RTL ERROR TOTAL..:'
+UPCCOO******                   ARTERR4B  43 '$'
+  |  O******                   AOVRET4B  86 '$'
+  |  O******                   ASHRET4B  96 '$'
+  |  O******                   ASURET4B 106 '$'
+  |  O                         ARTERR4B  45 '$'
+  |  O                         AOVRET4B  88 '$'
+  |  O                         ASHRET4B  98 '$'
+UPCCOO                         ASURET4B 108 '$'
+     O        E  2             LRTOT
+     O                                   30 'UNIT ERROR %.....:'
+UPCCOO******                   TERROR4B  42
+  |  O******           72                43 '%'
+  |  O                         TERROR4B  44
+UPCCOO                 72                45 '%'
+     O        E  1             LRTOT
+     O                                   30 'TOTAL CARTONS AUDITED.:'
+     O                         NOCRT ZB  42
+     O        E  1             LRTOT
+     O                                   30 'PERCENT CARTONS TO BOL:'
+     O                         PRCCTN4B  45
+     O                 73                46 '%'
+     O        E  1             LRTOT
+     O                                   30 'PERCENT UNITS TO BOL..:'
+     O                         PRCUNT4B  45
+     O                 74                46 '%'
+     O        E  1             LRTOT
+     O                                   25 '  '
+     O        E  1             LRTOT
+     O                                   25 'LS-Label Specification e'
+     O                                 +  0 'rror'
+     O        E  1             LRTOT
+     O                                   23 'PT-Pre-ticketing Error'
+     O        E  1             LRTOT
+     O                                   25 'EA-EAS Electronic articl'
+     O                                 +  0 'e sensor'
+     O        E  1             LRTOT
+     O                                   75 '*** END OF REPORT ***'
+**   TXT
+*COMPANY*       

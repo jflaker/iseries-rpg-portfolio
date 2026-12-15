@@ -1,0 +1,748 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF2002                                    |*
+      *   DATE CREATED..:  11-17-94                                  |*
+      *   S. R. NUMBER..:  3685                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PUTAWAY PALLET                            |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 06-06-95                                   |*
+      *   S. R. NUMBER..: 4385                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: WRITE TO AUDIT FILE                        |*
+      *                                                               *
+      *   DATE MODIFIED.: 06-14-95                                   |*
+      *   S. R. NUMBER..: 4465                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: EXIT TO MENU AFTER PUT AWAY                |*
+      *                                                               *
+      *   DATE MODIFIED.: 1997-10-07                                 |*
+      *   S. R. NUMBER..: 7227                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: ALLOW TWO ASS. TO PUTAWAY IN AISLE 37      |*
+      *                                                               *
+      *   DATE MODIFIED.: 1997-12-03                                 |*
+      *   S. R. NUMBER..: 7303                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: Y2K MODS                                   |*
+      *                                                               *
+      *   DATE MODIFIED.: 1998-08-20                                 |*
+      *   S. R. NUMBER..: 7705                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: CYCLE COUNT MODS                           |*
+      *                                                               *
+      *   DATE MODIFIED.: 1998-09-10                                 |*
+      *   S. R. NUMBER..: 7847                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: IF PALLET IS ALREADY PUT AWAY, SHOW WHERE  |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-02-02                                 |*
+      *   S. R. NUMBER..: 8248                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: TAKE OUT HARD-CODED MULTIPLE UPC AISLE     |*
+      *                   REPLACE WITH FIRST TWO POSITIONS OF        |*
+      *                   WHSLT1 IN WHSDFT                           |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-09-07                                 |*
+      *   S. R. NUMBER..: 9137                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: DONT ALLOW USER TO HIT F1 AFTER INITIAL    |*
+      *                   SCAN OF PALLET ID. IN OTHER WORDS, FORCE   |*
+      *                   USER TO PUT AWAY PALLET.                   |*
+      *                                                               *
+      *   DATE MODIFIED.: 2000-02-04                                 |*
+      *   S. R. NUMBER..: 9380                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: ALERT USER IF PALLET HAS BEEN PICKED       |*
+      *
+      *   DATE MODIFIED.: 2002-06-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   RFPIKPF
+      *****************************************************************
+     FRF2002FMCF  E                    WORKSTN      KNUM        1
+     F                                              KINFDS FEEDBK
+     FRFAISL1 UF  E           K        DISK
+     F            RRFAISLE                          KRENAMEBYUSR
+     FRFAISLE IF  E           K        DISK                      A
+     F            RRFAISLE                          KRENAMEBYZA
+     FWHSLOC  UF  E           K        DISK
+     FWHSLOCL9IF  E           K        DISK
+     F            RWHSLOC                           KRENAMEAISLE
+     FRFWRKH  UF  E           K        DISK
+4385 FRFWRKDL2IF  E           K        DISK
+4385 FWHSUPC  IF  E           K        DISK
+4385 FRFAUDTPFO   E                    DISK
+7947 FWHSDFT  IF  E           K        DISK
+9830 FRFPIKL6 IF  E           K        DISK
+     E                    ERR     1  20 19
+     IFEEDBK      DS
+     I                                     *STATUS  STATUS
+     I            DS
+     I                                        1   8 INLOC
+     I                                        1   2 NEWZ
+     I                                        3   4 NEWA
+     I            DS
+     I                                        1   8 WRTLC
+     I                                        1   2 TZ
+     I                                        3   4 TA
+     I           SDS
+     I                                      244 253 WSID
+     I                                      254 263 USER
+     ILDA        UDS
+     I                                        1 100 DATA
+     I                                        1   3 TIMOUT
+     I                                        4   6 INWHSE
+     I                                        7   7 INTRK
+     C           INTRK     IFEQ '2'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,8     ERROR
+     C                     ELSE
+     C                     MOVE ERR,1     ERROR
+     C                     END
+     C                     MOVE '0'       *IN71
+     C                     CLEARLABEL
+     C           ZONE11    IFNE '11'
+     C                     CLEARALT
+     C                     END
+     C           *IN50     DOUEQ'0'
+     C                     WRITESCRN1
+     C                     READ RF2002FM               4949
+     C*
+7847 C                     MOVE '0'       *IN88
+7847 C                     CLEARATLOC
+     C                     MOVE '0'       *IN50
+     C                     MOVE '0'       *IN51
+     C                     CLEARERROR
+     C*
+     C           *IN49     CASEQ'1'       EXIT
+     C           INTRK     CASEQ'2'       EXIT
+     C           *INKA     CASEQ'1'       EXIT
+     C                     CAS            EDIT
+     C                     END
+     C*
+     C                     END
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- EDIT A LABEL SCAN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           EDIT      BEGSR
+     C*
+     C                     Z-ADDLABEL     LABEL9  90
+     C           HDRKEY    CHAINRRFWRKH              60
+     C           *IN60     IFEQ '1'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,5     ERROR
+     C                     GOTO EE
+     C                     END
+     C*
+     C           DTLKEY    CHAINRRFWRKD              49
+     C           UPCKEY    CHAINRWHSUPC              49
+     C           *IN49     IFEQ '1'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,19    ERROR
+     C                     GOTO EE
+     C                     END
+     C*
+     C           HDRKEY    CHAINRRFWRKH              49
+     C*
+0032 C           WRSTS     IFEQ 'P'
+9380 C           WRALT     IFEQ *BLANKS
+     C                     MOVE WRTLC     LOCAT   8
+     C                     ELSE
+     C                     MOVE WRALT     LOCAT
+     C                     ENDIF
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           LOCKEY    CHAINRRFPIK               47
+     C           *IN47     IFEQ '0'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,20    ERROR
+     C                     GOTO EE
+9380 C                     END
+0032 C                     ENDIF
+     C*
+     C           WRSTS     IFEQ 'P'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,6     ERROR
+7847 C                     MOVE '1'       *IN88
+ ""  C           WRALT     IFNE '        '
+ ""  C                     MOVE WRALT     ATLOC
+ ""  C                     ELSE
+ ""  C                     MOVE WRTLC     ATLOC
+ ""  C                     END
+     C                     GOTO EE
+     C                     END
+     C*
+     C           WRSTS     IFEQ 'M'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,13    ERROR
+     C                     GOTO EE
+     C                     END
+     C*
+     C           WRSTS     IFEQ 'O'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,11    ERROR
+     C                     GOTO EE
+     C                     END
+     C*
+     C           WRSTS     IFEQ 'V'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,16    ERROR
+     C                     GOTO EE
+     C                     END
+     C*
+     C                     MOVE WRTLC     ORGLOC
+     C*
+STONEC                     Z-ADDWRWHS     WRWHS4  40
+     C           AISKY1    CHAINBYZA                 49
+     C           *IN49     IFEQ '1'
+     C                     MOVE TA        NUM20   20
+     C           NUM20     DIV  2         @WRK    20
+     C                     MVR            @WRK52  52
+     C           @WRK52    IFGT 0
+     C                     ADD  1         NUM20
+     C                     ELSE
+     C                     SUB  1         NUM20
+     C                     END
+     C                     MOVE NUM20     OTHAIS  2
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           OTHKY2    CHAINBYZA                 49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C           WAUSR     ANDNEUSER
+     C           ZONE11    ANDNE'11'
+     C                     EXSR ALTRNT
+     C   KA                GOTO EE
+     C                     ELSE
+     C                     MOVE TA        HLDAIS  2
+     C                     END
+     C*
+     C           TA        IFNE '99'
+     C*
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           AISKY0    CHAINBYUSR                49
+     C           *IN49     IFEQ '0'
+     C           HLDAIS    IFNE WAISL
+     C                     DELETBYUSR
+     C                     Z-ADDWRWHS     WAWHS
+     C                     MOVE TZ        WAZON
+     C                     MOVE HLDAIS    WAISL
+     C                     MOVE INTRK     WATRK
+     C                     CLEARWAPRI
+     C                     MOVE USER      WAUSR
+     C                     MOVE 'F'       WAFPP
+     C                     WRITEBYZA
+     C                     END
+     C                     ELSE
+     C                     Z-ADDWRWHS     WAWHS
+     C                     MOVE TZ        WAZON
+     C                     MOVE HLDAIS    WAISL
+     C                     MOVE INTRK     WATRK
+     C                     CLEARWAPRI
+     C                     MOVE USER      WAUSR
+     C                     MOVE 'F'       WAFPP
+     C                     WRITEBYZA
+     C                     END
+     C*
+     C                     END
+     C*
+     C                     EXSR GETLOC
+     C*
+     C           EE        ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- IF ORIGINAL AISLE IS OCCUPIED, GET AN ALTERNATE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ALTRNT    BEGSR
+     C*
+     C                     MOVE '1'       *IN71
+     C                     MOVE ERR,12    ERROR
+     C                     CLEARALTAIS
+     C           *IN51     DOUEQ'0'
+9137 C           TAGA      TAG
+     C                     WRITESCRN1
+     C                     READ RF2002FM               4949
+     C*
+     C                     MOVE '0'       *IN51
+     C                     CLEARERROR
+     C*
+     C           *IN49     CASEQ'1'       EXIT
+     C                     END
+     C*
+9137 C***        *INKA     CABEQ'1'       ENDALT
+9137 C           *INKA     CABEQ'1'       TAGA
+     C*
+     C                     MOVE ALTAIS    ALT     2
+8248 C*          ALT       IFEQ '37'
+8248 C           ALT       IFEQ MLTUPC
+     C                     MOVE '11'      TZ
+     C                     MOVE '11'      ZONE11  2
+     C                     END
+     C*
+STONEC           CPYKY3    CHAINAISLE                51
+STONEC***********AISKY3    CHAINAISLE                51
+     C           *IN51     IFEQ '1'
+     C                     MOVE ERR,14    ERROR
+     C*
+     C                     ELSE
+     C*
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           AISKY3    CHAINBYZA                 49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ALT       NUM20
+     C           NUM20     DIV  2         @WRK
+     C                     MVR            @WRK52
+     C           @WRK52    IFGT 0
+     C                     ADD  1         NUM20
+     C                     ELSE
+     C                     SUB  1         NUM20
+     C                     END
+     C                     MOVE NUM20     OTHAIS
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           OTHKY2    CHAINBYZA                 49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C           WAUSR     ANDNEUSER
+     C                     MOVE '1'       *IN51
+     C                     MOVE ERR,12    ERROR
+     C                     ELSE
+     C                     MOVE ALTAIS    HLDAIS
+     C                     END
+     C*
+     C                     END
+     C*
+     C                     END
+     C*
+     C           ENDALT    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET LOCATION
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETLOC    BEGSR
+     C*
+     C                     MOVE '0'       *IN69
+     C                     MOVE ERR,2     ERROR
+     C                     CLEARHLOC
+     C                     CLEARINLOC
+     C                     CLEARNEWLOC
+     C           TOPP      TAG
+     C                     WRITESCRN2
+     C                     READ RF2002FM               4949
+     C*
+     C                     MOVE '0'       *IN50
+     C                     MOVE '0'       *IN51
+     C                     MOVE '0'       *IN52
+     C                     MOVE '0'       *IN67
+     C                     MOVE '0'       *IN68
+     C                     CLEARERROR
+     C*
+     C           *IN49     CASEQ'1'       EXIT
+     C                     END
+     C*
+9137 C***        *INKA     CABEQ'1'       ENDLOC
+9137 C           *INKA     CABEQ'1'       TOPP
+     C*
+     C           *INKD     IFEQ '1'
+     C                     CLEARHLOC
+     C                     CALL 'RF0902'
+     C                     PARM           WRWHS
+     C                     PARM           INLOC
+     C                     MOVE INLOC     NEWLOC
+     C                     GOTO TOPP
+     C                     END
+     C*
+     C           *INKC     IFEQ '0'
+     C*
+2772 C           NEWZ      IFNE '11'
+     C*
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           AISKY2    CHAINBYZA                 49
+     C           *IN49     IFEQ '1'
+     C                     MOVE NEWA      NUM20
+     C           NUM20     DIV  2         @WRK
+     C                     MVR            @WRK52
+     C           @WRK52    IFGT 0
+     C                     ADD  1         NUM20
+     C                     ELSE
+     C                     SUB  1         NUM20
+     C                     END
+     C                     MOVE NUM20     OTHAIS
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           OTHKY2    CHAINBYZA                 49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C           WAUSR     ANDNEUSER
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN51
+     C                     MOVE ERR,12    ERROR
+     C                     GOTO TOPP
+     C                     END
+     C*
+2772 C                     END
+     C*
+     C           LOCKY1    CHAINRWHSLOC             N50
+     C           *IN50     IFEQ '1'
+     C                     MOVE '1'       *IN51
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO TOPP
+     C                     END
+     C*
+     C           WLAPYN    IFEQ 'N'
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN51
+     C                     MOVE '1'       *IN67
+     C                     MOVE ERR,10    ERROR
+     C                     GOTO TOPP
+     C                     END
+     C*
+     C           WHOCYN    IFEQ 1
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN51
+     C                     MOVE '1'       *IN67
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO TOPP
+     C                     END
+     C*
+7705 C           WHPIPR    IFNE 0
+ ""  C                     MOVE '1'       *IN50
+ ""  C                     MOVE '1'       *IN51
+ ""  C                     MOVE '1'       *IN67
+ ""  C                     MOVE ERR,17    ERROR
+ ""  C                     GOTO TOPP
+ ""  C                     END
+     C*
+     C*          ALT       IFNE '  '
+     C*          NEWA      IFNE ALT
+     C*          NEWA      ANDNEOTHAIS
+     C*                    MOVE '1'       *IN50
+     C*                    MOVE '1'       *IN51
+     C*                    MOVE ERR,15    ERROR
+     C*                    GOTO TOPP
+     C*                    END
+     C*                    END
+     C*
+     C           WHOCYN    IFEQ 2
+     C           WRTLC     ANDNEINLOC
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN51
+     C                     MOVE '1'       *IN67
+     C                     MOVE '1'       *IN68
+     C                     MOVE ERR,9     ERROR
+     C                     GOTO TOPP
+     C                     END
+     C*
+     C           WRTLC     IFNE INLOC
+     C           INLOC     ANDNEHLOC
+     C           WHOCYN    ANDEQ0
+7705 C           WHPIPR    ANDEQ0
+     C                     MOVE '1'       *IN50
+     C                     MOVE INLOC     HLOC
+     C                     EXSR VERIFY
+9137 C***        *INKA     CABEQ'1'       ENDLOC
+     C           *IN52     CABEQ'1'       TOPP
+     C                     END
+     C*
+     C                     ELSE
+     C*
+     C                     MOVE INLOC     HLOC
+     C                     END
+     C*
+     C           ALT       IFNE '  '
+     C           NEWA      IFNE ALT
+     C           NEWA      ANDNEOTHAIS
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN51
+     C                     MOVE ERR,15    ERROR
+     C                     GOTO TOPP
+     C                     END
+     C                     END
+     C*
+2772 C           NEWZ      IFNE '11'
+     C*
+STONEC                     Z-ADDWRWHS     WRWHS4
+     C           AISKY2    CHAINBYZA                 49
+     C           *IN49     IFEQ '0'
+     C           WAUSR     ANDNEUSER
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN51
+     C                     MOVE ERR,12    ERROR
+     C                     GOTO TOPP
+     C                     END
+     C*
+2772 C                     END
+     C*
+     C           *IN69     IFEQ '0'
+     C                     EXSR PUTIT
+     C                     END
+     C*
+     C           ENDLOC    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- VERIFY SECOND SCAN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           VERIFY    BEGSR
+     C*
+     C                     MOVE ERR,7     ERROR
+     C                     CLEARNEWLOC
+     C                     CLEARINLOC
+     C*
+9137 C           TAGB      TAG
+     C                     WRITESCRN2
+     C                     READ RF2002FM               4949
+     C*
+     C                     MOVE '0'       *IN50
+     C                     MOVE '0'       *IN52
+     C                     CLEARERROR
+     C*
+     C           *IN49     CASEQ'1'       EXIT
+     C                     END
+     C*
+9137 C***        *INKA     CABEQ'1'       ENDVER         69
+9137 C           *INKA     CABEQ'1'       TAGB
+     C*
+     C           INLOC     IFNE HLOC
+     C                     MOVE '1'       *IN50
+     C                     MOVE '1'       *IN52
+     C                     MOVE ERR,7     ERROR
+     C                     END
+     C*
+     C           ENDVER    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PUT IT AWAY
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           PUTIT     BEGSR
+     C*
+     C                     MOVE HLOC      WRALT
+     C                     MOVE 'P'       WRSTS
+     C                     MOVE USER      WRPAU
+7303 C*          UDATE     MULT 10000.01  WRPAD
+7303 C                     Z-ADDTODAY     WRPAD
+     C                     TIME           WRPAT
+     C                     EXCPTHDR
+     C*
+     C           WRALT     IFNE '        '
+     C           LOCKY1    CHAINRWHSLOC              49
+     C                     Z-ADD2         WHOCYN
+     C                     EXCPTOUTLOC
+     C           LOCKY2    CHAINRWHSLOC              49
+     C           *IN49     IFEQ '0'
+     C           WHOCYN    IFNE 1
+     C                     Z-ADD0         WHOCYN
+     C                     EXCPTOUTLOC
+     C                     ELSE
+     C                     EXCPTRELLOC
+     C                     END
+     C                     END
+4385 C                     EXSR AUDIT
+     C                     END
+     C*
+     C                     CALL 'RF0901'
+     C                     PARM           WRWHS
+     C                     PARM           WRPID
+     C                     PARM           INLOC
+     C*
+     C           ZONE11    CASNE'11'      EXIT
+4465 C                     END
+     C*
+     C                     ENDSR
+4385 C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+4385 C*--- WRITE AN AUDIT RECORD
+4385 C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+4385 C           AUDIT     BEGSR
+4385 C*
+4385 C           DTLKEY    CHAINRRFWRKD              49
+4385 C                     CLEARINUMBR
+4385 C           UPCKEY    CHAINRWHSUPC              49
+4385 C*
+4385 C                     Z-ADDWRWHS     AUFLC
+4385 C                     Z-ADDWRWHS     AUTLC
+4385 C                     Z-ADDINUMBR    AUSKU
+4385 C                     Z-ADDWRUPC     AUUPC
+4385 C                     Z-ADDWRQTY     AUQTY
+4385 C                     Z-ADDWRCPK     AUCPK
+4385 C                     CLEARAUDPT
+4385 C                     MOVE ORGLOC    AUFSL
+4385 C                     MOVE WRALT     AUTSL
+4385 C                     MOVE WRBCH     AUBCH
+4385 C                     CLEARAUDOR
+4385 C                     CLEARAUTRL
+4385 C                     CLEARAUTYP
+4385 C                     CLEARAUPON
+4385 C                     CLEARAUCYC
+4385 C                     CLEARAUWAV
+4385 C                     CLEARAUSCH
+4385 C                     CLEARAUCRT
+4385 C                     Z-ADDWRPID     AUPID
+4385 C                     MOVEL'RF2002'  AUPGM
+4385 C                     MOVE USER      AUUSR
+4385 C                     MOVE WSID      AUWST
+4385 C* 7303     UDATE     MULT 10000.01  AUDAT
+7303 C                     Z-ADDTODAY     AUDAT
+4385 C                     TIME           AUTIM
+4385 C*
+4385 C                     WRITERRFAUDT
+4385 C*
+4385 C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           AISKY0    KLIST
+STONEC                     KFLD           WRWHS4
+STONEC*********************KFLD           WRWHS
+     C                     KFLD           USER
+     C*
+     C           AISKY1    KLIST
+STONEC                     KFLD           WRWHS4
+STONEC*********************KFLD           WRWHS
+     C                     KFLD           TZ
+     C                     KFLD           TA
+     C*
+     C           AISKY2    KLIST
+STONEC                     KFLD           WRWHS4
+STONEC*********************KFLD           WRWHS
+     C                     KFLD           NEWZ
+     C                     KFLD           NEWA
+     C*
+     C           AISKY3    KLIST
+STONEC                     KFLD           WRWHS4
+STONEC*********************KFLD           WRWHS
+     C                     KFLD           TZ
+     C                     KFLD           ALT
+     C*
+STONEC           CPYKY3    KLIST
+|    C                     KFLD           WRWHS
+|    C                     KFLD           TZ
+STONEC                     KFLD           ALT
+     C*
+     C           HDRKEY    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           LABEL9
+     C*
+4385 C           DTLKEY    KLIST
+4385 C                     KFLD           WRWHS
+4385 C                     KFLD           WRPID
+     C*
+4385 C           UPCKEY    KLIST
+     C                     KFLD           WRWHS
+4385 C                     KFLD           WRUPC
+     C*
+     C           LOCKY1    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           INLOC
+     C*
+     C           LOCKY2    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           ORGLOC
+     C*
+     C           OTHKY2    KLIST
+STONEC                     KFLD           WRWHS4
+STONEC*********************KFLD           WRWHS
+     C                     KFLD           TZ
+     C                     KFLD           OTHAIS
+     C*
+     C           LOCKEY    KLIST
+STONEC                     KFLD           WRWHS4  40
+STONEC*********************KFLD           WRWHS
+     C                     KFLD           LOCAT
+     C*
+     C           *LIKE     DEFN WRFLC     HLOC
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           WRWHS
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+7947 C           WRWHS     IFNE *HIVAL
+ ""  C           WRWHS     SETLLRWHSDFT                  49
+ ""  C           *IN49     IFEQ '0'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""   *
+ ""  C                     ELSE
+ ""   *
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+ ""  C                     CALL 'GETWHS'
+ ""  C                     PARM           WRWHS
+ ""  C                     PARM           KILPGM  1
+ ""  C           KILPGM    IFEQ 'Y'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""  C                     ENDIF
+     C*
+8248 C           WRWHS     CHAINRWHSDFT              49
+8248 C                     MOVELWHSLT1    MLTUPC  2
+     C*
+7303 C                     CALL 'DATCHG'
+7303 C                     PARM UDATE     INDATE  80
+7303 C                     PARM 'MDY'     INFORM  3
+7303 C                     PARM 'YMD'     OTFORM  3
+7303 C                     PARM           TODAY   80
+     C*
+     C           *NAMVAR   DEFN *LDA      LDA
+     C                     IN   LDA
+     C           INTRK     IFEQ ' '
+     C                     MOVE '1'       INTRK
+     C                     END
+     C                     MOVE WRWHS     INWHSE
+     C                     OUT  LDA
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- END PROGRAM
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           EXIT      BEGSR
+     C*
+     C           STATUS    IFGT 1221
+     C           STATUS    ANDNE1331
+     C                     CALL 'RF0914'
+     C                     END
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     ORRFWRKH E                HDR
+     O                         WRALT
+     O                         WRSTS
+     O                         WRPAU
+     O                         WRPAD
+     O                         WRPAT
+     ORWHSLOC E                RELLOC
+     O        E                OUTLOC
+     O                         WHOCYN
+**
+    Scan Label          1
+  Scan  Location        2
+ Invalid  Location      3
+ Location Occupied      4
+  Label not Found       5
+  Already Putaway       6
+  Verify Location       7
+Truck not Allowed       8
+ Location Reserved      9
+Putaway not Allowed     10
+ Pallet Still Open      11
+  Aisle Occupied        12
+Internal Move Pallt     13
+   Invalid Aisle        14
+Not = to Alt Aisle      15
+ Pallet was Voided      16
+In Cycle Count Sts      17
+Invaid /warehouse       18
+Invalid UPC in File     19
+Picked-DON'T PUTWAY     20

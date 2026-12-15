@@ -1,0 +1,39 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF0923                                    |*
+      *   DATE CREATED..:  1996-08-01                                |*
+      *   S. R. NUMBER..:  5922                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  UPDATE OLD PICKS WITH A HIGH PRIORITY     |*
+      *                    BEFORE RUNNING A NEW WAVE                 |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 2002-07-24                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *
+      *****************************************************************
+     C           *ENTRY    PLIST
+     C                     PARM           INWHSA  4
+      *
+     C                     MOVE INWHSA    INWHS   40
+      *
+     C/EXEC SQL
+     C+ UPDATE RFPIKPF SET PKPRI = '5' WHERE PKWHS = :INWHS AND
+     C+ PKPRI > '5' AND PKSTS = ' '
+     C/END-EXEC
+     C*
+     C                     SETON                     LR
+     C                     RETRN

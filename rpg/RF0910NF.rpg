@@ -1,0 +1,214 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF0910F                                   |*
+      *   DATE CREATED..:  06-15-95                                  |*
+      *   S. R. NUMBER..:  4461                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  GET NEXT SLOT TO PICK (FULL)              |*
+      *                    NON-CONVEYABLE                            |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 06-29-95                                   |*
+      *   S. R. NUMBER..: 4515                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: CHANGE WHHAND COMPARISON TO IFLE FROM IFEQ |*
+      *                   TO ACCOMMODATE BROKEN CARTONS              |*
+      *                                                               *
+      *   DATE MODIFIED.: 1996-11-12                                 |*
+      *   S. R. NUMBER..: 6209                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: CALCULATE REMAINING CARTONS IN SLOT AFTER  |*
+      *                   PICK TO DISPLAY ON PICK SCREEN             |*
+      *                                                               *
+      *
+      *   DATE MODIFIED.: 2002-07-24
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *****************************************************************        |
+      *   DATE MODIFIED.:  02/02/2004                                |*
+      *   S. R. NUMBER..:  UPCCONVJDA                                |*
+      *   PROGRAMMER....:  *REDACTED*                                  |*
+      *   DESCRIPTION...:  UPC EXPANSION PROJECT  |RECOMPILE ONLY    |*
+      *****************************************************************
+     FRF0910FDCF  E                    WORKSTN
+     FWHSLSKX1IF  E           K        DISK
+     FRFAISL1 IF  E           K        DISK
+     FRFPIKPF UF  E           K        DISK
+     F            RRFPIK                            KRENAMEPHY
+     FRFPIKL5 UF  E           K        DISK
+     F            RRFPIK                            KRENAMENON
+     C           *ENTRY    PLIST
+     C                     PARM           CODE    1
+     C                     PARM           WORK    5
+     C                     PARM           UPLO    1
+     C                     PARM           USER   10
+     C                     PARM           PKWHS
+     C                     PARM           PKPRI
+     C                     PARM           PKZON
+     C                     PARM           PKAIS
+     C                     PARM           PKSLT
+     C                     PARM           PKSTS
+     C                     PARM           PKUPC
+     C                     PARM           PKQTY
+6209 C                     PARM           REMAN   50
+     C*
+     C           CODE      CASEQ'S'       GETSLT
+     C           CODE      CASEQ'E'       ENDALL
+     C                     END
+     C*
+     C           *IN21     IFEQ '0'
+     C                     RETRN
+     C                     END
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET THE NEXT SLOT
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETSLT    BEGSR
+     C*
+     C           PIKEY2    CHAINNON                  21
+     C           *IN21     IFEQ '1'
+     C                     EXSR SCREEN
+     C                     GOTO ENDGET
+     C                     END
+     C*
+     C           *IN21     DOWEQ'0'
+     C*
+     C           PKSTS     IFEQ ' '
+     C*
+     C           UPLO      IFEQ 'L'
+     C                     MOVE PKSLT     LEVEL   2
+     C           LEVEL     CABGT'03'      NXTREC
+     C                     END
+     C*
+     C           LSKKEY    CHAINRWHSLSK              49
+     C           PKQTY     MULT PKCPK     WRK70   70
+     C                     SUB  WRK70     WHHAND
+     C*
+6209 C                     CLEARREMAN
+     C*
+     C           WHHAND    IFLE 0
+     C                     CLEARWORK
+     C                     MOVE 'I'       PKSTS
+     C                     MOVE USER      PKPUS
+     C                     EXCPTPKOUT5
+     C                     RETRN
+     C                     END
+     C*
+     C                     END
+     C*
+     C           NXTREC    TAG
+     C*
+     C           PIKEY2    READENON                      21
+     C                     END
+     C*
+     C                     EXSR SCREEN
+     C*
+     C           ENDGET    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- DISPLAY SCREEN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           SCREEN    BEGSR
+     C*
+     C           TOP       TAG
+     C                     MOVE '1'       *IN68
+     C                     EXFMTSCRN1
+     C*
+     C           *INKA     IFEQ '1'
+     C                     MOVE 'RETRN'   WORK
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C           *INKF     IFEQ '1'
+     C                     CALL 'RF0919'
+     C                     PARM           PKWHS
+     C                     PARM           USER
+     C                     PARM           WORK
+     C                     PARM           UPLO
+     C                     PARM 'N'       CN      1
+     C                     PARM 'F'       FP      1
+     C           WORK      IFEQ '*NONE'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C           AISKEY    CHAINRRFAISLE             49
+     C                     MOVE WAZON     PKZON
+     C                     MOVE WAISL     PKAIS
+     C                     ELSE
+     C                     GOTO TOP
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- RELEASE A SLOT
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           RELSLT    BEGSR
+     C*
+     C           PIKEY1    CHAINPHY                  49
+     C           *IN49     IFEQ '0'
+     C           PKSTS     ANDEQ'I'
+     C                     CLEARPKSTS
+     C                     CLEARPKPUS
+     C                     EXCPTPKOUT1
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- END PROGRAM
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ENDALL    BEGSR
+     C*
+     C                     EXSR RELSLT
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           PIKEY1    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKPRI
+     C                     KFLD           PKZON
+     C                     KFLD           PKAIS
+     C                     KFLD           PKSLT
+     C                     KFLD           PKSTS
+     C                     KFLD           PKUPC
+     C*
+     C           PIKEY2    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKAIS
+     C*
+     C           LSKKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKSLT
+     C                     KFLD           PKUPC
+     C*
+     C           AISKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           USER
+     C*
+     C                     ENDSR
+     OPHY     E                PKOUT1
+     O                         PKSTS
+     O                         PKPUS
+     ONON     E                PKOUT5
+     O                         PKSTS
+     O                         PKPUS

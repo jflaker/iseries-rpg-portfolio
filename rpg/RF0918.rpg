@@ -1,0 +1,184 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF0918                                    |*
+      *   DATE CREATED..:  06-14-95                                  |*
+      *   S. R. NUMBER..:  4461                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ADD RECORD TO RFAISLE                     |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 06-29-95                                   |*
+      *   S. R. NUMBER..: 4515                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: CHANGE WHHAND COMPARISON TO IFLE FROM IFEQ |*
+      *                   TO ACCOMMODATE BROKEN CARTONS              |*
+      *                                                               *
+      *
+      *   DATE MODIFIED.: 2002-07-24
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *****************************************************************
+     FWHSLSKX1IF  E           K        DISK
+     FRFAISLE IF  E           K        DISK                      A
+     FRFPIKPF IF  E           K        DISK
+     I            DS
+     I                                        1   8 PKSLT
+     I                                        7   8 LEVEL
+      *****************************************************************
+     C           WHS4      SETLLRRFPIK                   49
+     C           *IN49     IFEQ '0'
+     C                     MOVE '*NONE'   WORK
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C           LOOP      DOUEQ2
+     C*
+     C           WHS4      READERRFPIK                   21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           PKSTS     IFEQ ' '
+     C*
+     C* SKIP IF AISLE IS OCCUPIED AND <> ZONE 11
+     C*
+     C           PKZON     IFNE '11'
+     C           AISKEY    SETLLRRFAISLE                 49
+     C           *IN49     CABEQ'1'       NXTREC
+     C                     EXSR FACSLT
+     C           OTHKEY    SETLLRRFAISLE                 49
+     C           *IN49     CABEQ'1'       NXTREC
+     C                     END
+     C*
+     C           CNNN      IFEQ 'C'
+     C           PKNON     CABEQ'Y'       NXTREC
+     C                     END
+     C*
+     C           CNNN      IFEQ 'N'
+     C           PKNON     CABEQ'N'       NXTREC
+     C                     END
+     C*
+     C           UPLO      IFEQ 'L'
+     C           LEVEL     CABGT'03'      NXTREC
+     C                     END
+     C*
+     C           LSKKEY    CHAINRWHSLSK              49
+     C                     MULT PKCPK     PKQTY
+     C                     SUB  PKQTY     WHHAND
+     C*
+     C           WHHAND    IFGT 0
+     C           FORP      CASEQ'P'       PART
+     C                     END
+     C                     ELSE
+     C           FORP      CASEQ'F'       FULL
+     C                     END
+     C                     END
+     C*
+     C                     END
+     C*
+     C           NXTREC    TAG
+     C           WHS4      READERRFPIK                   21
+     C                     END
+     C*
+     C           LOOP      IFEQ 0
+     C                     ADD  1         LOOP    10
+     C           WHS4      SETLLRRFPIK
+     C                     ELSE
+     C                     LEAVE
+     C                     END
+     C*
+     C                     END
+     C*
+     C                     MOVE '*NONE'   WORK
+     C                     SETON                     LR
+     C                     RETRN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PARTIAL PICKS ONLY
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           PART      BEGSR
+     C*
+     C                     Z-ADDPKWHS     WAWHS
+     C                     MOVE PKZON     WAZON
+     C                     MOVE PKAIS     WAISL
+     C                     MOVE USR       WAUSR
+     C                     WRITERRFAISLE
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C           ENDPRT    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FULL PICKS ONLY
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           FULL      BEGSR
+     C*
+     C                     Z-ADDPKWHS     WAWHS
+     C                     MOVE PKZON     WAZON
+     C                     MOVE PKAIS     WAISL
+     C                     MOVE USR       WAUSR
+     C                     WRITERRFAISLE
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C           ENDFUL    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FACSLT  SEE IF AISLE IS EMPTY...FACING PICK FRONTS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           FACSLT    BEGSR
+     C*
+     C                     MOVE PKAIS     NUM20   20
+     C           NUM20     DIV  2         @WRK    20
+     C                     MVR            @WRK52  52
+     C*
+     C           @WRK52    IFGT 0
+     C                     ADD  1         NUM20
+     C                     ELSE
+     C                     SUB  1         NUM20
+     C                     END
+     C*
+     C                     MOVE NUM20     OTHAIS  2
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           WHS4    40
+     C                     PARM           USR    10
+     C                     PARM           WORK    5
+     C                     PARM           UPLO    1
+     C                     PARM           CNNN    1
+     C                     PARM           FORP    1
+     C*
+     C           LSKKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKSLT
+     C                     KFLD           PKUPC
+     C*
+     C           AISKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKAIS
+     C*
+     C           OTHKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           OTHAIS
+     C*
+     C                     ENDSR

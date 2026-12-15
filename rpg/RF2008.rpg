@@ -1,0 +1,404 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF2008                                    |*
+      *   DATE CREATED..:  02-07-95                                  |*
+      *   S. R. NUMBER..:  3685                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PICK/CARTON STAGING INQUIRY               |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1998-09-18                                 |*
+      *   S. R. NUMBER..: 7881                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: ADD PICK TIME/DATE                         |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-08-18                                 |*
+      *   S. R. NUMBER..: 9017                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: ADD PICK TIME/DATE                         |*
+      *
+      *   DATE MODIFIED.: 2002-06-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   RFPIKPF
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-30                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *                                                               *
+      *   DATE MODIFIED.: 02/16/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   PROGRAMMER....: IM01                                       |*
+      *   DESCRIPTION...: BATCH/TRF NUMBER EXPANSION.                |*
+      *                                                              |*
+      *   DATE MODIFIED.: 03/28/2005                                 |*
+      *   S. R. NUMBER..: SPKBW                                      |*
+      *   PROGRAMMER....: *REDACTED*                                      *
+      *   DESCRIPTION...: FIX BATCH1. PUT IT BACK.                   |*
+      *****************************************************************
+     FRF2008FMCF  E                    WORKSTN
+     F                                        RRN   KSFILE SCRN1
+     FINVMST  IF  E           K        DISK
+     FINVUPC  IF  E           K        DISK
+     FRFAISLE IF  E           K        DISK
+     FRFPIKPF IF  E           K        DISK
+     FWHSLSKX1IF  E           K        DISK
+     FTRFDTLX7IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     I            DS
+     I                                        1  45 DS49A
+     I                                        1   1 PRI
+     I                                        1  29 DS29
+     I                                        6   7 ZON
+     I                                       11  12 AIS
+     I                                       15  17 EQUIP
+     I                                       20  27 USR
+     I                                       30  37 PKSLT
+     I                                       39  39 SPLAT
+     I                                       43  45 FULLYN
+     I                                       20  45 NEWFLD
+upcexI****                                   20  32 UPCA
+upcexI                                       20  34 UPCA
+upcexI****                                   34  43 DESC
+upcexI                                       35  45 DESC
+     I            DS
+IM01 I***                                     1   9 TRFBCH
+SPKBWI                                        1  16 TRFBCH
+SPKBWI                                        1   1 BATCH1
+     I            DS
+     I                                        1  47 DS49B
+     I                                       42  47 TTLMSG
+     I              'TOTAL:'              C         MSG1
+     I              'NO RECORDS FOUND'    C         MSG2
+     C                     WRITESCRN3
+     C                     EXFMTSCRN2
+     C*
+     C                     SELEC
+     C           *INKA     WHEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C           *INKE     WHEQ '1'
+     C                     EXSR INIT
+     C           *INKG     WHEQ '1'
+     C                     EXSR TOGGLE
+     C                     OTHER
+     C                     EXSR INQUIR
+     C                     ENDSL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CALL WHS023 - UPC WITHIN SLOT INQUIRY
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           INQUIR    BEGSR
+     C*
+     C                     READCSCRN1                    21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           SELECT    IFEQ 'I'
+     C                     CLEARSELECT
+     C                     UPDATSCRN1
+     C                     CALL 'WHS023'
+     C                     PARM           PKWHS
+     C                     PARM           SKU     60
+     C                     PARM           PKSLT
+     C                     PARM 'Y'       YES     1
+     C                     PARM           PKUPC
+     C                     LEAVE
+     C                     END
+     C*
+     C                     READCSCRN1                    21
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- INITIALIZE SFL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           INIT      BEGSR
+     C*
+     C                     CLEARHAIS
+     C                     CLEARAQTY
+     C                     CLEARAPIK
+     C                     CLEARFQTY
+     C                     CLEARFPIK
+     C                     CLEARFEACH
+9017 C                     CLEARNCCTN
+9017 C                     CLEARNCPLT
+     C*
+     C                     CLEARRRN
+     C                     SETOF                     426869
+     C                     WRITESCRN2
+     C*
+     C           PKWHS     CHAINRRFPIK               42
+     C           *IN42     IFEQ '1'
+     C                     CLEARQTY
+     C                     CLEARPIK
+     C                     CLEARPID
+     C                     MOVELMSG2      DS49B     P
+     C                     MOVE DS49B     FIELD
+     C                     ADD  1         RRN
+     C                     WRITESCRN1
+     C                     ELSE
+     C                     MOVE PKAIS     HAIS
+     C                     EXSR LODSFL
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODSFL    BEGSR
+     C*
+     C           *IN42     DOWEQ'0'
+     C*
+     C           PKAIS     IFNE HAIS
+     C                     MOVE '1'       *IN99
+     C                     CLEARDS49B
+     C                     CLEARPKMSG
+     C                     CLEARPIKER
+7881 C                     CLEARPIKDT
+7881 C                     CLEARPIKTM
+     C                     MOVE MSG1      TTLMSG
+     C                     MOVE DS49B     FIELD
+     C                     Z-ADDAEACH     EACH
+     C                     Z-ADDAQTY      QTY
+     C                     Z-ADDAPIK      PIK
+     C                     CLEARPID
+     C                     ADD  1         RRN
+     C                     WRITESCRN1
+     C*
+     C                     MOVE '0'       *IN99
+     C                     MOVE PKAIS     HAIS
+     C                     CLEARAEACH
+     C                     CLEARAQTY
+     C                     CLEARAPIK
+     C*
+     C           *IN69     IFEQ '1'
+     C                     MOVE 'W'       WP
+     C                     MOVE '0'       *IN69
+     C                     ELSE
+     C                     MOVE 'P'       WP
+     C                     MOVE '1'       *IN69
+     C                     END
+     C*
+     C                     END
+     C*
+     C                     MOVE PKPRI     PRI
+     C                     MOVE PKZON     ZON
+     C                     MOVE PKAIS     AIS
+     C*
+     C                     CLEARSPLAT
+     C           PKNON     IFEQ 'Y'
+     C                     MOVE '*'       SPLAT
+9017 C           PKSTS     IFEQ ' '
+9017 C                     ADD  1         NCPLT   30
+9017 C                     ADD  PKQTY     NCCTN   50
+     C                     END
+     C                     END
+     C*
+     C           AISKEY    CHAINRRFAISLE             49
+     C           *IN49     IFEQ '1'
+     C                     CLEAREQUIP
+     C                     CLEARUSR
+     C                     ELSE
+     C                     MOVELWAUSR     USR
+     C           WATRK     IFEQ '1'
+     C                     MOVE 'TUR'     EQUIP
+     C                     ELSE
+     C                     MOVE 'PIK'     EQUIP
+     C                     END
+     C                     END
+     C*
+     C                     SELEC
+     C           PKFUL     WHEQ 'Y'
+     C                     MOVE 'YES'     FULLYN
+     C           PKFUL     WHEQ 'N'
+     C                     MOVE 'NO '     FULLYN
+     C           PKFUL     WHEQ ' '
+     C           LSKKEY    CHAINRWHSLSK              49
+     C*                    SUB  WHCOMM    WHHAND
+     C           PKQTY     MULT PKCPK     WRK70   70
+     C                     SUB  WRK70     WHHAND
+     C           WHHAND    IFGT 0
+     C                     MOVE 'NO '     FULLYN
+     C                     ELSE
+     C                     MOVE 'YES'     FULLYN
+     C                     END
+     C                     ENDSL
+     C*
+     C           PKPIK     IFGT 0
+     C                     CLEARPKQTY
+     C                     END
+     C*
+     C                     CLEARHCART
+     C                     CLEAREACH
+     C           TRFKEY    CHAINRTRFDTL              21
+     C           *IN21     DOWEQ'0'
+SPKBWC           BATCH1    IFEQ 'E'
+     C           TRCART    IFNE HCART
+     C                     ADD  1         EACH
+     C                     Z-ADDTRCART    HCART   90
+     C                     END
+SPKBWC                     END
+     C           TRFKEY    READERTRFDTL                  21
+     C                     END
+     C*
+     C                     ADD  EACH      AEACH   70
+     C                     ADD  EACH      FEACH
+     C                     ADD  PKQTY     AQTY    70
+     C                     ADD  PKQTY     FQTY
+     C                     ADD  PKPIK     APIK    70
+     C                     ADD  PKPIK     FPIK
+     C*
+     C                     Z-ADDPKQTY     QTY
+     C                     Z-ADDPKPIK     PIK
+     C                     Z-ADDPKPID     PID
+     C                     MOVE DS49A     HFLD1
+     C*
+     C                     CLEARNEWFLD
+     C*
+     C                     MOVE PKUPC     UPCA
+     C*
+     C                     MOVE 'N'       IUPCCD
+     C           UPCKEY    CHAINRINVUPC              49
+     C           *IN49     IFEQ '1'
+     C           PKUPC     CHAINRINVUPC              49
+     C                     END
+     C*
+     C           *IN49     IFEQ '0'
+     C           INUMBR    CHAINRINVMST              49
+     C           *IN49     IFEQ '0'
+     C                     MOVE ISORT     DESC
+     C                     END
+     C                     END
+     C*
+     C                     MOVE DS49A     HFLD2
+     C*
+     C           *IN07     IFEQ '0'
+     C                     MOVE HFLD1     FIELD
+     C                     ELSE
+     C                     MOVE HFLD2     FIELD
+     C                     END
+     C*
+     C           PKPUS     IFNE *BLANKS
+     C                     MOVE 'Picker:' PKMSG
+     C                     MOVE PKPUS     PIKER
+7881 C                     MOVE PKPDT     PIKDT
+7881 C                     MOVE PKPTM     PIKTM
+     C                     ELSE
+     C                     CLEARPKMSG
+     C                     CLEARPIKER
+7881 C                     CLEARPIKDT
+7881 C                     CLEARPIKTM
+     C                     END
+     C*
+     C                     ADD  1         RRN     50
+     C                     WRITESCRN1
+     C*
+     C                     CLEARDS49A
+     C*
+     C           PKWHS     READERRFPIK                   42
+     C                     END
+     C*
+     C                     CLEARDS49B
+     C                     MOVE MSG1      TTLMSG
+     C                     MOVE DS49B     FIELD
+     C                     Z-ADDAQTY      QTY
+     C                     Z-ADDAPIK      PIK
+     C                     CLEARPID
+     C                     ADD  1         RRN
+     C                     WRITESCRN1
+     C*
+     C                     Z-ADDRRN       HIRRN   50
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- TOGGLE SCREEN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TOGGLE    BEGSR
+     C*
+     C                     DO   HIRRN     RECORD  50
+     C*
+     C           RECORD    CHAINSCRN1                49
+     C*
+     C                     MOVELFIELD     TSTBYT  1
+     C           TSTBYT    IFNE ' '
+     C           *IN07     IFEQ '0'
+     C                     MOVE HFLD2     FIELD
+     C                     ELSE
+     C                     MOVE HFLD1     FIELD
+     C                     END
+     C           WP        COMP 'P'                      69
+     C                     UPDATSCRN1
+     C                     END
+     C*
+     C                     END
+     C*
+     C           *IN07     IFEQ '0'
+     C                     MOVE '1'       *IN07
+     C                     ELSE
+     C                     MOVE '0'       *IN07
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           PKWHS
+     C*
+     C           TRFKEY    KLIST
+     C                     KFLD           ASTS
+STONEC                     KFLD           PKWHS
+     C                     KFLD           PKSLT
+     C*
+     C           AISKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKAIS
+     C*
+     C           LSKKEY    KLIST
+STONEC                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKSLT
+     C                     KFLD           PKUPC
+     C*
+     C           UPCKEY    KLIST
+     C                     KFLD           PKUPC
+     C                     KFLD           IUPCCD
+     C*
+     C*
+     C                     OPEN MENUCTL
+     C                     READ MENUCTL                  49
+     C                     CLOSEMENUCTL
+     C*
+     C                     MOVE 'A'       ASTS    1
+     C*
+     C*                    CALL 'GETSTR'
+     C*                    PARM           PKWHS
+     C*
+STONEC           PKWHS     CHAINRTBLSTR              49
+     C*
+     C           PKWHS     CHAINRRFPIK               42
+     C           *IN42     IFEQ '1'
+     C                     MOVELMSG2      DS49B
+     C                     MOVE DS49B     FIELD
+     C                     ADD  1         RRN
+     C                     WRITESCRN1
+     C                     ELSE
+     C                     MOVE PKAIS     HAIS    2
+     C                     EXSR LODSFL
+     C                     END
+     C*
+     C                     ENDSR

@@ -1,0 +1,456 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7012                                    |*
+      *   DATE CREATED..:  1996-06-24                                |*
+      *   S. R. NUMBER..:  5807                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ASN INBOUND AUDIT                         |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.:  1997-06-02                                |*
+      *   S. R. NUMBER..:  6896                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ADD VENDOR LOOKUP                         |*
+      *                                                               *
+      *   DATE MODIFIED.:  1997-12-05                                |*
+      *   S. R. NUMBER..:  7303                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  Y2K MODS                                  |*
+      *                                                               *
+      *   DATE MODIFIED.:  2000-02-22                                |*
+      *   S. R. NUMBER..:  9920                                      |*
+      *   CHANGED BY....:  SXC                                       |*
+      *   DESCRIPTION...:  DO NOT CALL GETWHS THROUGH EACH LOOP IN CL|*
+      *
+      *   DATE MODIFIED.: 2002-04-22
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.:  2002-05-20                                |*
+      *   S. R. NUMBER..:  STONE                                     |*
+      *   CHANGED BY....:  LXS                                       |*
+      *   DESCRIPTION...:  STORE NUMBER EXPANSION - FILE INAUDDPF.   |*
+      *                    RE-COMPILE ONLY.                          |*
+      *                                                               *
+      *   DATE MODIFIED.:  2002-07-22                                |*
+      *   S. R. NUMBER..:  STONE                                     |*
+      *   CHANGED BY....:  MXS                                       |*
+      *   DESCRIPTION...:  REVISIT FOR 4 DIGIT STORE                 |*
+      *                                                               *
+      *   DATE MODIFIED.:  2002-12-24                                |*
+      *   S. R. NUMBER..:  KH00066                                   |*
+      *   CHANGED BY....:  KXH                                       |*
+      *   DESCRIPTION...:  SELECT 1ST OR 2ND SHIFT.                  |*
+      *                                                               *
+UPCCO *   DATE MODIFIED.:  2004-01-29                                |*
+      *   S. R. NUMBER..:  UPCCONVJDA                                |*
+      *   CHANGED BY....:  *REDACTED*                                  |*
+      *   DESCRIPTION...:  UPC CODE EXPANSION                        |*
+      *                                                               *
+      *                                                               *
+      *****************************************************************
+     FRF7012FMCF  E                    WORKSTN
+     F                                        RRN   KSFILE SCRN1
+7303 FINVCAL  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+00066FDCSHIFT IF  E           K        DISK
+     FWORKFILEO   F     512            DISK                      A
+     E                    ERR     1   7 60
+     I            DS
+     I                                        1  30 IBBOL
+     I                                        1   4 UNEX
+     I            DS
+     I                                        1   60IBVNO
+     I            DS
+     I                                        1   80IBDAT
+7303 I*           DS
+7303 I*                                       1   80FDATE
+7303 I*                                       1   20FYY
+7303 I*                                       5   60FMM
+7303 I*                                       7   80FDD
+7303 I*           DS
+7303 I*                                       1   80TDATE
+7303 I*                                       1   20TYY
+7303 I*                                       5   60TMM
+7303 I*                                       7   80TDD
+     C*                                                                        |
+     C                     CLEARFDATE
+     C                     CLEARTDATE
+     C                     CLEARINVNO
+     C                     CLEARASNAME
+     C                     CLEARDORS
+     C           START     TAG
+     C                     EXFMTSCRN0
+00066C*
+|    C           SHFKEY    KLIST
+|    C                     KFLD           INWHS
+|    C                     KFLD           SHIFT   1
+|     *
+|    C           SHFKEY    CHAINDCSHIFT              79
+|     *
+|    C           *IN79     IFEQ *OFF
+|    C                     MOVE STRTIM    STRTM
+|    C                     MOVE ENDTIM    ENDTM
+|    C                     ELSE
+|     *
+|     *     IF SHIFT OPTION IS BLANK PROCESS ALL SHIFT'S.
+|    C                     MOVE 000000    STRTM   6
+|    C                     MOVE 240000    ENDTM   6
+|    C                     ENDIF
+00066C*
+     C           *INKC     IFEQ '1'
+     C                     MOVE INWHS     WHS
+     C                     MOVE FDATE     FDT
+     C                     MOVE TDATE     TDT
+     C                     MOVE DORS      DOS
+     C                     MOVE CLEARF    CLR
+     C                     MOVE 'Y'       KILL
+     C                     MOVE *BLANKS   NUM
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*                                                                        |
+     C                     MOVE '0'       *IN99
+     C                     CLEARERROR
+     C*                                                                        |
+     C           *INKF     IFEQ '1'
+     C                     CALL 'AP0002CL'
+     C                     PARM '1'       XTYPE   1
+     C                     PARM 0         INVNO
+     C                     END
+     C*                                                                        |
+     C           *INKH     IFEQ '1'
+     C                     CALL 'RF7010'
+STONEC                     PARM           NUM
+     C                     GOTO START
+     C                     END
+     C*                                                                        |
+STONEC           INWHS     CHAINRTBLSTR              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARSTRNAM
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           STRHDO    IFNE 'W'
+     C                     CLEARSTRNAM
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+7303 C*          FDATE     IFEQ 0
+7303 C           FDATE     CHAINDATECL               49
+7303 C           *IN49     IFEQ '1'
+     C                     MOVE ERR,2     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+7303 C*          FYY       IFNE 19
+7303 C*          FYY       ANDNE20
+7303 C*          FMM       ORLE 0
+7303 C*          FMM       ORGT 12
+7303 C*          FDD       ORLE 0
+7303 C*          FDD       ORGT 31
+7303 C*                    MOVE ERR,2     ERROR
+7303 C*                    GOTO START
+7303 C*                    END
+     C*
+7303 C*          TDATE     IFEQ 0
+7303 C           TDATE     CHAINDATECL               49
+7303 C           *IN49     IFEQ '1'
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+7303 C*          TYY       IFNE 19
+7303 C*          TYY       ANDNE20
+7303 C*          TMM       ORLE 0
+7303 C*          TMM       ORGT 12
+7303 C*          TDD       ORLE 0
+7303 C*          TDD       ORGT 31
+7303 C*                    MOVE ERR,3     ERROR
+7303 C*                    GOTO START
+7303 C*                    END
+     C*
+     C           FDATE     IFGT TDATE
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INVNO     IFNE 0
+     C                     MOVE '1'       *IN99
+     C           INVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+     C                     MOVE ERR,5     ERROR
+     C                     GOTO START
+     C                     END
+     C                     END
+     C*                                                                        |
+     C           DORS      IFEQ ' '
+     C                     MOVE ERR,6     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           DORS      COMP 'S'                      97
+     C*
+     C                     EXSR LODSFL
+     C*
+     C           RRN       IFEQ 0
+     C                     MOVE ERR,7     ERROR
+     C                     GOTO START
+     C                     ELSE
+     C                     MOVE '1'       *IN42
+     C                     EXSR DSPSFL
+     C                     END
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODSFL    BEGSR
+     C*
+     C                     CLEARRRN
+     C                     MOVE '0'       *IN42
+     C                     WRITESCRN2
+     C*
+     C           *IN71     CASEQ'1'       CLOSC1
+     C           *IN72     CASEQ'1'       CLOSC2
+     C                     END
+     C*
+     C           INVNO     CASEQ0         ALL
+     C                     CAS            ONE
+     C                     END
+     C*
+     C           SQLCOD    DOWEQ0
+     C*
+     C           IBVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+     C                     END
+     C*
+EXG  C           RRN       IFEQ 9999
+EXG  C                     LEAVE
+EXG  C                     END
+     C*
+     C                     ADD  1         RRN     50
+     C                     WRITESCRN1
+     C*
+     C           INVNO     CASEQ0         CURSR1
+     C                     CAS            CURSR2
+     C                     END
+     C                     END
+     C*
+     C                     Z-ADDRRN       HIRRN   50
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- DISPLAY SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           DSPSFL    BEGSR
+     C*
+     C           TOP       TAG
+     C                     WRITESCRN99
+     C                     EXFMTSCRN2
+     C*
+     C           *INKC     CABEQ'1'       ENDDSP
+     C*
+     C           *INKG     IFEQ '1'
+     C                     DO   HIRRN     X
+     C           X         CHAINSCRN1                49
+     C                     MOVE 'X'       SELECT
+     C                     UPDATSCRN1
+     C                     END
+     C                     GOTO TOP
+     C                     END
+     C*
+     C                     EXSR UNLOAD                                         |
+     C*
+     C           ENDDSP    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           UNLOAD    BEGSR
+     C*
+     C                     DO   HIRRN     X       50
+     C*
+     C           X         CHAINSCRN1                49
+     C*
+     C           SELECT    IFEQ 'X'
+     C           *INKI     OREQ '1'
+     C           UNEX      ANDEQ'UNEX'
+     C                     EXCPTADDWRK
+     C                     END
+     C*
+     C                     END
+     C*
+     C                     MOVE INWHS     WHS
+     C                     MOVE FDATE     FDT
+     C                     MOVE TDATE     TDT
+     C                     MOVE DORS      DOS
+     C                     MOVE CLEARF    CLR
+     C                     MOVE INPRT     PRT
+     C                     MOVE INRLD     RLD
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ALL VENDORS SELECTED
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ALL       BEGSR
+     C*
+     C                     MOVE '1'       *IN71
+     C*
+     C/EXEC SQL DECLARE C1 CURSOR FOR                                          |
+     C+ SELECT
+     C+  IBBOL, IBVNO
+     C+ FROM INAUDDPF
+     C+ WHERE IBWHS = :INWHS AND IBDAT >= :FDATE AND IBDAT <= :TDATE
+     C+ GROUP BY IBBOL, IBVNO
+     C+ ORDER BY IBBOL, IBVNO
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL OPEN C1
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL FETCH C1 INTO
+     C+  :IBBOL, :IBVNO
+     C/END-EXEC
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE VENDOR SELECTED
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ONE       BEGSR
+     C*
+     C                     MOVE '1'       *IN72
+     C*
+     C/EXEC SQL DECLARE C2 CURSOR FOR                                          |
+     C+ SELECT
+     C+  IBBOL, IBVNO
+     C+ FROM INAUDDPF
+     C+ WHERE IBWHS = :INWHS
+     C+   AND IBVNO = :INVNO
+     C+   AND IBDAT >= :FDATE AND IBDAT <= :TDATE
+     C+ GROUP BY IBBOL, IBVNO
+     C+ ORDER BY IBBOL, IBVNO
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL OPEN C2
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL FETCH C2 INTO
+     C+  :IBBOL, :IBVNO
+     C/END-EXEC
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- NEXT READ FOR CURSOR 1
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CURSR1    BEGSR
+     C*
+     C/EXEC SQL FETCH C1 INTO
+     C+  :IBBOL, :IBVNO
+     C/END-EXEC
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- NEXT READ FOR CURSOR 2
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CURSR2    BEGSR
+     C*
+     C/EXEC SQL FETCH C2 INTO
+     C+  :IBBOL, :IBVNO
+     C/END-EXEC
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CLOSE CURSOR C1
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CLOSC1    BEGSR
+     C/EXEC SQL CLOSE C1
+     C/END-EXEC                                                                |
+     C                     MOVE '0'       *IN71
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CLOSE CURSOR C2
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CLOSC2    BEGSR
+     C/EXEC SQL CLOSE C2
+     C/END-EXEC                                                                |
+     C                     MOVE '0'       *IN72
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           WHS     4
+     C                     PARM           FDT     8
+     C                     PARM           TDT     8
+     C                     PARM           DOS     1
+     C                     PARM           CLR     1
+     C                     PARM           KILL    1
+     C                     PARM           NUM     4
+     C                     PARM           PRT     1
+     C                     PARM           RLD     1
+     C                     PARM           SHIFT   1
+     C                     PARM           STRTM
+     C                     PARM           ENDTM
+     C                     OPEN MENUCTL
+     C                     READ RMENUCTL                 49
+     C                     CLOSEMENUCTL
+     C*
+     C           NUM       IFEQ *BLANKS
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS   40
+     C*
+STONEC           INWHS     IFEQ *HIVAL                                         |
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS
+     C                     PARM           KILL    1
+     C*
+     C           KILL      IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C                     ENDIF                                               |
+     C*                                                                        |
+     C                     MOVE INWHS     NUM
+     C                     ELSE
+STONEC                     MOVE NUM       INWHS
+     C                     ENDIF
+     C*
+STONEC           INWHS     COMP *HIVAL               6969
+     C*
+STONEC           INWHS     CHAINRTBLSTR              49
+     C*
+     C                     MOVE 'N'       CLEARF
+     C                     MOVE 'N'       INPRT
+     C                     MOVE 'N'       INRLD
+     C*
+     C                     ENDSR
+     OWORKFILEEADD             ADDWRK
+     O                         IBBOL     30
+     O                         IBVNO     36
+**   ERR
+Invalid warehouse entered. Try again.                        01
+Invalid From date entered. Try again.                        02
+Invalid To date entered. Try again.                          03
+From date cannot be greater than To date. Try again.         04
+Invalid Vendor Number entered. Try again.                    05
+You did not select D-etail or S-ummary for the report type.  06
+No records found for selection criteria entered. Try again.  07

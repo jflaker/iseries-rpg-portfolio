@@ -1,0 +1,355 @@
+     F**************************************************************
+     F* PROGRAM NAME : RPL068                                      *
+     F* PROGRAM USE  : CREATE TRANSFER WHSINTPF FROM REPLENISHMENT *
+     F*                 SUGGESTED ORDER FILE                       *
+     F* DATE WRITTEN : 02/23/94                                    *
+     F* WRITTEN BY   : *REDACTED*                                   *
+     F*                                                            *
+     F**************************************************************
+     F*  REVISED BY   : AXY       #35263                             *
+     F*  REVISION MADE: WHEN FRSTORE = TOSTORE DO NOT WRITE TO       *
+     F*                 WHSINTPF                                     *
+     F*                                                            *
+     F*  01/27/98 MXS 7311 Y2K MODS                                *
+     F*  10/28/99 KXS 9031 USER REQUEST TO PRINT                   *
+     F*  11/09/99 KXS 9452 AS PER PAUL, REPORT SHOULD BE PRINTED   *
+     F*                                                            *
+     F*  03/31.2000 SR# 9320 RENAME VENDOR # FROM INVMST           *
+     F*  PREVENT OVERLAY FROM INVMST                               *
+     F**
+     F* 2000-05-31  JXB  SR#10528  WRITE TO AUDIT TRAIL FILE RPLAUDPF
+     F* AND DELETE SKU/STORE LEFT IN RPLORD FILE.  SCHEDULE RUN
+     F* PROCESS MULTI TIMES FOR SKU/STORE
+     F**
+     F* 2002-03-04  *REDACTED*  #583
+     F* USE RPOWHS INSTEAD OF ISTORE FROM RPLORD
+     F**
+     F* 2002-03-27  JEFF FLAKER
+     F* STONE: STORE NUMBER EXPANSION
+     F**
+     F* 2004-01-26  *REDACTED*
+     F*        UPC EXPANSION
+     F**
+     F* 2004-04-13  *REDACTED*  WXS040413A
+     F*        USE 1070 AS FROM STORE FOR WEST COAST STORE/SKU
+      *                                                               *
+      *   DATE MODIFIED.: 2004-05-12                                 |*
+      *   S. R. NUMBER..: WXS040426A                                 |*
+      *   CHANGED BY....: *REDACTED*                                 |*
+      *   DESCRIPTION...: WHSINTPF FIELDS ADDED.                     |*
+     F*****************************************************************
+      *   DATE MODIFIED.:  01/24/2005                                |*
+      *   S. R. NUMBER..:  WXS050124A                                |*
+      *   PROGRAMMER....:  *REDACTED*                                 |*
+      *   DESCRIPTION...:  FLIP BACK STORES TO 1070. ALWAYS CREATE   |*
+      *                    1070 PURCHASE ORDER FOR 1070 STORES.      |*
+     F*****************************************************************
+      *   DATE MODIFIED.:  03/02/2005                                |*
+      *   S. R. NUMBER..:  WXS050222A                                |*
+      *   PROGRAMMER....:  *REDACTED*                                 |*
+      *   DESCRIPTION...:  ADDITION OF PREPAID VENDOR FILE.  TO BE   |*
+      *                    USED AS WEST COAST VENDOR FILE IS. ALSO   |*
+      *                    ALWAYS CREATE 1070 ORDER FOR IMPORTS.     |*
+      **************************************************************
+     FINVMST  IF  E           K        DISK
+     FINVUPCZ1IF  E           K        DISK
+     FOPTIONS IF  E           K        DISK                           UC
+40413FLNTOPT  IF  E           K        DISK                           UC
+40413FTBLSTR  IF  E           K        DISK
+40413FPOCBWCSPIF  E           K        DISK
+50124FPOCSTRPFIF  E           K        DISK
+40413FPOCBWVNPIF  E           K        DISK
+50222FPOCBWVPPIF  E           K        DISK
+50222FLNITEMP IF  E           K        DISK
+40413FPOCSKUPFIF  E           K        DISK
+     FRPLORDL8UF  E           K        DISK
+     FWHSSKU  UF  E           K        DISK                      A
+     FRPL068W O   E                    DISK                      A
+     FWHSINTPFO   E                    DISK
+     FREPORT  O   F     132     OF     PRINTER                        UC
+     F********************************************************************
+     E                    DTR        10  1               DIST METH/P.O.
+     I**************************************************************
+9320 IRINVMST
+9320 I              ASNUM                           VNUM
+      *================================================================
+     I            DS
+     I                                        1   8 BATCH
+     I                                        1   1 TYPEA
+STONEI                                        2   5 STR#
+      *
+10528IPARM1     EIDSRPLAUDPFED                  256
+      *
+40413I            DS
+40413I                                        1  30 STADD3
+40413I                                       22  23 STATE
+     C*================================================================
+9452 C*_____________
+     C* USER DOES NOT WANT PRINT
+     C**         PMPRT     IFEQ 'Y'
+     C***                  SETON                     25    NO PRINT IND
+9452 C***                  ENDIF
+     C*
+B001 C           1         DO   10        D       20
+     C                     MOVE DTR,D     XDISTM
+B002 C           XDISTM    IFNE *BLANK
+      *
+     C                     Z-ADD0         SAVSKU
+     C*
+     C           REQKEY    SETLLRPLORDL8
+     C           REQKEY    READERPLORDL8                 55
+B003 C           *IN55     DOWEQ'0'
+     C*
+B004 C           RPOOVQ    IFNE 0
+     C*
+B005 C           INUMBR    IFNE SAVSKU
+     C*
+     C                     Z-ADD0         IUPC
+     C           UPCKEY    CHAINRINVUPC              93
+B006 C           *IN93     IFEQ '0'
+     C                     Z-ADDIUPC      UPCNUM
+     C*
+     C                     Z-ADD0         ISCOLR
+     C                     Z-ADD0         ISSIZE
+     C                     MOVE *BLANKS   ISTYL#
+     C           INUMBR    CHAINRINVMST              94    GET STY# SIZE COLOR
+     C*
+X006 C                     ELSE
+B007 C           FST       IFEQ 'Y'
+     C                     OPEN REPORT
+     C                     MOVE 'Y'       RPTOPN  1
+     C                     MOVE 'N'       FST
+     C                     EXCPTHDG
+E007 C                     END
+     C                     EXCPTDTL
+     C   OF                EXCPTHDG
+E006 C                     END                             *IN93 = 0
+     C*
+     C                     Z-ADDINUMBR    SAVSKU
+E005 C                     END                             INUMBR NE SAVSKU
+B005 C           *IN93     IFEQ '0'
+40413C                     Z-ADDRPOWHS    FRSTOR
+50222C                     EXSR IMPORT
+     C                     EXSR CHKWCS
+     C                     Z-ADDISTORE    TOSTOR
+B006 C           FRSTOR    IFNE TOSTOR
+     C                     MOVE ISTORE    STR#
+     C                     Z-ADDISTORE    SEQNUM
+     C                     Z-ADDASNUM     VENDOR
+     C                     Z-ADDRPOOVQ    QUANTY
+     C                     Z-ADDRPOOVQ    APPROV
+     C                     Z-ADDRPORET    POMRET
+     C                     Z-ADDIDEPT     DEPART
+     C                     WRITERWHSINT
+     C                     WRITERRPL068W
+     C                     Z-ADD0         WBRESV
+     C           WHSKEY    CHAINWHSSKU               94    GET STY# SIZE COLOR
+     C                     ADD  RPOOVQ    WBRESV
+B007 C           *IN94     IFEQ '0'
+     C                     UPDATRWHSSKU
+X007 C                     ELSE
+     C                     EXSR $INITL
+     C                     WRITERWHSSKU
+E007 C                     END
+E006 C                     END
+E005 C                     END
+E004 C                     END
+      *
+     C*                    Z-ADDRPOOVQ    REALQT
+     C*                    WRITERRPL254A
+      *
+     C                     DELETRRPLORD
+10528C**  WRITE TO RPLAUDPF FOR AUDIT TRAIL BY SKU/STORE
+10528C**
+10528C                     EXSR SRAUD                      SUGGESTED ORDER
+10528C**
+     C*
+     C           REQKEY    READERPLORDL8                 55
+E003 C                     END                               DO  *IN55
+E002 C                     END
+E001 C                     END
+     C*
+B001 C           RPTOPN    IFEQ 'Y'
+     C                     CLOSEREPORT
+E001 C                     END
+     C*
+     C                     MOVE '1'       *INLR
+     C*
+     C**********************************************************************
+     C*
+     C           $INITL    BEGSR
+     C*
+583   **********>>>>>>>>>  Z-ADDISTORE    STRNUM
+583  C                     Z-ADDRPOWHS    STRNUM
+     C                     Z-ADD0         WBALOC
+     C                     Z-ADD0         WHPLTI
+     C                     Z-ADD0         WHPLHI
+     C                     Z-ADD0         WHLTQT
+     C                     Z-ADD0         WHSORT
+     C                     Z-ADD0         WHMXOR
+     C                     Z-ADD0         WHRTRS
+     C                     Z-ADD0         WIDENZ
+     C                     Z-ADD0         WIHOQT
+     C                     Z-ADD0         WICTNQ
+     C                     Z-ADD0         WIUPAL
+     C                     Z-ADD0         WIWHSP
+     C                     MOVE *BLANKS   WHPSLT
+     C                     MOVE *BLANKS   WHDFZN
+     C                     MOVE *BLANKS   WHPRCL
+     C                     MOVE *BLANKS   WHRCYN
+     C                     MOVE *BLANKS   WIHGBX
+     C                     MOVE *BLANKS   WIHOYN
+     C                     MOVE *BLANKS   WICTNU
+     C                     MOVE *BLANKS   WIPPAK
+     C                     MOVE *BLANKS   WIWSPU
+     C*
+     C                     ENDSR
+     C**********************************************************************
+     C*
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           INREQC  6
+     C                     PARM           INITBY
+9452 C***                  PARM           PMPRT   1
+     C*
+     C           REQKEY    KLIST
+     C                     KFLD           INITBY
+     C                     KFLD           XDISTM
+     C                     KFLD           INREQ#
+     C*
+     C           WHSKEY    KLIST
+     C                     KFLD           RPOWHS
+     C                     KFLD           INUMBR
+     C*
+     C           UPCKEY    KLIST
+     C                     KFLD           INUMBR
+     C                     KFLD           TYPEN
+      *
+40413C           DPTVEN    KLIST
+40413C                     KFLD           IDEPT
+40413C                     KFLD           ASNUM
+      *
+     C           *LIKE     DEFN INUMBR    SAVSKU
+     C           *LIKE     DEFN REQNUM    INREQ#
+     C           *LIKE     DEFN RPOINT    INITBY
+     C           *LIKE     DEFN IDISTM    XDISTM
+10528C           *LIKE     DEFN STRNUM    WKSTOR
+10528C           *LIKE     DEFN INUMBR    WKSKU#
+      *
+     C                     MOVE INREQC    INREQ#
+     C*                    MOVE INREQC    INREQ
+     C                     MOVE 'Y'       FST     1
+     C                     MOVE 'A'       TYPEA
+     C                     MOVE 'R'       TYPE
+     C                     MOVE 'N'       TYPEN   1
+     C*                    MOVE '0'       ZERO
+     C                     MOVE '1'       PRIORY
+     C                     TIME           TIMEX   60
+      *
+     C           *DATE     MULT 10000.0001RELDAT
+     C                     Z-ADDRELDAT    SHPDAT
+     C                     OPEN OPTIONS
+      *
+     C           0031      CHAINOPTIONS              99
+     C                     MOVEACTLQAL    DTR
+     C                     CLOSEOPTIONS
+     C**
+40413C                     OPEN LNTOPT
+40413C           1070      CHAINLNTOPT               99
+40413C                     Z-ADDCTLQNV    DC1070  40
+50124C           1071      CHAINLNTOPT               99
+50124C                     Z-ADDCTLQNV    DC0990  40
+40413C                     CLOSELNTOPT
+     C**
+     C                     ENDSR
+10528C**---------------------------------------------------------------
+10528C**  WRITE TO AUDIT FILE AND DELETE RECORDS FOR SKU/STORE
+10528C**---------------------------------------------------------------
+10528C           SRAUD     BEGSR
+10528C**
+10528C**
+10528C                     Z-ADDISTORE    WKSTOR
+10528C                     Z-ADDINUMBR    WKSKU#
+10528C                     Z-ADDRPOODQ    ORGQTY           =ORDERED QTY
+10528C                     Z-ADDRPOOVQ    RELQTY           RELEASE QTY
+10528C                     MOVEL'T'       RPFLAG
+STONEC                     Z-ADDISTORE    EDSSTR
+10528C                     CALL 'RPLAUD'
+10528C                     PARM           PARM1 256
+10528C                     PARM 'RPL068A' PACALL 10
+10528C**
+10528C** IF ANY SKU/STORE RECORDS IS LEFT IN RPLORD DELETE
+10528C**
+10528C/EXEC SQL
+10528C+ DELETE FROM RPLORD WHERE ISTORE=:WKSTOR AND
+10528C+ INUMBR=:WKSKU#
+10528C/END-EXEC
+10528C                     ENDSR
+10528C**---------------------------------------------------------------
+40413C**  IF STORE WEST COAST, AND VENDOR OR SKU WEST COAST
+40413C**  MAKE FROM STORE 1070
+     C**---------------------------------------------------------------
+40413C           CHKWCS    BEGSR
+     C*
+40413C           ISTORE    CHAINTBLSTR               77
+40413C           *IN77     IFEQ *OFF
+40413C           STRWHS    ANDEQDC0990
+40413C           DPTVEN    SETLLPOCBWVNP                 75
+50222C           DPTVEN    SETLLPOCBWVPP                 73
+40413C           INUMBR    SETLLPOCSKUPF                 74
+40413C           *IN75     IFEQ *ON
+40413C           *IN74     OREQ *ON
+50222C           *IN73     OREQ *ON
+50222C           IMPFLG    OREQ 'I'
+40413C           STATE     SETLLPOCBWCSP                 76
+50124C           ISTORE    SETLLPOCSTRPF                 77
+40413C           *IN76     IFEQ *ON
+50124C           *IN77     OREQ *ON
+40413C                     Z-ADDDC1070    FRSTOR
+40413C                     ENDIF
+40413C                     ENDIF
+40413C                     ENDIF
+     C*
+40413C                     ENDSR
+10528C**---------------------------------------------------------------
+40413C**  CHECK TO SEE IF SKU IS IMPORT SKU
+     C**---------------------------------------------------------------
+40413C           IMPORT    BEGSR
+     C*
+50222C           KEYIMP    KLIST
+50222C                     KFLD           INUMBR
+50222C                     KFLD           STCOMP
+     C*
+50222C                     MOVEL'D'       IMPFLG  1
+50222C           ISTORE    CHAINTBLSTR               77
+50222C           *IN77     IFEQ *OFF
+50222C           KEYIMP    CHAINLNITEMP              75
+50222C           *IN75     IFEQ *OFF
+50222C           LNCOST    ANDNE0
+50222C                     MOVEL'I'       IMPFLG  1
+50222C                     ENDIF
+50222C                     ENDIF
+     C*
+40413C                     ENDSR
+10528C**********************************************************************
+     OREPORT  E  102           HDG
+     O                                  007 'RPL068A'
+     O                                  105 'Date-'
+     O                         *DATE Y  113
+     O                                  125 'Page -'
+     O                         PAGE  Z  130
+     OREPORT  E  2             HDG
+     O                                  105 'Time-'
+     O                         TIMEX    113 '  :  :  '
+     O                                   58 'Auto Replenishment trans'
+     O                                 +  0 'fers Exception Report'
+     OREPORT  E  1             HDG
+     O                                   38 'Request Number:'
+     O                         INREQ#  +  1
+     OREPORT  E  2             HDG
+     O                                   46 'SKU#'
+     O                                 +  3 'Error Message'
+     OREPORT  E  1             DTL
+     O                         INUMBRZ   46
+     O                                 +  3 'Invalid UPC number'

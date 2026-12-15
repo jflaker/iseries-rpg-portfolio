@@ -1,0 +1,363 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7048                                    |*
+      *   DATE CREATED..:  1996-12-10                                |*
+      *   S. R. NUMBER..:  6284                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  MAN REC     AUDIT                         |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 2000-05-11                                 |*
+      *   S. R. NUMBER..: 9392                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: MODS TO EPORTS TO SHOW RETAIL              |*
+      *
+      *   DATE MODIFIED.: 2002-03-21
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *   DESCRIPTION...: RECOMPILE ONLY
+      *                                                               *
+      *****************************************************************
+     FMANSUMPFIP  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FREPORT  O   F     132     OV     PRINTER
+      *****************************************************************
+     E                    TXT     1   3 16
+      *****************************************************************
+     IRMANSUM
+     I                                              MSPOD L1
+     I            DS
+     I                                        1  35 ASNAME
+     I                                        1  20 VNAME
+      *****************************************************************
+     C           *INL1     IFEQ *ON
+     C           MSPOD     IFEQ 'P'
+     C                     MOVELTXT,2     TYPE   11
+     C                     ELSE
+     C                     MOVELTXT,3     TYPE
+     C                     END
+     C                     EXSR CLEAR
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     C           MSVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ *ON
+     C                     CLEARASNAME
+     C                     END
+     C*
+     C           MSTCTN    IFNE 0
+     C           MSACTN    DIV  MSTCTN    WRK54   54H
+     C           WRK54     MULT 100       PAUD    41H
+     C                     END
+     C*
+     C           MSACTN    IFNE 0
+     C           MSCERR    DIV  MSACTN    WRK54     H
+     C           WRK54     MULT 100       PERR    41H
+     C           MSCOVR    DIV  MSACTN    WRK54     H
+     C           WRK54     MULT 100       POVR    41H
+     C           MSCSHT    DIV  MSACTN    WRK54     H
+     C           WRK54     MULT 100       PSHT    41H
+     C                     END
+     C*
+     C           MSAUNT    IFNE 0
+     C           MSUOVR    DIV  MSAUNT    WRK54     H
+     C           WRK54     MULT 100       PUOVR   41H
+     C           MSUSHT    DIV  MSAUNT    WRK54     H
+     C           WRK54     MULT 100       PUSHT   41H
+     C           MSSUBS    DIV  MSAUNT    WRK54     H
+     C           WRK54     MULT 100       PUSUB   41H
+     C                     END
+     C*
+     C           MSARTL    IFNE 0
+     C           MSVRTL    DIV  MSARTL    WRK54     H
+     C           WRK54     MULT 100       PRTLV   41H
+     C                     ENDIF
+     C*
+     C           MSARTL    IFNE 0
+     C           MSERTL    DIV  MSARTL    WRK54     H
+     C           WRK54     MULT 100       PRTLA   41H
+     C                     ENDIF
+     C*
+     C                     ADD  MSTCTN    T2TCTN  70
+     C                     ADD  MSACTN    T2ACTN  70
+     C                     ADD  MSCERR    T2CERR  70
+     C                     ADD  MSCOVR    T2COVR  70
+     C                     ADD  MSCSHT    T2CSHT  70
+     C                     ADD  MSAUNT    T2AUNT  70
+     C                     ADD  MSUOVR    T2UOVR  70
+     C                     ADD  MSUSHT    T2USHT  70
+     C                     ADD  MSSUBS    T2SUBS  50
+     C                     ADD  MSARTL    T2ARTL  72
+     C                     ADD  MSERTL    T2ERTL  72
+     C                     ADD  MSVRTL    T2VRTL  72
+     C*
+     C                     ADD  MSTCTN    TRTCTN  70
+     C                     ADD  MSACTN    TRACTN  70
+     C                     ADD  MSCERR    TRCERR  70
+     C                     ADD  MSCOVR    TRCOVR  70
+     C                     ADD  MSCSHT    TRCSHT  70
+     C                     ADD  MSAUNT    TRAUNT  70
+     C                     ADD  MSUOVR    TRUOVR  70
+     C                     ADD  MSUSHT    TRUSHT  70
+     C                     ADD  MSSUBS    TRSUBS  50
+     C                     ADD  MSARTL    TRARTL  72
+     C                     ADD  MSERTL    TRERTL  72
+     C                     ADD  MSVRTL    TRVRTL  72
+     C*
+     C                     SETON                     17
+     C*
+     C                     EXCPTDETL
+     C   OV                EXCPTHEAD
+     C*
+     CL1                   EXSR TL1
+     CLR                   EXSR TLR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CLEAR T2 FIELDS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CLEAR     BEGSR
+     C*
+     C                     CLEART2TCTN
+     C                     CLEART2ACTN
+     C                     CLEART2CERR
+     C                     CLEART2COVR
+     C                     CLEART2CSHT
+     C                     CLEART2AUNT
+     C                     CLEART2UOVR
+     C                     CLEART2USHT
+     C                     CLEART2SUBS
+     C                     CLEART2ARTL
+     C                     CLEART2ERTL
+     C                     CLEART2VRTL
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- TOTAL L1 TIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TL1       BEGSR
+     C*
+     C           T2TCTN    IFNE 0
+     C           T2ACTN    DIV  T2TCTN    WRK54     H
+     C           WRK54     MULT 100       PAUD      H
+     C                     END
+     C*
+     C           T2ACTN    IFNE 0
+     C           T2CERR    DIV  T2ACTN    WRK54     H
+     C           WRK54     MULT 100       PERR      H
+     C           T2COVR    DIV  T2ACTN    WRK54     H
+     C           WRK54     MULT 100       POVR      H
+     C           T2CSHT    DIV  T2ACTN    WRK54     H
+     C           WRK54     MULT 100       PSHT      H
+     C                     END
+     C*
+     C           T2AUNT    IFNE 0
+     C           T2UOVR    DIV  T2AUNT    WRK54     H
+     C           WRK54     MULT 100       PUOVR     H
+     C           T2USHT    DIV  T2AUNT    WRK54     H
+     C           WRK54     MULT 100       PUSHT     H
+     C           T2SUBS    DIV  T2ACTN    WRK54     H
+     C           WRK54     MULT 100       PUSUB     H
+     C                     END
+     C*
+     C           T2ARTL    IFNE 0
+     C           T2VRTL    DIV  T2ARTL    WRK54     H
+     C           WRK54     MULT 100       PRTLV   41H
+     C                     ENDIF
+     C*
+     C           T2ARTL    IFNE 0
+     C           T2ERTL    DIV  T2ARTL    WRK54     H
+     C           WRK54     MULT 100       PRTLA   41H
+     C                     ENDIF
+     C*
+     C           *IN17     IFEQ *OFF
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     C                     EXCPTL1TOT
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- TOTAL LR TIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TLR       BEGSR
+     C*
+     C           TRTCTN    IFNE 0
+     C           TRACTN    DIV  TRTCTN    WRK54     H
+     C           WRK54     MULT 100       PAUD      H
+     C                     END
+     C*
+     C           TRACTN    IFNE 0
+     C           TRCERR    DIV  TRACTN    WRK54     H
+     C           WRK54     MULT 100       PERR      H
+     C           TRCOVR    DIV  TRACTN    WRK54     H
+     C           WRK54     MULT 100       POVR      H
+     C           TRCSHT    DIV  TRACTN    WRK54     H
+     C           WRK54     MULT 100       PSHT      H
+     C                     END
+     C*
+     C           TRAUNT    IFNE 0
+     C           TRUOVR    DIV  TRAUNT    WRK54     H
+     C           WRK54     MULT 100       PUOVR     H
+     C           TRUSHT    DIV  TRAUNT    WRK54     H
+     C           WRK54     MULT 100       PUSHT     H
+     C           TRSUBS    DIV  TRAUNT    WRK54     H
+     C           WRK54     MULT 100       PUSUB     H
+     C                     END
+     C*
+     C           TRARTL    IFNE 0
+     C           TRVRTL    DIV  TRARTL    WRK54     H
+     C           WRK54     MULT 100       PRTLV   41H
+     C                     ENDIF
+     C*
+     C           TRARTL    IFNE 0
+     C           TRERTL    DIV  TRARTL    WRK54     H
+     C           WRK54     MULT 100       PRTLA   41H
+     C                     ENDIF
+     C*
+     C                     EXCPTLRTOT
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           AWHS    4
+     C                     PARM           FDAT    8
+     C                     PARM           TDAT    8
+     C*
+     C                     MOVE AWHS      WHS     40
+     C                     MOVE FDAT      FDATE   80
+     C                     MOVE TDAT      TDATE   80
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C           WHS       CHAINRTBLSTR              49
+     C*
+     C                     ENDSR
+      *****************************************************************
+     OREPORT  E  101           HEAD
+     O                                    6 'RF7046'
+     O                         TXT,1     73
+     O                         STRNAM   115
+     O                                  124 'PAGE'
+     O                         PAGE     130
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   67 'NON-ASN RECEIVING'
+     O                                   81 'AUDIT SUMMARY'
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  1             HEAD
+     O                                   57 'DATE RANGE:'
+     O                         FDATE     68 '    -  -  '
+     O                                   73 'THRU'
+     O                         TDATE     84 '    -  -  '
+     O        E  2             HEAD
+     O                                   18 'TYPES:'
+     O                         TYPE      29
+     O        E  1             HEAD
+     O                                   34 'Total'
+     O                                   43 'Cartons'
+     O                                   47 '%'
+     O                                   57 'Cartons'
+     O                                   61 '%'
+     O                                   70 'Units'
+     O                                   79 'Units'
+     O                                   87 'Units'
+     O                                   93 'Units'
+     O                                  102 'Extended'
+     O                                  112 'Extended'
+     O                                  122 'Variance'
+     O                                  129 '% Rtl'
+     O        E 00             HEAD
+     O                                   11 'Vendor Name'
+     O                                   35 'Cartons'
+     O                                   43 'Audited'
+     O                                   48 'Aud'
+     O                                   57 'In  Err'
+     O                                   63 'Error'
+     O                                   71 'Audited'
+     O                                   79 'Over'
+     O                                   87 'Short'
+     O                                   93 'Sub'
+     O                                  102 'Act  Rtl'
+     O                                  112 'Aud  Rtl'
+     O                                  122 'Retail'
+     O                                  129 'Error'
+     O        E  1             HEAD
+     O                                   20 '____________________'
+     O                                   40 '____________________'
+     O                                   60 '____________________'
+     O                                   80 '____________________'
+     O                                  100 '____________________'
+     O                                  120 '____________________'
+     O                                  132 '____________'
+     O        E  1             DETL
+     O                         MSVNO Z    6
+     O                         VNAME     27
+     O                         MSTCTNZ   35
+     O                         MSACTNZ   43
+     O                         PAUD  4B  49
+     O                         MSCERRZ   57
+     O                         PERR  4   63
+     O                         MSAUNTZ   71
+     O                         MSUOVRZ   79
+     O                         MSUSHTZ   87
+     O                         MSSUBSZ   93
+     O                         MSARTL4  102
+     O                         MSERTL4  112
+     O                         MSVRTLM  122
+     O                         PRTLV 4  129
+     O        E 11             L1TOT
+     O                         TYPE      20
+     O                                   27 'TOTAL:'
+     O                         T2TCTNZ   35
+     O                         T2ACTNZ   43
+     O                         PAUD  4B  49
+     O                         T2CERRZ   57
+     O                         PERR  4   63
+     O                         T2AUNTZ   71
+     O                         T2UOVRZ   79
+     O                         T2USHTZ   87
+     O                         T2SUBSZ   93
+     O                         T2ARTL4  102
+     O                         T2ERTL4  112
+     O                         T2VRTLM  122
+     O                         PRTLV 4  129
+     O        E 12             LRTOT
+     O                                   27 'FINAL TOTAL:'
+     O                         TRTCTNZ   35
+     O                         TRACTNZ   43
+     O                         PAUD  4B  49
+     O                         TRCERRZ   57
+     O                         PERR  4   63
+     O                         TRAUNTZ   71
+     O                         TRUOVRZ   79
+     O                         TRUSHTZ   87
+     O                         TRSUBSZ   93
+     O                         TRARTL4  102
+     O                         TRERTL4  112
+     O                         TRVRTLM  122
+     O                         PRTLV 4  129
+     O        E  1             LRTOT
+     O                                   75 '*** END OF REPORT ***'
+     O*****************************************************************
+**   TXT
+*COMPANY*       
+ PUTAWAYS
+CROSS DOCKS

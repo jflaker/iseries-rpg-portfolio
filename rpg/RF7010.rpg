@@ -1,0 +1,186 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7010                                    |*
+      *   DATE CREATED..:  1997-09-13                                |*
+      *   S. R. NUMBER..:  9101                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ASN INBOUND AUDIT - CARTON MAINT          |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2000-02-22                                 |*
+      *   S. R. NUMBER..: 9920                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: REMOVE GETWHS, GETSTR PASS PARM FROM RF7012|*
+      *
+      *   DATE MODIFIED.: 2002-04-22
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2002-05-17                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION - FILE INAUDDPF.    |*
+      *                   CHANGED KEY FIELDS BACK TO IBWHS.          |*
+      *                                                               *
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-29                                 |*
+      *   S. R. NUMBER..: UPCCONVJDA                                 |*
+      *   CHANGED BY....: DXM                                        |*
+      *   DESCRIPTION...: UPC CODE EXPANSION                         |*
+      *                                                               *
+      *   DATE MODIFIED.: 02/16/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   PROGRAMMER....: IM01                                       |*
+      *   DESCRIPTION...: BATCH/TRF NUMBER EXPANSION. RECOMPILE ONLY.|*
+      *
+      *   DATE MODIFIED.: 2005-05-24                                 |*
+      *   S. R. NUMBER..: BW050523B                                  |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: 1) ADDED FIELDS IN ASNDETPF                |*
+      *                   2) RECOMPILE ONLY                          |*
+      *****************************************************************
+     FRF7010FMCF  E                    WORKSTN
+     FASNDETLGIF  E           K        DISK
+     FASNDETHGIF  E           K        DISK
+     FAUDQCHWKUF  E           K        DISK
+     FAUDQCDWKUF  E           K        DISK
+     FINAUDDL4UF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK                           UC
+     F*HSDFT  IF  E           K        DISK                           UC
+     FMENUCTL IF  E                    DISK                           UC
+      *****************************************************************
+     E                    ERR     1   7 60
+      *****************************************************************
+     I            DS
+     I                                        1  60 ERROR
+     I                                        9  28 BAR
+      *****************************************************************
+     C                     CLEARINLBR
+     C           START     TAG
+     C                     EXFMTSCRN0
+      *                                                                        |
+     C           *INKC     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+      *                                                                        |
+     C                     CLEARERROR
+      *                                                                        |
+     C           AUDKEY    CHAINRINAUDD              21
+     C           *IN21     IFEQ '1'
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO START
+     C                     END
+      *
+     C           *IN21     DOWEQ'0'
+     C                     DELETRINAUDD
+     C           AUDKEY    READERINAUDD                  21
+     C                     ENDDO
+      *
+     C                     EXSR DLTAUD
+      *
+     C                     MOVE ERR,2     ERROR
+     C                     MOVE INLBR     BAR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- DELETE RECORDS IN AUDQCDPF
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           DLTAUD    BEGSR
+      *
+     C           IBLBR     CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           IBLBR     CHAINRASNDETH             49
+     C                     ENDIF
+      *
+     C           *IN49     IFEQ '0'
+      *
+     C           AUDQCD    CHAINRAUDQCD              22
+     C           *IN22     DOWEQ'0'
+     C                     DELETRAUDQCD
+     C           AUDQCD    READERAUDQCD                  22
+     C                     ENDDO
+      *
+     C           AUDQCH    SETLLRAUDQCD                  49
+     C           *IN49     IFEQ '0'
+     C           AUDQCH    CHAINRAUDQCH              22
+     C           *IN22     DOWEQ'0'
+     C                     DELETRAUDQCH
+     C           AUDQCH    READERAUDQCH                  22
+     C                     ENDDO
+     C                     ENDIF
+      *
+     C                     ENDIF
+      *
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+      *
+     C           *ENTRY    PLIST
+     C                     PARM           NUM     4
+      *
+     C           AUDKEY    KLIST
+STONEC                     KFLD           INWHS            WAS INWHS
+     C                     KFLD           INLBR
+      *
+     C           AUDQCD    KLIST
+STONEC                     KFLD           IBWHS
+     C                     KFLD           IBVNO
+     C                     KFLD           IBBOL
+     C                     KFLD           ASVBR
+      *
+     C           AUDQCH    KLIST
+STONEC                     KFLD           IBWHS
+     C                     KFLD           IBVNO
+     C                     KFLD           IBBOL
+      *
+     C                     OPEN TBLSTR
+     C*                    OPEN WHSDFT
+     C                     OPEN MENUCTL
+      *******************************************************
+     C******               CALL 'GETSTR'
+     C******               PARM           INWHS   30
+     C******     INWHS     IFNE *HIVAL
+     C******     INWHS     SETLLRWHSDFT                  49
+      ******
+     C******     *IN49     IFEQ '0'
+     C******               MOVE '1'       *INLR
+     C******               RETRN
+     C******               ENDIF
+      ******
+     C******               ELSE
+      ******
+     C******               CALL 'GETWHS'
+     C******               PARM           INWHS
+     C******               PARM           KILPGM  1
+     C******     KILPGM    IFEQ 'Y'
+     C******               MOVE '1'       *INLR
+     C******               RETRN
+     C******               ENDIF
+      ******
+     C******               ENDIF
+      *********************************************************
+     C                     MOVE NUM       INWHS   40
+     C*
+     C                     READ RMENUCTL                 49
+      *
+     C           INWHS     CHAINRTBLSTR              49
+      *
+     C                     CLOSETBLSTR
+     C*                    CLOSEWHSDFT
+     C                     CLOSEMENUCTL
+      *
+     C                     ENDSR
+**   ERR
+Invalid *COMPANY* barcode entered. Try again.                   01
+Barcode xxxxxxxxxxxxxxxxxxxx Deleted.                        02

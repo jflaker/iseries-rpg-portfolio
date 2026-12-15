@@ -1,0 +1,252 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF2300                                    |*
+      *   DATE CREATED..:  08-13-99                                  |*
+      *   S. R. NUMBER..:  8987                                      |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  NEW STORE STAGING INQUIRY                 |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.:2002/07/25                                  |*
+      *   S. R. NUMBER..:   STONE                                    |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-30                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Adjust display screen, UPC to length 15.   |*
+      *                                                               *
+      *****************************************************************
+     FRF2300FMCF  E                    WORKSTN
+     F                                        RRN   KSFILE SCRN1
+     FINVMST  IF  E           K        DISK
+     FINVUPC  IF  E           K        DISK
+     FRFPIKL8 IF  E           K        DISK
+     FWHSUPC  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FPIKSTRPFIF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     FWHSDFT  IF  E           K        DISK
+     F*TRFDTLL8IF  E           K        DISK
+     FWHSLSKX1IF  E           K        DISK
+     E                    ERR     1   3 30
+     I            DS
+     I                                        1   8 STSLT
+     I                                        1   2 ZONE
+      *
+     C           START     TAG
+     C                     EXFMTSCRN0
+     C*
+     C                     CLEARERROR
+     C*
+     C           *INKA     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDIF
+     C*
+     C           STORE     CHAINRTBLSTR              47
+     C           *IN47     IFEQ *ON
+     C                     MOVELERR,1     ERROR
+     C                     GOTO START
+     C                     ELSE
+     C                     MOVE STRNAM    STNAME 30
+     C                     ENDIF
+     C*
+     C           STORE     IFEQ *ZERO
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C                     EXSR CLRSFL
+     C                     EXSR LODSFL
+     C*
+     C           RRN       IFEQ 0
+     C                     MOVELERR,2     ERROR
+     C                     GOTO START
+     C                     ELSE
+     C                     MOVE *ON       *IN42
+     C           OVER      TAG
+     C                     Z-ADDPKWHS     XXWHS
+     C                     WRITESCRN3
+     C                     EXFMTSCRN2
+     C                     ENDIF
+     C*
+     C           *INKA     IFEQ '1'
+     C                     CLEARSTORE
+     C                     CLEARERROR
+     C                     GOTO START
+     C                     ELSE
+     C                     GOTO OVER
+     C                     ENDIF
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CLEAR SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CLRSFL    BEGSR
+     C                     MOVE *OFF      *IN42
+     C                     WRITESCRN2
+     C                     MOVE *ON       *IN42
+     C                     Z-ADD0         RRN
+     C                     Z-ADD0         PICKS
+     C                     Z-ADD0         TOTRC
+     C                     Z-ADD0         TOTPC
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODSFL    BEGSR
+     C*
+     C           STRKEY    CHAINRPIKSTR              21
+     C           *IN21     DOWEQ*OFF
+     C*
+     C           PIKKEY    CHAINRRFPIK               22
+     C           *IN22     DOWEQ*OFF
+     C*
+     C           STUPC     IFEQ PKUPC
+     C*
+     C                     MOVE STSLT     SLOT
+     C*
+     C                     CLEARNONCON
+     C                     CLEARFULPRT
+     C                     CLEARSKU
+     C*
+     C*
+     C           PKNON     IFEQ 'Y'
+     C                     MOVE '*'       NONCON  1
+     C                     ENDIF
+     C*
+     C                     SELEC
+     C           PKFUL     WHEQ 'Y'
+     C                     MOVEL'YES'     FULPRT  3
+     C           PKFUL     WHEQ 'N'
+     C                     MOVEL'NO'      FULPRT
+     C           PKFUL     WHEQ ' '
+     C           LSKKEY    CHAINRWHSLSK              49
+     C*                    SUB  WHCOMM    WHHAND
+     C           PKQTY     MULT PKCPK     WRK70   70
+     C                     SUB  WRK70     WHHAND
+     C           WHHAND    IFGT 0
+     C                     MOVEL'NO '     FULPRT
+     C                     ELSE
+     C                     MOVEL'YES'     FULPRT
+     C                     END
+     C                     ENDSL
+     C*
+     C*
+upcexC****                 MOVE PKUPC     UPC    130
+upcexC                     MOVE PKUPC     UPC    150
+     C*
+     C           UPCKEY    CHAINRWHSUPC              47
+     C           *IN47     IFEQ *OFF
+     C                     MOVE INUMBR    SKU     60
+     C                     ELSE
+     C           UPC       CHAINRINVUPC              46
+     C           *IN46     IFEQ *OFF
+     C                     MOVE INUMBR    SKU
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           SKU       CHAINRINVMST              48
+     C           *IN48     IFEQ *OFF
+     C                     MOVELIDESCR    SHORT  20
+     C                     ENDIF
+     C*
+     C                     MOVE PKQTY     RCTNS
+     C                     MOVE PKPIK     PCTNS
+     C                     MOVE PKPID     PID
+     C*
+     C                     ADD  RCTNS     TOTRC   50
+     C                     ADD  PCTNS     TOTPC   50
+     C*
+     C                     ADD  1         PICKS   50
+     C*
+     C                     ADD  1         RRN     50
+     C                     WRITESCRN1
+     C*
+     C                     ENDIF
+     C*
+     C           PIKKEY    READERRFPIK                   22
+     C                     ENDDO
+     C*
+     C           END       TAG
+     C           STRKEY    READERPIKSTR                  21
+     C                     ENDDO
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           STRKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           STORE
+     C*
+     C           UPCKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           UPC
+     C*
+     C           PIKKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           ZONE
+     C                     KFLD           STAIS
+     C                     KFLD           STSLT
+     C*
+     C           LOCKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           STORE
+     C                     KFLD           UPC
+     C*
+     C           LSKKEY    KLIST
+     C                     KFLD           PKWHS
+     C                     KFLD           PKZON
+     C                     KFLD           PKSLT
+     C                     KFLD           PKUPC
+     C*
+     C                     OPEN MENUCTL
+     C                     READ MENUCTL                  49
+     C                     CLOSEMENUCTL
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           INWHS   40
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+     C           INWHS     IFNE *HIVAL
+     C           INWHS     SETLLRWHSDFT                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+      *
+     C                     ELSE
+     C*
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+     C                     CALL 'GETWHS'
+     C                     PARM           INWHS
+     C                     PARM           KILPGM  1
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           INWHS     CHAINRTBLSTR              49
+     C           *IN49     IFEQ *OFF
+     C                     MOVE STRNAM    NAME   30
+     C                     ENDIF
+     C*
+     C                     ENDSR
+**
+Invalid Store Entered.                                          01
+NO DATA FOUND FOR THIS STORE                                    02
+Enter A Store Number.                                           03

@@ -1,0 +1,403 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7083                                    |*
+      *   DATE CREATED..:  2000-03-13                                |*
+      *   S. R. NUMBER..:  9516                                      |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  DEPAL AUDIT SUMMARY REPORT                |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-16                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 2002-07-23                                 |*
+      *   S. R. NUMBER..: STRCONVJDA                                 |*
+      *   CHANGED BY....: *REDACTED*                                 |*
+      *   DESCRIPTION...: 4 DIGIT STORE NUMBER                       |*
+      *                                                               *
+      *****************************************************************
+     FDPLSUMPFIP  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FREPORT  O   F     132     OV     PRINTER
+     E                    TXT     1   3 16
+     IRDPLSUM
+     I                                              DSPOD L2
+     I                                              DSVNO L1
+     I            DS
+     I                                        1  35 ASNAME
+     I                                        1  20 VNAME
+     C           *INL2     IFEQ '1'
+     C                     CLEARTYPCER
+     C                     CLEARTYPART
+     C                     CLEARTYPERT
+     C                     CLEARTYPVRT
+     C                     CLEARTYPCRT
+     C                     CLEARTYPSUB
+     C                     CLEARTYPTOT
+     C                     CLEARTYPAUD
+     C                     CLEARTYPOVR
+     C                     CLEARTYPSHT
+     C           DSPOD     IFEQ 'P'
+     C                     MOVELTXT,2     TYPE   11
+     C                     ELSE
+     C                     MOVELTXT,3     TYPE
+     C                     END
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     C           *INL1     IFEQ '1'
+     C           DSVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+     C                     END
+     C                     CLEARVNDCER
+     C                     CLEARVNDART
+     C                     CLEARVNDERT
+     C                     CLEARVNDVRT
+     C                     CLEARVNDCRT
+     C                     CLEARVNDSUB
+     C                     CLEARVNDTOT
+     C                     CLEARVNDAUD
+     C                     CLEARVNDOVR
+     C                     CLEARVNDSHT
+     C                     ENDIF
+     C*
+     C                     ADD  1         VNDCRT  50
+     C                     ADD  DSART     VNDART  92
+     C                     ADD  DSERT     VNDERT  92
+     C                     ADD  DSVRT     VNDVRT  72
+     C                     ADD  DSSUBS    VNDSUB  50
+     C                     ADD  DSTUNT    VNDTOT  50
+     C                     ADD  DSAUNT    VNDAUD  50
+     C                     ADD  DSUOVR    VNDOVR  50
+     C                     ADD  DSUSHT    VNDSHT  50
+     C*
+     C                     ADD  1         TYPCRT  50
+     C                     ADD  DSART     TYPART  92
+     C                     ADD  DSERT     TYPERT  92
+     C                     ADD  DSVRT     TYPVRT  72
+     C                     ADD  DSSUBS    TYPSUB  50
+     C                     ADD  DSTUNT    TYPTOT  50
+     C                     ADD  DSAUNT    TYPAUD  50
+     C                     ADD  DSUOVR    TYPOVR  50
+     C                     ADD  DSUSHT    TYPSHT  50
+     C*
+     C                     ADD  1         GNDCRT  50
+     C                     ADD  DSART     GNDART  92
+     C                     ADD  DSERT     GNDERT  92
+     C                     ADD  DSVRT     GNDVRT  72
+     C                     ADD  DSSUBS    GNDSUB  50
+     C                     ADD  DSTUNT    GNDTOT  50
+     C                     ADD  DSAUNT    GNDAUD  50
+     C                     ADD  DSUOVR    GNDOVR  50
+     C                     ADD  DSUSHT    GNDSHT  50
+     C*
+     C           DSCOVR    IFGT 0
+     C           DSCSHT    ORGT 0
+     C                     ADD  1         VNDCER  50
+     C                     ADD  1         TYPCER  50
+     C                     ADD  1         GNDCER  50
+     C                     ENDIF
+     C*
+     C                     MOVE '1'       *IN17
+     C                     MOVE '1'       *IN18
+     C*
+     C   OV                EXCPTHEAD
+     C*
+     CL1                   EXSR TL1
+     CL2                   EXSR TL2
+     CLR                   EXSR TLR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- TOTAL L1 TIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TL1       BEGSR
+     C*
+     C           *IN18     IFEQ '1'
+     C           VNDCRT    IFNE 0
+     C           VNDCER    DIV  VNDCRT    QUOTNT  63
+     C           QUOTNT    MULT 100       VNDPER  41
+     C                     ENDIF
+     C*
+     C           VNDART    IFNE 0
+     C           VNDVRT    DIV  VNDART    QUOTNT
+     C           QUOTNT    MULT 100       VNDPRT  41
+     C           VNDPRT    IFLT 0
+     C           VNDPRT    MULT -1        VNDPRT
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           VNDAUD    IFNE 0
+     C           VNDOVR    DIV  VNDAUD    OVER1   63
+     C           OVER1     MULT 100       VOVER   41
+     C                     ELSE
+     C                     CLEARVOVER
+     C                     ENDIF
+     C*
+     C           VNDAUD    IFNE 0
+     C           VNDSHT    DIV  VNDAUD    SHORT1  63
+     C           SHORT1    MULT 100       VSHRT   41
+     C                     ELSE
+     C                     CLEARVSHRT
+     C                     ENDIF
+     C*
+     C*
+     C           VNDAUD    IFNE 0
+     C           VNDSUB    DIV  VNDAUD    SUBS    63
+     C           SUBS      MULT 100       VSUB    41
+     C                     ELSE
+     C                     CLEARVSUB
+     C                     ENDIF
+     C*
+     C           *IN17     IFEQ '0'
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     C                     EXCPTL1TOT
+     C*
+     C                     ENDIF
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- TOTAL L2 TIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TL2       BEGSR
+     C*
+     C           *IN18     IFEQ '1'
+     C           TYPCRT    IFNE 0
+     C           TYPCER    DIV  TYPCRT    QUOTNT  63
+     C           QUOTNT    MULT 100       TYPPER  41
+     C                     ENDIF
+     C*
+     C           TYPART    IFNE 0
+     C           TYPVRT    DIV  TYPART    QUOTNT
+     C           QUOTNT    MULT 100       TYPPRT  41
+     C           TYPPRT    IFLT 0
+     C           TYPPRT    MULT -1        TYPPRT
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           TYPAUD    IFNE 0
+     C           TYPOVR    DIV  TYPAUD    OVER    63
+     C           OVER      MULT 100       TOVER   41
+     C                     ELSE
+     C                     CLEARTOVER
+     C                     ENDIF
+     C*
+     C           TYPAUD    IFNE 0
+     C           TYPSHT    DIV  TYPAUD    SHORT   63
+     C           SHORT     MULT 100       TSHRT   41
+     C                     ELSE
+     C                     CLEARTSHRT
+     C                     ENDIF
+     C*
+     C           TYPAUD    IFNE 0
+     C           TYPSUB    DIV  TYPAUD    SUBS    63
+     C           SUBS      MULT 100       TSUB    41
+     C                     ELSE
+     C                     CLEARTSUB
+     C                     ENDIF
+     C*
+     C           *IN17     IFEQ '0'
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     C                     EXCPTL2TOT
+     C*
+     C                     ENDIF
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- TOTAL LR TIME
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TLR       BEGSR
+     C*
+     C           *IN18     IFEQ '1'
+     C           GNDCRT    IFNE 0
+     C           GNDCER    DIV  GNDCRT    QUOTNT  63
+     C           QUOTNT    MULT 100       GNDPER  41
+     C                     ENDIF
+     C*
+     C           GNDART    IFNE 0
+     C           GNDVRT    DIV  GNDART    QUOTNT
+     C           QUOTNT    MULT 100       GNDPRT  41
+     C           GNDPRT    IFLT 0
+     C           GNDPRT    MULT -1        GNDPRT
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           GNDAUD    IFNE 0
+     C           GNDOVR    DIV  GNDAUD    OVER2   63
+     C           OVER2     MULT 100       GOVER   41
+     C                     ELSE
+     C                     CLEARGOVER
+     C                     ENDIF
+     C*
+     C           GNDAUD    IFNE 0
+     C           GNDSHT    DIV  GNDAUD    SHORT2  63
+     C           SHORT2    MULT 100       GSHRT   41
+     C                     ELSE
+     C                     CLEARGSHRT
+     C                     ENDIF
+     C*
+     C           GNDAUD    IFNE 0
+     C           GNDSUB    DIV  GNDAUD    SUBS    63
+     C           SUBS      MULT 100       GSUB    41
+     C                     ELSE
+     C                     CLEARGSUB
+     C                     ENDIF
+     C*
+     C                     EXCPTLRTOT
+     C*
+     C                     ELSE
+     C                     EXCPTHEAD
+     C                     ENDIF
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+STONEC                     PARM           AWHS    4
+     C                     PARM           FDAT    8
+     C                     PARM           TDAT    8
+     C*
+STONEC                     MOVE AWHS      WHS     40
+     C                     MOVE FDAT      FDATE   80
+     C                     MOVE TDAT      TDATE   80
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+STONEC           WHS       CHAINRTBLSTR              49
+     C*
+     C                     ENDSR
+      *
+     OREPORT  E  101           HEAD
+     O                                    6 'RF7083'
+     O                         TXT,1     73
+     O                         STRNAM   115
+     O                                  124 'PAGE'
+     O                         PAGE     130
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   67 'DEPAL AUDIT'
+     O                                   75 'SUMMARY'
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  1             HEAD
+     O                                   57 'DATE RANGE:'
+     O                         FDATE     68 '    -  -  '
+     O                                   73 'THRU'
+     O                         TDATE     84 '    -  -  '
+     O        E  2             HEAD
+     O                                   18 'TYPES:'
+     O                         TYPE      29
+     O        E  1             HEAD
+     O                                   35 'Cartons'
+     O                                   42 'Ctns'
+     O                                   46 '%'
+     O                                   56 'Units'
+     O                                   62 'Units'
+     O                                   66 '%'
+     O                                   74 'Units'
+     O                                   78 '%'
+     O                                   86 'Units'
+     O                                   90 '%'
+     O                                  103 'Extended'
+     O                                  114 'Extended'
+     O                                  123 'Variance'
+     O                                  129 '% Rtl'
+     O        E 00             HEAD
+     O                                   11 'Vendor Name'
+     O                                   35 'Audited'
+     O                                   42 'In Err'
+     O                                   48 'Error'
+     O                                   56 'Audited'
+     O                                   62 'Over'
+     O                                   68 'Over'
+     O                                   74 'Short'
+     O                                   80 'Short'
+     O                                   85 'Sub'
+     O                                   91 'Sub'
+     O                                  103 'Act Retail'
+     O                                  114 'Aud Retail'
+     O                                  123 'Retail'
+     O                                  129 'Error'
+     O        E  1             HEAD
+     O                                   20 '____________________'
+     O                                   40 '____________________'
+     O                                   60 '____________________'
+     O                                   80 '____________________'
+     O                                  100 '____________________'
+     O                                  120 '____________________'
+     O                                  132 '____________'
+     O        E  1             L1TOT
+     O                         DSVNO Z    6
+     O                         VNAME     27
+     O                         VNDCRTZ   35
+     O                         VNDCERZ   42
+     O                         VNDPER4   48
+     O                         VNDAUDZ   56
+     O                         VNDOVRZ   62
+     O                         VOVER 4   68
+     O                         VNDSHTZ   74
+     O                         VSHRT 4   80
+     O                         VNDSUBZ   86
+     O                         VSUB  4   92
+     O                         VNDART4  103
+     O                         VNDERT4  114
+     O                         VNDVRTM  123
+     O                         VNDPRT4  129
+     O        E 11             L2TOT
+     O                         TYPE      20
+     O                                   27 'TOTAL:'
+     O                         TYPCRTZ   35
+     O                         TYPCERZ   42
+     O                         TYPPER4   48
+     O                         TYPAUDZ   56
+     O                         TYPOVRZ   62
+     O                         TOVER 4   68
+     O                         TYPSHTZ   74
+     O                         TSHRT 4   80
+     O                         TYPSUBZ   86
+     O                         TSUB  4   92
+     O                         TYPART4  103
+     O                         TYPERT4  114
+     O                         TYPVRTM  123
+     O                         TYPPRT4  129
+     O        E 12             LRTOT
+     O                                   27 'FINAL TOTAL:'
+     O                         GNDCRTZ   35
+     O                         GNDCERZ   42
+     O                         GNDPER4   48
+     O                         GNDAUDZ   56
+     O                         GNDOVRZ   62
+     O                         GOVER 4   68
+     O                         GNDSHTZ   74
+     O                         GSHRT 4   80
+     O                         GNDSUBZ   86
+     O                         GSUB  4   92
+     O                         GNDART4  103
+     O                         GNDERT4  114
+     O                         GNDVRTM  123
+     O                         GNDPRT4  129
+     O        E  1             LRTOT
+     O                                   75 '*** END OF REPORT ***'
+**   TXT
+*COMPANY*       
+ HIGH BAY
+CROSS DOCKS

@@ -1,0 +1,406 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7048                                    |*
+      *   DATE CREATED..:  1996-12-10                                |*
+      *   S. R. NUMBER..:  6284                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  MAN REC     AUDIT                         |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.:  1998-08-12                                |*
+      *   S. R. NUMBER..:  7743                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ADD PALLET BUILD USER TO REPORT           |*
+      *                                                               *
+      *   DATE MODIFIED.:  1999-07-19                                |*
+      *   S. R. NUMBER..:  8905                                      |*
+      *   CHANGED BY....:  SXC                                       |*
+      *   DESCRIPTION...:  ADD DESCRIPTION, SIZE, COLOR AND SKU TO   |*
+      *                    REPORT                                    |*
+      *                                                               *
+      *   DATE MODIFIED.:  2000-05-11                                |*
+      *   S. R. NUMBER..:  9392                                      |*
+      *   CHANGED BY....:  SXC                                       |*
+      *   DESCRIPTION...:  ADD RETAIL TO REPORT                      |*
+      *
+      *   DATE MODIFIED.: 2002-03-21
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *   DESCRIPTION...: RECOMPILE ONLY
+      *                                                               *
+      *   DATE MODIFIED.:  2004-02-02                                |*
+      *   S. R. NUMBER..:  UPC Expansion                             |*
+      *   CHANGED BY....:  LXS                                       |*
+      *   DESCRIPTION...:  Adjusted Report for new UPC length of 15. |*
+      *                                                               *
+      *****************************************************************
+     FMANDTLPFIP  E           K        DISK
+     FMANSUMPFIF  E           K        DISK
+8905 FINVUPC  IF  E           K        DISK
+8905 FWHSUPC  IF  E           K        DISK
+8905 FINVMST  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+7743 FRFWRKH  IF  E           K        DISK
+7743 FWHDORDHLIF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FWHDORDL7IF  E           K        DISK
+     F            RWHDORD                           KRENAMEBYPID
+     FREPORT  O   F     132     OV     PRINTER
+     E                    TXT     1   3 16
+     IRMANDTL
+     I                                              MDPOD L3
+     I                                              MDVNO L2
+     I                                              MDPID L1
+7743 I            DS
+7743 I                                        1  10 MDUSR
+7743 I                                        1   5 SUSR
+     I            DS
+     I                                        1  20 MDBAR
+     I                                       11  190CARTON
+     I            DS
+     I                                        1   60WRTIM
+     I                                        1   40PUTIM
+     C           *INL3     IFEQ '1'
+     C           MDPOD     IFEQ 'P'
+     C                     MOVELTXT,2     TYPE   11
+     C                     ELSE
+     C                     MOVELTXT,3     TYPE
+     C                     END
+     C                     END
+     C*
+     C           *INL2     IFEQ '1'
+     C           WRKKEY    CHAINRMANSUM              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARMSTCTN
+     C                     END
+     C           MDVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+     C                     END
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     C           *INL1     IFEQ '1'
+     C                     ADD  MDACTN    T1ACTN  50
+     C                     ADD  MDECTN    T1ECTN  50
+     C                     ADD  MDELBL    T1ELBL  50
+     C                     ADD  MDACTN    T2ACTN  50
+     C                     ADD  MDECTN    T2ECTN  50
+     C                     ADD  MDELBL    T2ELBL  50
+     C                     ADD  MDACTN    TRACTN  50
+     C                     ADD  MDELBL    TRELBL  50
+     C                     ADD  MDECTN    TRECTN  50
+     C                     END
+     C*
+     C           MDACTN    MULT MDACPK    AUNT    50
+     C           MDECTN    MULT MDECPK    EUNT    50
+     C*
+     C           MDART     MULT MDACPK    ACTRTL  72
+     C                     MULT MDACTN    ACTRTL  72
+     C           MDERT     MULT MDECPK    ENTRTL  72
+     C                     MULT MDECTN    ENTRTL  72
+     C*
+     C           ENTRTL    IFNE ACTRTL
+     C           ENTRTL    SUB  ACTRTL    RTLVAR  72
+     C                     ENDIF
+     C*
+     C                     ADD  AUNT      T1AUNT  50
+     C                     ADD  EUNT      T1EUNT  50
+     C                     ADD  ACTRTL    T1ARTL  72
+     C                     ADD  ENTRTL    T1ERTL  72
+     C                     ADD  RTLVAR    T1VRTL  72
+     C*
+     C                     ADD  AUNT      T2AUNT  50
+     C                     ADD  EUNT      T2EUNT  50
+     C                     ADD  ACTRTL    T2ARTL  72
+     C                     ADD  ENTRTL    T2ERTL  72
+     C                     ADD  RTLVAR    T2VRTL  72
+     C*
+     C                     ADD  AUNT      TRAUNT  50
+     C                     ADD  EUNT      TREUNT  50
+     C                     ADD  ACTRTL    TRARTL  72
+     C                     ADD  ENTRTL    TRERTL  72
+     C                     ADD  RTLVAR    TRVRTL  72
+     C*
+     C                     MOVE '1'       *IN17
+     C*
+7743 C                     CLEARPUSR
+     C                     CLEARPUDAT
+     C                     CLEARPUTIM
+     C           PIDKEY    CHAINBYPID                49
+     C           *IN49     IFEQ '0'
+7743 C                     MOVELWHDUSR    PUSR    5
+     C                     Z-ADDWHDDAT    PUDAT   80
+     C                     Z-ADDWHDTME    PUTIM   40
+     C                     ELSE
+7743 C           PIDKEY    CHAINRWHDHST              49
+7743 C           *IN49     IFEQ '0'
+7743 C                     MOVELWHDUSR    PUSR
+     C                     Z-ADDWHDDAT    PUDAT
+     C                     Z-ADDWHDTME    PUTIM
+7743 C                     ELSE
+7743 C           PIDKEY    CHAINRRFWRKH              49
+7743 C           *IN49     IFEQ '0'
+7743 C                     MOVELWRUSR     PUSR
+     C                     Z-ADDWRDAT     PUDAT   80
+7743 C                     END
+7743 C                     END
+     C                     END
+     C*
+8905 C                     CLEARINUMBR
+8905 C                     CLEARIDESCR
+8905 C                     CLEARIMLAB1
+8905 C                     CLEARIMLAB2
+8905 C*
+8905 C           MDAUPC    CHAINRINVUPC              49
+8905 C           *IN49     IFEQ *ON
+8905 C                     MOVE MDAUPC    UPC
+8905 C           STRKEY    CHAINRWHSUPC              48
+8905 C                     ENDIF
+8905 C*
+8905 C           INUMBR    CHAINRINVMST              50
+8905 C           *IN50     IFEQ *OFF
+8905 C                     MOVE INUMBR    ASKU    60
+8905 C                     MOVE IDESCR    ADESC  30
+8905 C                     MOVE IMLAB2    ACOLOR 15
+8905 C                     MOVE IMLAB1    ASIZE  15
+8905 C                     ENDIF
+8905 C*
+8905 C                     CLEARINUMBR
+8905 C                     CLEARIDESCR
+8905 C                     CLEARIMLAB1
+8905 C                     CLEARIMLAB2
+     C*
+8905 C           MDEUPC    CHAINRINVUPC              49
+8905 C           *IN49     IFEQ *ON
+8905 C                     MOVE MDEUPC    UPC
+8905 C           STRKEY    CHAINRWHSUPC              48
+8905 C                     ENDIF
+8905 C*
+8905 C           INUMBR    CHAINRINVMST              50
+8905 C           *IN50     IFEQ *OFF
+8905 C                     MOVE INUMBR    ESKU    60
+8905 C                     MOVE IDESCR    EDESC  30
+8905 C                     MOVE IMLAB2    ECOLOR 15
+8905 C                     MOVE IMLAB1    ESIZE  15
+8905 C                     ENDIF
+     C*
+     C           MDPCC     COMP '1'                      69
+     C*
+     C                     EXCPTDETL
+     C   OV                EXCPTHEAD
+     C*
+8905 C                     EXSR CLR
+     C*
+     CL2N17                EXCPTHEAD
+     CL2                   EXCPTL1TOT
+     CL2 OV                EXCPTHEAD
+     CL3                   EXCPTL2TOT
+     CL3 OV                EXCPTHEAD
+     CLR                   EXCPTLRTOT
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- SUBROUTINE TO CLEAR DESCRIPTION FIELDS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+8905 C           CLR       BEGSR
+8905 C*
+8905 C                     CLEARADESC
+8905 C                     CLEARASKU
+8905 C                     CLEARACOLOR
+8905 C                     CLEARASIZE
+8905 C*
+8905 C                     CLEAREDESC
+8905 C                     CLEARESKU
+8905 C                     CLEARECOLOR
+8905 C                     CLEARESIZE
+8905 C                     ENDSR
+8905 C*
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           AWHS    4
+     C                     PARM           FDAT    8
+     C                     PARM           TDAT    8
+     C*
+     C           WRKKEY    KLIST
+     C                     KFLD           MDPOD
+     C                     KFLD           MDVNO
+     C*
+7743 C           PIDKEY    KLIST
+7743 C                     KFLD           WHS
+7743 C                     KFLD           MDPID
+     C*
+7743 C           STRKEY    KLIST
+7743 C                     KFLD           WHS
+7743 C****upcex            KFLD           UPC    130
+upcexC                     KFLD           UPC    150
+     C*
+     C                     MOVE AWHS      WHS     40
+     C                     MOVE FDAT      FDATE   80
+     C                     MOVE TDAT      TDATE   80
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C           WHS       CHAINRTBLSTR              49
+     C*
+     C                     ENDSR
+     OREPORT  E  101           HEAD
+     O                                    6 'RF7048'
+     O                         TXT,1     73
+     O                         STRNAM   115
+     O                                  124 'PAGE'
+     O                         PAGE     130
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   67 'NON-ASN RECEIVING'
+     O                                   81 'AUDIT DETAIL '
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  1             HEAD
+     O                                   57 'DATE RANGE:'
+     O                         FDATE     68 '    -  -  '
+     O                                   73 'THRU'
+     O                         TDATE     84 '    -  -  '
+     O        E  1             HEAD
+     O                                   17 'TYPES.:'
+     O                         TYPE      29
+     O        E  2             HEAD
+     O                                   17 'VENDOR:'
+     O                         MDVNO Z   25
+     O                         ASNAME    61
+     O        E  1             HEAD
+     O                                  111 'UNIT'
+     O                                  123 'EXTENDED'
+     O                                  132 'VARIANCE'
+     O        E 00             HEAD
+     O                                   13 'LABEL SCANNED'
+     O                                   30 'PALLET ID'
+     O                                   37 'PO NUM'
+     O                                   44 'USER'
+     O                                   52 'DATE'
+     O                                   60 'TIME'
+     O                                   72 'UPC'
+     O                                   83 'C/P'
+     O                                   90 'LBLS'
+     O                                   96 'CTNS'
+     O                                  102 'UNITS'
+     O                                  111 'RETAIL'
+     O                                  122 'RETAIL'
+     O                                  131 'RETAIL'
+     O        E  1             HEAD
+     O                                   20 '____________________'
+     O                                   40 '____________________'
+     O                                   60 '____________________'
+     O                                   80 '____________________'
+     O                                  100 '____________________'
+     O                                  120 '____________________'
+     O                                  132 '____________'
+     O        E  1             DETL
+     O                         MDBAR     20
+     O                         MDPID Z   30
+     O                         MDPOT     32
+upcexO                         MDPON Z   38
+upcexO                         PUSR      44
+upcexO                         PUDAT     53
+upcexO                         PUTIM     59 '  :  '
+upcexO                                   64 'ACT:'
+upcexO                         MDAUPC    79
+upcexO                         MDACPKZB  85
+upcexO                         MDACTNZB  97
+upcexO                         AUNT  ZB 103
+upcexO                         MDART MB 112
+     O                         ACTRTLMB 122
+     O        E  1             DETL
+     O                 69                14 '* PRICE CHANGE'
+     O                 69                28 'IN PROGRESS *'
+     O                                   35 'SKU:'
+     O                         ASKU      41
+     O                                   54 'Description:'
+     O                         ADESC     84
+     O                                   90 'Size:'
+     O                         ASIZE    105
+     O                                  112 'Color:'
+     O                         ACOLOR   127
+     O        E  1             DETL
+     O                         SUSR      44
+upcexO                         MDDAT     53
+upcexO                         MDTIM     59 '  :  '
+upcexO                                   64 'ENT:'
+upcexO                         MDEUPC    79
+upcexO                         MDECPKZB  85
+upcexO                         MDELBLZB  91
+upcexO                         MDECTNZB  97
+upcexO                         EUNT  ZB 103
+upcexO                         MDERT MB 112
+     O                         ENTRTLMB 122
+     O                         RTLVARMB 131
+     O        E  2             DETL
+     O                                   35 'SKU:'
+     O                         ESKU      41
+     O                                   54 'Description:'
+     O                         EDESC     84
+     O                                   90 'Size:'
+     O                         ESIZE    105
+     O                                  112 'Color:'
+     O                         ECOLOR   127
+     O        E  1             L1TOT
+upcexO                                   59 'VENDOR TOTAL:'
+upcexO                                   64 'ACT:'
+upcexO                         T1ACTNZB  97
+upcexO                         T1AUNTZB 103
+     O                         T1ARTLMB 122
+     O        E  2             L1TOT
+upcexO                                   64 'ENT:'
+upcexO                         T1ELBLZB  91
+upcexO                         T1ECTNZB  97
+upcexO                         T1EUNTZB 103
+     O                         T1ERTLMB 122
+     O                         T1VRTLMB 131
+     O        E  1             L2TOT
+upcexO                         TYPE      52
+upcexO                                   59 'TOTAL:'
+upcexO                                   64 'ACT:'
+upcexO                         T2ACTNZB  97
+upcexO                         T2AUNTZB 103
+     O                         T2ARTLMB 122
+     O        E  2             L2TOT
+upcexO                                   64 'ENT:'
+upcexO                         T2ELBLZB  91
+upcexO                         T2ECTNZB  97
+upcexO                         T2EUNTZB 103
+     O                         T2ERTLMB 122
+     O                         T2VRTLMB 131
+     O        E  1             LRTOT
+upcexO                                   59 'FINAL TOTAL:'
+upcexO                                   64 'ACT:'
+upcexO                         TRACTNZB  97
+upcexO                         TRAUNTZB 103
+     O                         TRARTLMB 122
+     O        E  2             LRTOT
+upcexO                                   64 'ENT:'
+upcexO                         TRELBLZB  91
+upcexO                         TRECTNZB  97
+upcexO                         TREUNTZB 103
+     O                         TRERTLMB 122
+     O                         TRVRTLMB 131
+     O        E  1             LRTOT
+     O                                   75 '*** END OF REPORT ***'
+**   TXT
+*COMPANY*       
+ PUT AWAYS
+CROSS DOCKS

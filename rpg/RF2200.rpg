@@ -1,0 +1,402 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF2200                                    |*
+      *   DATE CREATED..:  08-11-99                                  |*
+      *   S. R. NUMBER..:  8987                                      |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  HIGH BAY PICKING                          |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 1999-09-20                                 |*
+      *   S. R. NUMBER..: 9190                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: FIX BUGS                                   |*
+      *
+      *   DATE MODIFIED.: 2002-06-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   RFPIKPF
+      *                                                               *
+      *   DATE MODIFIED.: 02/03/2004                                 |*
+      *   S. R. NUMBER..: UPC                                        |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: UPC EXPANSION                              |*
+      *                                                               *
+      *****************************************************************
+     FRF2200FMCF  E                    WORKSTN
+     FTBLSTR  IF  E           K        DISK
+     FPIKSTRPFIF  E           K        DISK
+     FRFPIKL8 UF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FWHSLSKX1IF  E           K        DISK
+     E                    ERR     1   4 19
+     E                    AIS        40  2 0
+      *
+     I            DS
+     I                                        1   8 SLOT
+     I                                        1   2 ZONE
+     C           START     TAG
+     C                     WRITESCRN4
+     C                     READ RF2200FM               4848
+     C*
+     C           *IN48     IFEQ *ON
+     C           *INKA     OREQ *ON
+     C                     SETON                         LR
+     C                     RETRN
+     C                     ENDIF
+     C*
+     C           INSTR     IFEQ *ZERO
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           STRKEY    CHAINRPIKSTR              21
+     C           *IN21     IFEQ *ON
+     C                     MOVE ERR,2     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+STONEC           INSTR     CHAINRTBLSTR              21
+     C           *IN21     IFEQ *OFF
+     C                     MOVE STSHRT    SHORT   8
+     C                     ENDIF
+     C*
+     C                     MOVE *ZERO     AISLE   2
+     C           GET       TAG
+     C                     EXSR GETAIS
+     C*
+     C                     CLEARINAIS
+     C*
+     C           A01       IFEQ 0
+     C                     CLEARERROR
+     C                     WRITESCRN0
+     C                     READ RF2200FM               4848
+     C*
+     C           *IN48     IFEQ *ON
+     C           *INKA     OREQ *ON
+     C                     CLEARINSTR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           *INKE     IFEQ *ON
+     C                     CLEARINSTR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     MOVE ERR,3     ERROR
+     C                     Z-ADD1         COUNT   10
+     C*
+     C           *IN50     DOUEQ'0'
+     C           *INKE     ANDEQ'0'
+     C*
+     C                     SELEC
+     C           COUNT     WHEQ 1
+     C                     WRITESCRN1
+     C                     READ RF2200FM               4848
+     C           COUNT     WHEQ 2
+     C                     WRITESCRN2
+     C                     READ RF2200FM               4848
+     C           COUNT     WHEQ 3
+     C                     WRITESCRN3
+     C                     READ RF2200FM               4848
+     C                     ENDSL
+     C*
+     C                     CLEARERROR
+     C                     MOVE *OFF      *IN50
+     C*
+     C                     SELEC
+     C           *IN48     WHEQ '1'
+     C                     CLEARINSTR
+     C                     GOTO START
+     C           *INKA     WHEQ '1'
+     C                     CLEARINSTR
+     C                     GOTO START
+     C           *INKE     WHEQ '1'
+     C                     EXSR ROLLUP
+     C                     MOVE ERR,3     ERROR
+     C           INAIS     WHEQ *ZERO
+     C                     MOVE *ON       *IN50
+     C                     MOVE ERR,4     ERROR
+     C                     OTHER
+     C           INAIS     LOKUPAIS                      23
+     C           *IN23     IFEQ '0'
+     C                     MOVE *ON       *IN50
+     C                     MOVE ERR,4     ERROR
+     C                     ENDIF
+     C                     ENDSL
+     C*
+     C                     ENDDO
+     C*
+     C                     MOVE INAIS     NAISL   2
+     C           AISKEY    CHAINRPIKSTR              22
+     C           *IN22     DOWEQ*OFF
+     C                     MOVE STSLT     SLOT    8
+     C                     MOVE ' '       STATUS  1
+     C           SLTKEY    CHAINRRFPIK               21
+     C           *IN21     IFEQ *OFF
+     C                     MOVE 'I'       PKSTS
+     C                     EXCPTRFSTAT
+     C*
+     C           WHSKEY    CHAINRWHSLSK              90
+     C           *IN90     IFEQ *OFF
+     C           PKQTY     MULT PKCPK     WRK70   70
+     C                     ENDIF
+     C*
+     C           WRK70     IFLT WHHAND
+     C                     MOVE 'P'       FULPRT  1
+     C                     ELSE
+     C                     MOVE 'F'       FULPRT
+     C                     ENDIF
+     C*
+     C                     CALL 'RF2100'
+STONEC                     PARM           INWHS
+     C                     PARM           ZONE
+     C                     PARM           NAISL
+     C                     PARM           SLOT
+     C                     PARM           PKSTS
+     C                     PARM           PKUPC
+     C                     PARM           PKQTY
+     C                     PARM           FULPRT
+     C                     PARM           ENDFG   1
+     C*
+     C           ENDFG     IFEQ 'Y'
+     C                     MOVE 'I'       STATUS
+     C           SLTKEY    CHAINRRFPIK               21
+     C           *IN21     IFEQ *OFF
+     C                     MOVE ' '       PKSTS
+     C                     EXCPTRFSTAT
+     C                     ENDIF
+     C                     CLEARENDFG
+     C                     CLEARINSTR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C           AISKEY    READERPIKSTR                  22
+     C                     ENDDO
+     C*
+     C                     GOTO GET
+     C                     RETRN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET AISLES LEFT TO INVENTORY
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETAIS    BEGSR
+     C*
+     C                     Z-ADD0         X
+     C                     EXSR CLEAR
+     C*
+     C/EXEC SQL DECLARE C1 CURSOR FOR
+     C+ SELECT STAIS
+     C+ FROM
+     C+ PIKSTRPF, RFPIKPF
+     C+ WHERE STWHS = :INWHS AND STSTR = :INSTR AND
+     C+  STAIS = PKAIS  AND STSTS = ' ' AND PKSTS = ' '
+     C+ GROUP BY STAIS
+     C+ ORDER BY STAIS
+     C/END-EXEC
+     C*
+     C/EXEC SQL OPEN C1
+     C/END-EXEC
+     C*
+     C/EXEC SQL FETCH C1 INTO :AISLE
+     C/END-EXEC
+     C*
+     C           SQLCOD    DOWEQ0
+     C*
+     C                     MOVE AISLE     AISAR   20
+     C                     ADD  1         X       20
+     C                     Z-ADDAISAR     AIS,X
+     C*
+     C/EXEC SQL FETCH C1 INTO :AISLE
+     C/END-EXEC
+     C*
+     C                     ENDDO
+     C/EXEC SQL CLOSE C1
+     C/END-EXEC
+     C*
+     C                     MOVE AIS,1     A01
+     C                     MOVE AIS,2     A02
+     C                     MOVE AIS,3     A03
+     C                     MOVE AIS,4     A04
+     C                     MOVE AIS,5     A05
+     C                     MOVE AIS,6     A06
+     C                     MOVE AIS,7     A07
+     C                     MOVE AIS,8     A08
+     C                     MOVE AIS,9     A09
+     C                     MOVE AIS,10    A10
+     C                     MOVE AIS,11    A11
+     C                     MOVE AIS,12    A12
+     C                     MOVE AIS,13    A13
+     C                     MOVE AIS,14    A14
+     C                     MOVE AIS,15    A15
+     C                     MOVE AIS,16    A16
+     C                     MOVE AIS,17    A17
+     C                     MOVE AIS,18    A18
+     C                     MOVE AIS,19    A19
+     C                     MOVE AIS,20    A20
+     C                     MOVE AIS,21    A21
+     C                     MOVE AIS,22    A22
+     C                     MOVE AIS,23    A23
+     C                     MOVE AIS,24    A24
+     C                     MOVE AIS,25    A25
+     C                     MOVE AIS,26    A26
+     C                     MOVE AIS,27    A27
+     C                     MOVE AIS,28    A28
+     C                     MOVE AIS,29    A29
+     C                     MOVE AIS,30    A30
+     C                     MOVE AIS,31    A31
+     C                     MOVE AIS,32    A32
+     C                     MOVE AIS,33    A33
+     C                     MOVE AIS,34    A34
+     C                     MOVE AIS,35    A35
+     C                     MOVE AIS,36    A36
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CLEAR AISLES
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CLEAR     BEGSR
+     C*
+     C                     CLEARAIS,01
+     C                     CLEARAIS,02
+     C                     CLEARAIS,03
+     C                     CLEARAIS,04
+     C                     CLEARAIS,05
+     C                     CLEARAIS,06
+     C                     CLEARAIS,07
+     C                     CLEARAIS,08
+     C                     CLEARAIS,09
+     C                     CLEARAIS,10
+     C                     CLEARAIS,11
+     C                     CLEARAIS,12
+     C                     CLEARAIS,13
+     C                     CLEARAIS,14
+     C                     CLEARAIS,15
+     C                     CLEARAIS,16
+     C                     CLEARAIS,17
+     C                     CLEARAIS,18
+     C                     CLEARAIS,19
+     C                     CLEARAIS,20
+     C                     CLEARAIS,21
+     C                     CLEARAIS,22
+     C                     CLEARAIS,23
+     C                     CLEARAIS,24
+     C                     CLEARAIS,25
+     C                     CLEARAIS,26
+     C                     CLEARAIS,27
+     C                     CLEARAIS,28
+     C                     CLEARAIS,29
+     C                     CLEARAIS,30
+     C                     CLEARAIS,31
+     C                     CLEARAIS,32
+     C                     CLEARAIS,33
+     C                     CLEARAIS,34
+     C                     CLEARAIS,35
+     C                     CLEARAIS,36
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ROLL UP CONTROL ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ROLLUP    BEGSR
+     C*
+     C                     CLEARINAIS
+     C                     ADD  1         COUNT
+     C*
+     C                     SELEC
+     C           COUNT     WHEQ 2
+     C           A13       ANDEQ0
+     C                     Z-ADD1         COUNT
+     C           COUNT     WHEQ 3
+     C           A25       ANDEQ0
+     C                     Z-ADD1         COUNT
+     C           COUNT     WHGT 3
+     C                     Z-ADD1         COUNT
+     C                     ENDSL
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- END PROGRAM
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ENDPGM    BEGSR
+     C*
+     C                     MOVE *ON       *INLR
+     C                     RETRN
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           STRKEY    KLIST
+STONEC                     KFLD           INWHS
+     C                     KFLD           INSTR
+     C*
+     C           AISKEY    KLIST
+STONEC                     KFLD           INWHS
+     C                     KFLD           INSTR
+     C                     KFLD           NAISL
+     C*
+     C           SLTKEY    KLIST
+STONEC                     KFLD           INWHS
+     C                     KFLD           ZONE
+     C                     KFLD           NAISL
+     C                     KFLD           SLOT
+     C                     KFLD           STUPC
+     C                     KFLD           STATUS
+     C*
+     C           WHSKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           ZONE
+     C                     KFLD           SLOT
+     C                     KFLD           PKUPC
+     C*
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS   40
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+STONEC           INWHS     IFNE *HIVAL
+STONEC           INWHS     SETLLRWHSDFT                  49
+ ""  C           *IN49     IFEQ '0'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""   *
+ ""  C                     ELSE
+ ""   *
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+ ""  C                     CALL 'GETWHS'
+ ""  C                     PARM           INWHS
+ ""  C                     PARM           KILPGM  1
+ ""  C           KILPGM    IFEQ 'Y'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""  C                     ENDIF
+     C*
+     C                     ENDSR
+     ORRFPIK  E                RFSTAT
+     O                         PKSTS
+**
+   Invalid Store        1
+Store Has No Picks      2
+Select An Aisle         3
+  Invalid Aisle         4

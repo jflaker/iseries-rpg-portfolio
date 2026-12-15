@@ -1,0 +1,405 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF7023                                    |*
+      *   DATE CREATED..:  2001-02-14                                |*
+      *   S. R. NUMBER..:                                            |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  AUDIT DETAIL FOR ACCESS UPLOAD            |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-22                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-29                                 |*
+      *   S. R. NUMBER..: UPCCONVJDA                                 |*
+      *   CHANGED BY....: *REDACTED*                                 |*
+      *   DESCRIPTION...: UPC CODE EXPANSION                         |*
+      *                                                               *
+      *   DATE MODIFIED.: 02/16/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   PROGRAMMER....: IM01                                       |*
+      *   DESCRIPTION...: BATCH/TRF NUMBER EXPANSION. RECOMPILE ONLY.|*
+      *                                                               *
+      *****************************************************************
+     FINWRKDPFIP  E           K        DISK
+     FASNDETLGIF  E           K        DISK
+     FASNDETHGIF  E           K        DISK
+     FINVSETL1IF  E           K        DISK
+     FINVUPCLAIF  E           K        DISK
+     FAUDQCDWKIF  E           K        DISK                      A
+     FAUDQCHWKUF  E           K        DISK                      A
+      *****************************************************************
+     IRINWRKD
+     I                                              WRWHS L1
+     I                                              WRBOL L1
+     I                                              WRVNO L1
+     I                                              WRLBR L1
+     I            DS
+     I                                        1  20 WRLBR
+     I                                        1   1 THREE
+     I                                        1   70CRT3
+     I                                       11  190CRT79
+     I            DS
+     I                                        1  10 WRUSR
+     I                                        1   5 USR5
+     I            DS
+UPCCOI*******                                 1  130TSTUPC
+UPCCOI                                        1  150TSTUPC
+     I                                        1   10FIRST
+     I            DS
+     I                                        1   80WRDAT
+     I                                        3   4 YYYY
+     I                                        5   8 MMDD
+      *****************************************************************
+     C           *INL1     IFEQ '1'
+     C                     CLEARSH
+     C                     CLEAROV
+     C                     CLEARSU
+     C                     ADD  1         NOCRT   50
+     C                     MOVE WRLBR     LCTN   20
+     C                     CLEARASVBR
+     C           WRLBR     CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           WRLBR     CHAINRASNDETH             49
+     C                     END
+     C                     MOVE ASVBR     WRVBR  20
+     C                     CLEARCAQT
+     C                     CLEARCEQT
+     C                     CLEARCOVER
+     C                     CLEARCSHRT
+     C                     CLEARCSUBB
+     C                     CLEARCTNAR
+     C                     CLEARCTNER
+     C                     CLEARCRTERR
+     C                     CLEARCOVRET
+     C                     CLEARCSHRET
+     C                     CLEARCSURET
+     C                     CLEARCCSERR
+     C                     CLEARCOVCST
+     C                     CLEARCSHCST
+     C                     CLEARCSUCST
+     C                     END
+     C*
+     C                     ADD  WRAQT     TOTENT  90
+     C*
+     C                     CLEARCRT
+     C                     CLEARUPC
+     C                     CLEARRTL
+     C                     CLEARQTY
+     C                     CLEARSUB
+     C*
+     C           WRLBR     SETLLRASNDET                  49
+     C           *IN49     IFEQ '0'
+     C           WRLBR     SETLLRASNDETH                 49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     MOVE '*'       CRT     1
+     C                     END
+     C*
+     C                     EXSR CHKUPC
+     C*
+     C           WRERT     IFNE 0
+     C           WRART     IFNE WRERT
+     C                     MOVE '*'       RTL     1
+     C                     END
+     C                     END
+     C*
+     C           WRPCC     IFEQ '1'
+     C                     CLEARRTL
+     C                     ENDIF
+     C*
+     C                     CLEARSUBRET
+     C                     CLEARSHTRET
+     C                     CLEAROVRRET
+     C                     CLEARSUBCST
+     C                     CLEARSHTCST
+     C                     CLEAROVRCST
+     C*
+     C                     CALL 'GETCST'
+     C                     PARM           WRSKU
+STONEC                     PARM           WRWHS
+     C                     PARM           COSTX  114
+     C*
+     C                     SELEC
+     C           WRAQT     WHEQ 0
+     C                     MOVE '*'       SUB     1
+     C                     MOVE 'Y'       SU      1
+     C                     Z-ADDWREQT     SUBB    50
+     C           WRERT     MULT SUBB      SUBRET  72
+     C                     ADD  SUBRET    CSURET  72
+     C                     ADD  SUBRET    ASURET  72
+     C           COSTX     MULT SUBB      SUBCST  72
+     C                     ADD  SUBCST    CSUCST  72
+     C                     ADD  SUBCST    ASUCST  72
+     C           WRAQT     WHGT WREQT
+     C                     MOVE '*'       QTY     1
+     C                     MOVE 'Y'       SH      1
+     C           WRAQT     SUB  WREQT     SHRT    70
+     C           WRART     MULT SHRT      SHTRET  72
+     C                     ADD  SHTRET    CSHRET  72
+     C                     ADD  SHTRET    ASHRET  72
+     C           COSTX     MULT SHRT      SHTCST  72
+     C                     ADD  SHTCST    CSHCST  72
+     C                     ADD  SHTCST    ASHCST  72
+     C           WRAQT     WHLT WREQT
+     C                     MOVE '*'       QTY
+     C                     MOVE 'Y'       OV      1
+     C           WREQT     SUB  WRAQT     OVER    70
+     C           WRERT     MULT OVER      OVRRET  72
+     C                     ADD  OVRRET    COVRET  72
+     C                     ADD  OVRRET    AOVRET  72
+     C           COSTX     MULT OVER      OVRCST  72
+     C                     ADD  OVRCST    COVCST  72
+     C                     ADD  OVRCST    AOVCST  72
+     C                     ENDSL
+     C*
+     C                     ADD  SUBRET    CRTERR 112
+     C                     ADD  SHTRET    CRTERR
+     C                     ADD  OVRRET    CRTERR
+     C*
+     C                     ADD  SUBCST    CCSERR 112
+     C                     ADD  SHTCST    CCSERR
+     C                     ADD  OVRCST    CCSERR
+     C*
+     C                     ADD  SUBRET    ARTERR 112
+     C                     ADD  SHTRET    ARTERR
+     C                     ADD  OVRRET    ARTERR
+     C*
+     C                     ADD  SUBCST    ACSERR 112
+     C                     ADD  SHTCST    ACSERR
+     C                     ADD  OVRCST    ACSERR
+     C*
+     C           WRART     MULT WRAQT     ASNRET 112
+     C           WRERT     MULT WREQT     ENTRET 112
+     C*
+     C                     ADD  ASNRET    CTNAR  112
+     C                     ADD  ENTRET    CTNER  112
+     C*
+     C                     ADD  ASNRET    AUDAR  112
+     C                     ADD  ENTRET    AUDER  112
+     C*
+     C                     ADD  WRAQT     CAQT    70
+     C                     ADD  WREQT     CEQT    70
+     C                     ADD  OVER      COVER   70
+     C                     ADD  SHRT      CSHRT   70
+     C                     ADD  SUBB      CSUBB   50
+     C*
+     C           MMDD      CAT  YYYY:0    WRK6    6
+     C                     MOVE WRK6      DAT     60
+     C*
+     C           THREE     IFEQ '3'
+     C                     Z-ADDCRT3      CARTON  90
+     C                     ELSE
+     C                     Z-ADDCRT79     CARTON
+     C                     END
+     C*
+     C           CRT       IFEQ '*'
+     C           UPC       OREQ '*'
+     C           RTL       OREQ '*'
+     C           QTY       OREQ '*'
+     C           SUB       OREQ '*'
+     C           *IN77     IFEQ '0'
+     C                     MOVE '1'       *IN77
+     C                     END
+     C                     EXSR WRITD
+     C                     END
+     C*
+     C                     CLEAROVER
+     C                     CLEARSHRT
+     C                     CLEARSUBB
+     C*
+     CLR 77                EXSR WRITH
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CHECK FOR A VALID UPC
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CHKUPC    BEGSR
+     C*
+     C                     MOVE '*'       UPC     1
+     C                     CLEARSUBSKU
+     C*
+UPCCOC*  UPCCONVJDA        Z-ADDWRUPC     TSTUPC 130
+UPCCOC                     Z-ADDWRUPC     TSTUPC 150
+     C*
+     C           WRSKU     CHAINRINVSET              49
+     C           *IN49     IFEQ '0'
+     C           INUMBR    CHAINRINVUPC              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     ELSE
+     C                     MOVE 'Y'       SUBSKU  1
+     C                     Z-ADDIUPC      TSTUPC
+     C                     END
+     C                     END
+     C*
+     C                     CLEARFIRST
+     C           ASNKEY    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKEY    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C*
+     C                     Z-ADD1         FIRST
+     C           FIRST     DOUEQ9
+     C           ASNKEY    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKEY    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C                     ADD  1         FIRST
+     C                     END
+     C*
+     C           SUBSKU    IFEQ 'Y'
+     C*
+     C                     Z-ADDWRUPC     TSTUPC
+     C*
+     C                     CLEARFIRST
+     C           ASNKEY    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKEY    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C*
+     C                     Z-ADD1         FIRST
+     C           FIRST     DOUEQ9
+     C           ASNKEY    CHAINRASNDET              49
+     C           *IN49     IFEQ '1'
+     C           ASNKEY    CHAINRASNDETH             49
+     C                     END
+     C           *IN49     IFEQ '0'
+     C                     CLEARUPC
+     C                     GOTO ENDCHK
+     C                     END
+     C                     ADD  1         FIRST
+     C                     END
+     C*
+     C                     END
+     C*
+     C           ENDCHK    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE TO DETAIL FILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           WRITD     BEGSR
+     C*
+     C           WRDAT     IFLT ADATE
+     C                     Z-ADDWRDAT     ADATE
+     C                     ENDIF
+     C*
+     C           QCDKEY    SETLLRAUDQCD                  49
+     C           *IN49     IFEQ '0'
+     C                     Z-ADDWRWHS     ADWHS
+     C                     Z-ADDWRVNO     ADVNO
+     C                     MOVE WRBOL     ADBOL
+     C                     MOVE WRVBR     ADVBR
+     C                     MOVE WRLBR     ADLBR
+     C                     MOVELWRPOT     ADPON
+     C                     MOVE WRPON     ADPON
+     C                     Z-ADDWRSKU     ADSKU
+     C                     Z-ADDWRUPC     ADUPC
+     C                     Z-ADDCOSTX     ADCST
+     C                     Z-ADDWRAQT     ADAQT
+     C                     Z-ADDWRART     ADART
+     C                     Z-ADDOVER      ADEOV
+     C                     Z-ADDSHRT      ADESH
+     C                     Z-ADDSUBB      ADESB
+     C                     Z-ADDWRERT     ADERT
+     C                     WRITERAUDQCD
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE TO HEADER FILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           WRITH     BEGSR
+     C*
+     C           QCHKEY    CHAINRAUDQCH              49
+     C           *IN49     IFEQ '1'
+     C                     Z-ADDWRWHS     AHWHS
+     C                     Z-ADDWRVNO     AHVNO
+     C                     MOVE WRBOL     AHBOL
+     C                     Z-ADDADATE     AHADT
+     C                     Z-ADDCART      AHCRC
+     C                     Z-ADDNOCRT     AHCAU
+     C                     Z-ADDUNITS     AHURC
+     C                     Z-ADDTOTENT    AHUAU
+     C                     Z-ADDRETAIL    AHRRC
+     C                     WRITERAUDQCH
+     C                     ELSE
+     C                     Z-ADDADATE     AHADT
+     C                     Z-ADDCART      AHCRC
+     C                     Z-ADDNOCRT     AHCAU
+     C                     Z-ADDUNITS     AHURC
+     C                     Z-ADDTOTENT    AHUAU
+     C                     Z-ADDRETAIL    AHRRC
+     C                     EXCPT
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           AWHS    4
+     C                     PARM           ABOL   30
+     C                     PARM           AVNO    6
+     C                     PARM           CART    70
+     C                     PARM           FDAT    8
+     C                     PARM           TDAT    8
+     C                     PARM           DORS    1
+     C                     PARM           UNITS   90
+     C                     PARM           RETAIL 112
+     C*
+     C           ASNKEY    KLIST
+     C                     KFLD           WRLBR
+     C                     KFLD           TSTUPC
+     C*
+     C           QCHKEY    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           WRVNO
+     C                     KFLD           WRBOL
+     C*
+     C           QCDKEY    KLIST
+     C                     KFLD           WRWHS
+     C                     KFLD           WRVNO
+     C                     KFLD           WRBOL
+     C                     KFLD           WRVBR
+     C                     KFLD           WRUPC
+     C*
+     C                     MOVE AWHS      WRWHS
+     C                     MOVE ABOL      WRBOL
+     C                     MOVE AVNO      WRVNO
+     C*
+     C                     Z-ADD99999999  ADATE   80
+     C*
+     C                     ENDSR
+     ORAUDQCH E
+     O                         AHADT
+     O                         AHCRC
+     O                         AHCAU
+     O                         AHURC
+     O                         AHUAU
+     O                         AHRRC

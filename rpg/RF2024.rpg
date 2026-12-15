@@ -1,0 +1,237 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF2024                                    |*
+      *   DATE CREATED..:  2001-02-06                                |*
+      *   S. R. NUMBER..:                                            |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PUTAWAY/PICK/CARTON STAGING INQUIRY       |*
+      *                    DISPLAY BY DATE                           |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-06-25                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                   RFPIKPF                                     *
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-30                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Adjusted display screen. Reduced PKQTY from|*
+      *                   7 to 6 and PKPIK from 7 to 6. Changed field|*
+      *                   names on screen to PKQTY6 and PKPIK6.      |*
+      *                   Adjusted report line for UPC length 15.    |*
+      *                   Changed UPC12 to 14 length, UPC13 to 15.   |*
+      *****************************************************************
+     FRF2024FMCF  E                    WORKSTN
+     F                                        RRN   KSFILE SCRN1
+     FRFPIKL0 IF  E           K        DISK
+     F            RRFPIK                            KRENAMEBYCRT
+     FRFPIKL9 IF  E           K        DISK
+     F            RRFPIK                            KRENAMEBYPIK
+     FINVUPC  IF  E           K        DISK
+     FWHSUPC  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK                           UC
+     FMENUCTL IF  E                    DISK                           UC
+     FREPORT  O   F     132     OA     PRINTER                        UC
+      *
+     E                    TXT     1   1 16
+      *
+     I            DS
+     I                                        1  30 IDESCR
+     I                                        1  28 DESC28
+      *
+     C                     MOVE '1'       *IN42
+     C                     WRITESCRN3
+     C                     EXFMTSCRN2
+     C*
+     C                     SELEC
+     C           *INKA     WHEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C           *INKI     WHEQ '1'
+     C                     EXSR PRINT
+     C           *INKK     WHEQ '1'
+     C                     MOVE '1'       *IN17
+     C                     EXSR LODSFL
+     C           *INKL     WHEQ '1'
+     C                     MOVE '0'       *IN17
+     C                     EXSR LODSFL
+     C                     ENDSL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODSFL    BEGSR
+     C*
+     C                     CLEARRRN
+     C                     SETOF                     42
+     C                     WRITESCRN2
+     C*
+     C           *IN17     IFEQ '0'
+STONEC           INWHS     CHAINBYCRT                21
+     C                     ELSE
+STONEC           INWHS     CHAINBYPIK                21
+     C                     ENDIF
+     C           *IN21     DOWEQ'0'
+     C*
+     C                     MOVELPKPUS     PICKER
+     C                     MOVELPKPTM     PKTIME
+     C                     Z-ADDPKQTY     PKQTY6  60
+     C                     Z-ADDPKPIK     PKPIK6  60
+     C*
+     C                     CLEARINUMBR
+     C           PKUPC     CHAINRINVUPC              49
+     C           *IN49     IFEQ '1'
+upcexC****                 Z-ADDPKUPC     UPC12  120
+upcexC                     Z-ADDPKUPC     UPC12  140
+upcexC****                 Z-ADDUPC12     UPC13  130
+upcexC                     Z-ADDUPC12     UPC13  150
+     C           UPC13     CHAINRINVUPC              49
+     C           *IN49     IFEQ '1'
+     C           UPCKEY    CHAINRWHSUPC              49
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C                     CLEARIDESCR
+     C                     CLEARIMLAB1
+     C                     CLEARIMLAB2
+     C           INUMBR    CHAINRINVMST              49
+     C*
+     C                     ADD  1         RRN     50
+     C                     WRITESCRN1
+     C*
+     C           *IN17     IFEQ '0'
+STONEC           INWHS     READEBYCRT                    21
+     C                     ELSE
+STONEC           INWHS     READEBYPIK                    21
+     C                     ENDIF
+     C                     ENDDO
+     C*
+     C           RRN       IFEQ 0
+     C                     WRITESCRN0
+     C                     MOVE '1'       *IN69
+     C                     ADD  1         RRN
+     C                     WRITESCRN1
+     C                     ENDIF
+     C*
+     C                     Z-ADDRRN       HIRRN   50
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PRINT SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           PRINT     BEGSR
+     C*
+     C                     OPEN REPORT
+     C                     EXCPTHEAD
+     C*
+     C                     DO   HIRRN     X       50
+     C*
+     C           X         CHAINSCRN1                49
+     C                     EXCPTDETAIL
+     C           *INOA     IFEQ '1'
+     C                     EXCPTHEAD
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C*
+     C                     EXCPTFOOTER
+     C                     CLOSEREPORT
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+STONEC                     PARM           INWHS   40
+     C*
+     C           UPCKEY    KLIST
+STONEC                     KFLD           INWHS
+     C                     KFLD           PKUPC
+     C*
+     C           *DATE     MULT 10000.0001TODAY   80
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C                     OPEN TBLSTR
+     C                     OPEN MENUCTL
+STONEC           INWHS     CHAINRTBLSTR              49
+     C                     READ RMENUCTL                 49
+     C                     CLOSETBLSTR
+     C                     CLOSEMENUCTL
+     C*
+     C                     EXSR LODSFL
+     C*
+     C                     ENDSR
+     OREPORT  E  101           HEAD
+     O                                    6 'RF2024'
+     O                         TXT,1     74
+     O                                  126 'Page'
+     O                         PAGE     132
+     O        E  1             HEAD
+     O                         TODAY     10 '    -  -  '
+     O                                   72 'Outstanding Warehouse'
+     O                                   78 'Picks'
+     O                                  126 'Time'
+     O                         HHMM     132 '  :  '
+     O        E  2             HEAD
+     O                         STRNAM    45
+     O        E  1             HEAD
+     O                                    6 'Date'
+     O                                   18 'Date'
+     O                                   34 'N'
+     O                                   87 'Case'
+     O                                  103 '** Cartons **'
+     O                                  131 'Pick'
+     O        E 00             HEAD
+     O                                    8 'Created'
+     O                                   19 'Picked'
+     O                                   30 'Slot'
+     O                                   34 'C'
+     O                                   43 'UPC'
+     O                                   63 'Description'
+     O                                   87 'Pack'
+     O                                   95 'Req'
+     O                                  103 'Picked'
+     O                                  111 'Pallet'
+     O                                  120 'User'
+     O                                  131 'Time'
+     O        E  1             HEAD
+     O                                   20 '____________________'
+     O                                   40 '____________________'
+     O                                   60 '____________________'
+     O                                   80 '____________________'
+     O                                  100 '____________________'
+     O                                  120 '____________________'
+     O                                  132 '____________'
+     O        E  1             DETAIL
+     O                         PKCRT     10 '    -  -  '
+     O                         PKPDT     22 '    -  -  '
+     O                         PKSLT     32
+UPCEXO****                     PKNON     35
+UPCEXO                         PKNON     34
+     O                         PKUPC Z   50
+     O                         DESC28    80
+     O                         PKCPK Z   87
+     O                         PKQTY Z   95
+     O                         PKPIK Z  103
+     O                         PKPID Z  114
+     O                         PICKER   125
+     O                         PKTIME   132 '  :  '
+     O        E  1             FOOTER
+     O                                   74 '*** End of Report ***'
+**
+*COMPANY*       

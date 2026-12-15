@@ -1,0 +1,113 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF2016                                    |*
+      *   DATE CREATED..:  1997-02-13                                |*
+      *   S. R. NUMBER..:  4691                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PICK REVIEW                               |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 98-12-09                                   |*
+      *   S. R. NUMBER..: 7947                                       |*
+      *   CHANGED BY....: SXI                                        |*
+      *   DESCRIPTION...: MODS FOR MULT WHSE                         |*
+      *
+      *   DATE MODIFIED.: 2002-06-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   RFPIKPF
+      *                                                               *
+      *   DATE MODIFIED.: 2002-07-12
+      *   S. R. NUMBER..: STRCONVJDA
+      *   CHANGED BY....: AXT
+      *   DESCRIPTION...: REMOVE WHSE3
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-30                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *                                                               *
+      *****************************************************************
+     FRF2016FMCF  E                    WORKSTN      KNUM        1
+     FRFPIKL7 IF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     I           SDS
+     I                                      254 263 USER
+     C                     WRITESCRN1
+     C                     READ RF2016FM               4949
+     C*
+     C                     SELEC
+     C           *INKA     WHEQ '1'
+     C           EMPTY     OREQ 'Y'
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C           *INKC     WHEQ '1'
+     C           *IN99     DOUEQ'0'
+     C           *IN99     IFEQ '1'
+     C           PIKKEY    SETLLRRFPIK
+     C                     END
+     C           PIKKEY    READERRFPIK                   99
+     C                     END
+     C*
+     C           *INKD     WHEQ '1'
+     C           *IN89     DOUEQ'0'
+     C           *IN89     IFEQ '1'
+     C           PIKKEY    SETGTRRFPIK
+     C                     END
+     C           PIKKEY    REDPERRFPIK                   89
+     C                     END
+     C                     ENDSL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           PIKKEY    KLIST
+     C                     KFLD           INWHS   40
+     C                     KFLD           USER
+     C*
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+STONEC           INWHS     IFNE *HIVAL
+STONEC           INWHS     SETLLRWHSDFT                  49
+ ""  C           *IN49     IFEQ '0'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""   *
+ ""  C                     ELSE
+ ""   *
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+ ""  C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS
+ ""  C                     PARM           KILPGM  1
+ ""  C           KILPGM    IFEQ 'Y'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""  C                     ENDIF
+     C*
+     C           PIKKEY    SETLLRRFPIK
+     C           PIKKEY    READERRFPIK                   49
+     C           *IN49     IFEQ '1'
+     C                     MOVE 'Y'       EMPTY   1
+     C                     END
+     C*
+     C                     ENDSR
