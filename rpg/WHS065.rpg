@@ -1,0 +1,892 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..:  WHS065                                    |*
+      *   DATE CREATED..:  11-27-95                                  |*
+      *   S. R. NUMBER..:  5135                                       *
+      *   WRITTEN BY....:  AXG                                       |*
+      *   DESCRIPTION...:  THIS IS A NEW VERSION OF **WHS065**.       *
+      *                    ----------- CHANGES MADE TO PGM ---------- *
+      *                    1) REPLACE WHSLSK LF WITH WHSLSK PF FILE   *
+      *                       AS INPUT PRIMARY WITH UPC LEVEL BREAK.  *
+      *                    2) REMOVED VOLUME & COST FROM REPORT AND   *
+      *                       ADDED CARTONS/RETAIL & OUTSTANDING DIST.*
+      *                    3) REMOVED PRINT FILE LINE COUNTER TO      *
+      *                       ALLOW USE OF WHOLE PAGE(S) ON REPORT.   *
+      *                                                               *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *  CHANGED 08/30/93..*REDACTED*                                 *
+      *    FIELD DATCEN REMOVED, NEW INVDAT NOT USED                  *
+      *===============================================================*
+      *   DATE MODIFIED.:  02-24-94                                   *
+      *   S. R. NUMBER..:  2609                                       *
+      *   CHANGED BY....:  *REDACTED*                                    *
+      *   DESCRIPTION...:  ADD SIZE/COLOR REMOVE REPLACE SKU          *
+      *                    CHANGE DATCUR TO YYMMDD                    *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 1998-01-05                                 |*
+      *   S. R. NUMBER..: 7303                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: Y2K MODS                                   |*
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-03-14                                 |*
+      *   S. R. NUMBER..: STONED                                     |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STONED                                     |*
+      *-PROJECT UPCCONVJDA
+      * 01/26/2004 UPC EXPANSION PROJECT K SMALL
+      *                                                               *
+      *   DATE MODIFIED.: 2004-05-12                                 |*
+      *   S. R. NUMBER..: WXS040426A                                 |*
+      *   CHANGED BY....: *REDACTED*                                 |*
+      *   DESCRIPTION...: WHSINTPF FIELDS ADDED.                     |*
+      * ________________________________________
+      *===============================================================*
+     FWHSLSK  IP  E                    DISK
+     FTBLSTR  IF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FINVBAL  IF  E           K        DISK
+     FINVCST  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     FINVDAT  IF  E                    DISK                           UC
+     FOPTIONS IF  E           K        DISK                           UC
+     FWHSUPC  IF  E           K        DISK
+     FWHSINTLBIF  E           K        DISK
+     F            RWHSINT                           KRENAMEWHINTLB
+     FWHSINTL2IF  E           K        DISK
+     F            RWHSINT                           KRENAMEWHINTL2
+     FWHSAGS  UF  E           K        DISK                      A
+     FREPORT  O   F     132     OF     PRINTER
+     E*===============================================================*        |
+     E                    AGD     1   7 15
+     E                    AGS         6  2 0             AGE CODE
+7303 E                    AGF         6  8 0             FROM DATE
+7303 E                    AGT         6  8 0             TO DATE
+     E                    AGV         6 14 2             VOLUME
+     E                    AGC         6 14 2             COST
+     I*===============================================================*        |
+     IRWHSLSK
+     I                                              IUPC  L2
+     I                                              WHSLOTL1
+     IRWHSAGS
+     I              STRNUM                          AGSSTR
+     I*===============================================================*        |
+     I            DS
+7303 I                                        1   80CURYMD
+ ""  I                                        1   40CURYER
+ ""  I                                        5   60CURMON
+ ""  I                                        7   80CURDAY
+     I            DS
+7303 I                                        1   80ENDYMD
+ ""  I                                        1   40ENDYER
+ ""  I                                        5   60ENDMON
+ ""  I                                        7   80ENDDAY
+     I            DS
+7303 I                                        1   80RECYMD
+     I            DS
+7303 I                                        1   80RCVYMD
+     I            DS
+7303 I                                        1   80FYMD
+     I            DS
+7303 I                                        1   80TYMD
+     C*===============================================================*
+     C           *ENTRY    PLIST
+     C                     PARM           LOC40   40
+     C                     PARM           AGE     20
+7303 C                     PARM           FDATE   80
+7303 C                     PARM           TDATE   80
+     C                     PARM           FRMOPT  6
+     C*===============================================================*
+     C*- PROGRAM MAINLINE                                                      |
+     C*===============================================================*
+     C*
+7303 C******************** CALL 'DATCHG'
+7303 C***                  PARM WHRCDT    INDATE  80
+7303 C***                  PARM 'YMD'     INFORM  3
+7303 C***                  PARM 'SYS'     OTFORM  3
+7303 C***        SYSCDT    PARM           OTDATE  80
+7303 C*********************PARM           OTCENT
+     C*
+7303 C                     Z-ADDWHRCDT    SYSCDT
+     C*
+7303 C******************** Z-ADDWHRCCN    RCVCEN
+7303 C******************** Z-ADDWHRCDT    RCVDAT
+7303 C                     Z-ADDWHRCDT    RCVYMD
+     C*
+     C           AGE       IFNE 07
+     C           RCVYMD    IFGT FYMD
+     C           RCVYMD    ORLE TYMD
+     C                     GOTO NEXT
+     C                     END
+     C                     END
+     C*
+     C                     SETON                     60  75
+     C*
+     C*- GET SKU DESC/SIZE/COLOR                                               |
+     C           INUMBR    CHAININVMST               99
+2609 C*                    MOVELIDESCR    SKUDSC 30
+2609 C                     MOVELIDESCR    SKUDSC 22
+2609 C                     MOVELIMLAB1    SIZE8   8
+2609 C                     MOVELIMLAB2    COLR8   8
+     C*
+     C*- GET NUMBER OF CARTONS FOR UPC                                         |
+     C           KEYCTN    CHAINRWHSUPC              99
+     C           ISTDPK    IFNE *ZERO
+     C           WHHAND    DIV  ISTDPK    HCART   70H
+     C                     Z-ADDHCART     CARTON
+     C                     ELSE
+     C                     Z-ADD*ZERO     CARTON
+     C                     END
+     C*
+     C*- CALCULATE ON HAND QTY                                                 |
+     C           WHHAND    SUB  WHCOMM    ONHAND  70
+     C           ONHAND    ADD  WHPEND    ONHAND
+     C*
+     C*- FIND OUT IF ANY OUTSTANDING DIST Y or N ?                             |
+     C           IUPC      SETLLWHINTLB                  99
+     C           *IN99     IFEQ *ON
+     C                     MOVE 'Y'       DISTYN
+     C                     END
+     C     N99             MOVE 'N'       DISTYN
+     C*
+     C*- GET RETAIL AMOUNT FOR UPC                                             |
+     C                     CALL 'PRC003'
+     C                     PARM           INUMBR
+STONEC                     PARM           LOC40
+     C                     PARM           POSOUT  72
+     C                     PARM           REGOUT  72
+      *
+     C                     Z-ADDREGOUT    SKURET
+     C*- SKU / UPC TOTALS
+     C                     ADD  SKUCST    SCST
+     C                     ADD  SKURET    SRET
+     C                     ADD  CARTON    SCTN
+     C                     ADD  ONHAND    SUNT
+     C*- GRAND TOTALS
+     C                     ADD  SKUCST    GCST
+     C                     ADD  SKURET    GRET
+     C                     ADD  CARTON    GCTN
+     C                     ADD  SSLOT     GSLOT   70
+     C                     ADD  ONHAND    GUNT
+     C*
+     C*- COUNT SLOTS FOR EACH UPC                                              |
+     C   L1                ADD  1         SSLOT   60                           |
+     C*
+     C           *LIKE     DEFN SVOL      SKUVOL- 1
+     C           *LIKE     DEFN SVOL      SKUCST- 1
+     C*
+     C           ICUBE     MULT WHHAND    SKUVOL    H
+     C           CSTFLD    MULT WHHAND    SKUCST    H
+     C*
+     C           *INOF     IFEQ *ON
+     C                     EXCPTHEAD
+     C                     SETOF                     OF
+     C                     END
+     C*
+     C                     EXCPTDETAIL                                         |
+     C*
+     C           FRMOPT    IFEQ 'SUMM  '
+     C                     EXSR SUMMR
+     C                     END
+     C*
+     C           NEXT      TAG                                                 |
+     CL2 75                EXSR UPCBRK                                         |
+     CLR                   EXSR FINAL                                          |
+     C*===============================================================*
+     CSR         FINAL     BEGSR                                               |
+     C*===============================================================*
+     C           FRMOPT    IFEQ 'SUMM  '
+     C           *IN,60    ANDEQ'1'
+     C                     EXSR WRTAGS
+     C                     END
+     C*
+     C                     EXCPTGRDLIN                                         |
+     C                     EXCPTTRAIL                                          |
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     CSR         *INZSR    BEGSR                                               |
+     C*===============================================================*
+     C                     OPEN OPTIONS
+     C**  GET WAREHOUSE TYPE FOR CORE WAREHOUSE
+     C                     MOVE *BLANKS   CTLQAL
+     C                     MOVE *BLANKS   WHSTYP
+     C           1386      CHAINOPTIONS              99
+     C  N99                MOVELCTLQAL    WHSTYP
+     C*
+     C                     MOVE *BLANKS   CTLQAL
+     C                     MOVE *BLANKS   CORTYP
+     C           0053      CHAINOPTIONS              99
+     C  N99                MOVELCTLQAL    CORTYP                       Y
+     C                     CLOSEOPTIONS
+     C*
+     C                     CALL 'DATGET'
+     C                     PARM           QDATE   60
+     C*
+     C                     OPEN MENUCTL
+     C           1         CHAINMENUCTL              99
+     C                     CLOSEMENUCTL
+     C*
+     C                     OPEN INVDAT
+     C           1         CHAININVDAT               99
+     C                     CLOSEINVDAT
+     C*
+7303 C******************** CALL 'DATCHG'
+ ""  C***                  PARM DATCUR    INDATE
+ ""  C***                  PARM 'MDY'     INFORM
+ ""  C***                  PARM 'YMD'     OTFORM
+ ""  C***                  PARM           OTDATE
+ ""  C***                  PARM           OTCENT
+ ""  C***                  Z-ADDOTDATE    CURCEN
+ ""  C******************** Z-ADDOTCENT    CURDAT
+7303 C                     Z-ADDDATCUR    CURYMD
+     C*
+7303 C******************** CALL 'DATCHG'
+ ""  C***                  PARM FDATE     INDATE
+ ""  C***                  PARM 'MDY'     INFORM
+ ""  C***                  PARM 'YMD'     OTFORM
+ ""  C***        FDAT      PARM           OTDATE
+ ""  C********** FCEN **** PARM           OTCENT
+7303 C                     Z-ADDFDATE     FYMD
+     C*
+7303 C******************** CALL 'DATCHG'
+ ""  C***                  PARM TDATE     INDATE
+ ""  C***                  PARM 'MDY'     INFORM
+ ""  C***                  PARM 'YMD'     OTFORM
+ ""  C***        TDAT      PARM           OTDATE
+ ""  C********** TCEN **** PARM           OTCENT
+7303 C                     Z-ADDTDATE     TYMD
+     C*
+     C                     MOVE *BLANKS   SAVSKU
+     C*
+     C* READ WHSDFT TO SEE IF CORE WAREHOUSE
+     C*
+     C                     MOVE *BLANKS   CORWHS  1
+     C*
+     C           LOC40     CHAINWHSDFT               99
+     C           WHTYPE    IFEQ WHSTYP
+     C                     Z-ADDLOC40     STORE            DEFINE STORE
+     C                     MOVE 'Y'       CORWHS
+     C                     MOVE *BLANKS   STAVGC
+     C                     Z-ADD*ZEROS    CSTFLD
+     C                     GOTO CSTNFD
+     C                     END                             END IF
+     C*
+     C***
+     C* DETERMINE WHAT COST TYPE TO USE
+     C*
+     C                     Z-ADDLOC40     STORE            DEFINE STORE
+     C                     Z-ADD0         CSTFLD 134
+     C                     MOVE *BLANKS   STAVGC
+     C           STORE     CHAINTBLSTR               99
+     C*
+     C* W = USE ASSOCIATED WAREHOUSE'S METHOD
+     C*
+     C           STAVGC    IFEQ 'W'
+     C                     MOVE STRWHS    STORE
+     C           STORE     CHAINTBLSTR               99
+     C                     END
+     C*
+     C           CSTNFD    TAG
+     C*
+     C* DEFAULT TO 'CURRENT'
+     C*
+     C           STAVGC    IFEQ ' '
+     C                     MOVE 'C'       STAVGC
+     C                     END
+     C*
+     C*
+     C                     Z-ADDAGE       X       20
+     C                     MOVE AGD,X     AGEDSC 15
+     C*
+     C**                   MOVE *ZEROS    AGV
+     C                     MOVE *ZEROS    AGC
+     C*
+     C*** GET HIGH AND LOW RANGES FOR AGING PERIODS
+     C*
+     C           FRMOPT    IFEQ 'SUMM  '
+     C                     EXSR GETAGE
+     C                     END                             END IF
+     C*
+     C                     MOVE *BLANKS   BLKS  132
+     C*
+     C           *LIKE     DEFN SVOL      SCST
+     C           *LIKE     DEFN SVOL      GVOL  + 1
+     C           *LIKE     DEFN SVOL      GCST  + 1
+     C*
+     C                     Z-ADD*ZERO     SVOL   142
+     C                     Z-ADD*ZERO     SCST
+     C                     Z-ADD*ZERO     GVOL
+     C                     Z-ADD*ZERO     GCST
+     C                     Z-ADD*ZERO     SUNT    90
+     C                     Z-ADD*ZERO     GUNT   110
+     C*
+     C                     Z-ADD*ZEROS    SKURET  72
+     C                     Z-ADD*ZEROS    CARTON  60
+     C                     Z-ADD*ZEROS    SCTN    80
+     C                     Z-ADD*ZEROS    GCTN   100
+     C                     Z-ADD*ZERO     GRET   142
+     C                     MOVE *BLANKS   DISTYN  1
+     C*
+     C*
+     C*STONE STORE WAS LIKE DEFN STRNUM
+     C           *LIKE     DEFN STRNUM    STORE
+     C           *LIKE     DEFN INUMBR    SAVSKU
+     C           *LIKE     DEFN IUPC      SAVUPC
+     C           *LIKE     DEFN WHTYPE    WHSTYP
+     C           *LIKE     DEFN ISTYPE    CORTYP
+     C           *LIKE     DEFN WHRCDT    SYSCDT
+     C           *LIKE     DEFN WHSAPR    AGECDE
+     C*
+     C           KEYAGS    KLIST
+STONEC                     KFLD           LOC40
+     C                     KFLD           AGECDE
+     C*
+     C           KYCOST    KLIST
+     C                     KFLD           INUMBR
+     C                     KFLD           STORE
+     C*
+     C           KEYCTN    KLIST
+     C                     KFLD           STORE
+     C                     KFLD           IUPC
+     C*
+     C           KEYLSK    KLIST
+     C                     KFLD           LOC40
+     C*
+     C                     EXCPTHEAD
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C*- UPC BREAK SUBROUTINE
+     C*===============================================================*
+     CSR         UPCBRK    BEGSR                                               |
+     C                     SETOF                     40
+     C*
+     C           DISTYN    IFEQ 'Y'
+     C           INUMBR    CHAINWHINTL2              55
+     C           *IN55     DOWEQ*OFF
+     C                     ADD  QUANTY    SQCNT   80
+     C                     SETON                     40
+     C           INUMBR    READEWHINTL2                  55
+     C                     END                                                 |
+     C                     END                                                 |
+     C*
+     C                     MOVE *BLANKS   IDESCR
+     C                     MOVEL'NO DESC.'IDESCR
+     C*
+     C                     EXCPTSKULIN
+     C*
+     C                     ADD  SQCNT     GQCNT  100
+     C                     Z-ADD*ZERO     SQCNT
+     C                     Z-ADD*ZERO     SRET   122
+     C                     Z-ADD*ZERO     CARTON
+     C                     Z-ADD*ZERO     SUNT
+     C                     Z-ADD*ZERO     SCTN
+     C                     Z-ADD*ZERO     SSLOT
+     C                     Z-ADD*ZERO     ONHAND
+     C*- CALCULATE COST
+     C                     EXSR COST                                           |
+     C*
+     C                     SETOF                     75
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C*- CALCULATE COST AMOUNT                                                 |
+     C*===============================================================*
+     CSR         COST      BEGSR                                               |
+     C*
+     C*  'AVERAGE' COST - PICK UP THE NUMBER FROM INVBAL
+     C*
+     C           STAVGC    IFEQ 'A'
+     C                     Z-ADD0         IBAVGC
+     C           KYCOST    CHAININVBAL               99
+     C                     Z-ADDIBAVGC    CSTFLD
+     C                     END
+     C*
+     C* USE CURRENT COST METHOD
+     C*
+     C           STAVGC    IFEQ 'C'
+     C           CSTFLD    OREQ *ZEROS
+     C                     Z-ADD0         ICUCST
+     C                     Z-ADD0         IUMCV2
+     C           INUMBR    CHAININVMST               99
+     C                     END
+     C*
+B1   C           STAVGC    IFEQ 'C'
+     C           CSTFLD    OREQ *ZEROS
+B2   C           ISTYPE    IFNE CORTYP
+B3   C           CORWHS    IFEQ 'Y'
+     C                     Z-ADDINUMBR    SAVSKU
+     C                     Z-ADD*ZERO     CSTFLD
+B4   C           ICORE     IFNE *ZERO
+     C           ICORE     CHAININVMST               99
+E4   C                     END                             END IF
+     C*
+     C           KYCOST    CHAININVCST               99
+     C  N99                Z-ADDSSCUCS    ICUCST
+     C           ICUCST    MULT IUMCV2    CSTFLD    H
+     C                     Z-ADDSAVSKU    INUMBR
+X3   C                     ELSE
+     C           KYCOST    CHAININVCST               99
+     C  N99                Z-ADDSSCUCS    ICUCST
+     C           ICUCST    MULT IUMCV2    CSTFLD    H
+E3   C                     END
+E2   C                     END
+E1   C                     END
+     C*
+     C                     Z-ADD0         ICUBE
+     C           INUMBR    CHAININVMST               99
+     C*
+     C           END       TAG
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C* SUMMR: ADD TO WAREHOUSE AGE SUMMARY TOTALS                             |
+     C*===============================================================*
+     CSR         SUMMR     BEGSR                                               |
+     C*
+7303 C******************** Z-ADDWHRCCN    RECCEN
+7303 C******************** Z-ADDWHRCDT    RECDAT
+7303 C                     Z-ADDWHRCDT    RECYMD
+     C*
+     C                     Z-ADD1         X
+     C*
+     C           X         DOWLE6
+     C           RECYMD    IFLE AGF,X
+     C           RECYMD    ANDGTAGT,X
+     C           RECYMD    OREQ *ZERO
+     C           AGT,X     ANDEQ*ZERO
+     C                     ADD  SKUVOL    AGV,X
+     C                     ADD  SKUCST    AGC,X
+     C                     ADD  1         X
+     C                     ELSE
+     C                     ADD  1         X
+     C                     END                             END IF
+     C                     END                             END DO
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C* GETAGE: GETS RANGES FOR AGING PERIODS                                  |
+     C*===============================================================*
+     CSR         GETAGE    BEGSR                                               |
+     C                     Z-ADD*ZERO     X
+     C*
+     C                     ADD  1         X
+     C*
+7303 C******************** MOVEL1         AGF,X
+7303 C******************** MOVE 999999    AGF,X
+7303 C                     MOVE 99999999  AGF,X
+     C                     Z-ADD1         TOMON   20         LT
+     C                     EXSR TODAT
+     C*
+7303 C******************** MOVELENDCEN    AGT,X
+7303 C******************** MOVE ENDDAT    AGT,X
+7303 C                     MOVE ENDYMD    AGT,X
+     C                     Z-ADDX         AGS,X
+     C*
+     C*** GET RANGE FOR AGING PERIOD 2
+     C*
+     C                     ADD  1         X
+     C*
+     C                     Z-ADD1         FRMMON  20
+     C                     Z-ADD6         TOMON
+     C*
+     C                     EXSR FRMDAT
+7303 C******************** MOVELENDCEN    AGF,X
+7303 C******************** MOVE ENDDAT    AGF,X
+7303 C                     MOVE ENDYMD    AGF,X
+     C                     EXSR TODAT
+7303 C******************** MOVELENDCEN    AGT,X
+7303 C******************** MOVE ENDDAT    AGT,X
+7303 C                     MOVE ENDYMD    AGT,X
+     C                     Z-ADDX         AGS,X
+     C*
+     C*** GET RANGE FOR AGING PERIOD 3
+     C*
+     C                     ADD  1         X
+     C*
+     C                     Z-ADD6         FRMMON
+     C                     Z-ADD12        TOMON
+     C*
+     C                     EXSR FRMDAT
+7303 C******************** MOVELENDCEN    AGF,X
+7303 C******************** MOVE ENDDAT    AGF,X
+7303 C                     MOVE ENDYMD    AGF,X
+     C                     EXSR TODAT
+7303 C******************** MOVELENDCEN    AGT,X
+7303 C******************** MOVE ENDDAT    AGT,X
+7303 C                     MOVE ENDYMD    AGT,X
+     C                     Z-ADDX         AGS,X
+     C*
+     C*
+     C*** GET RANGE FOR AGING PERIOD 4
+     C*
+     C                     ADD  1         X
+     C*
+     C                     Z-ADD12        FRMMON
+     C                     Z-ADD24        TOMON
+     C*
+     C                     EXSR FRMDAT
+7303 C******************** MOVELENDCEN    AGF,X
+7303 C******************** MOVE ENDDAT    AGF,X
+7303 C                     MOVE ENDYMD    AGF,X
+     C                     EXSR TODAT
+7303 C******************** MOVELENDCEN    AGT,X
+7303 C******************** MOVE ENDDAT    AGT,X
+7303 C                     MOVE ENDYMD    AGT,X
+     C*
+     C                     Z-ADDX         AGS,X
+     C*
+     C*** GET RANGE FOR AGING PERIOD 5
+     C*
+     C                     ADD  1         X
+     C*
+     C                     Z-ADD24        FRMMON
+     C                     Z-ADD36        TOMON
+     C*
+     C                     EXSR FRMDAT
+7303 C******************** MOVELENDCEN    AGF,X
+7303 C******************** MOVE ENDDAT    AGF,X
+7303 C                     MOVE ENDYMD    AGF,X
+     C                     EXSR TODAT
+7303 C******************** MOVELENDCEN    AGT,X
+7303 C******************** MOVE ENDDAT    AGT,X
+7303 C                     MOVE ENDYMD    AGT,X
+     C*
+     C                     Z-ADDX         AGS,X
+     C*
+     C*** GET RANGE FOR AGING PERIOD 6
+     C*
+     C                     ADD  1         X
+     C*
+     C                     Z-ADD36        FRMMON
+7303 C******************** MOVEL0         AGT,X
+7303 C******************** MOVE 000000    AGT,X
+7303 C                     MOVE 00000000  AGT,X
+     C*
+     C                     EXSR FRMDAT
+7303 C******************** MOVELENDCEN    AGF,X
+7303 C******************** MOVELENDDAT    AGF,X
+7303 C                     MOVE ENDYMD    AGF,X
+     C                     Z-ADDX         AGS,X
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C* GET LOWER LIMITS OF AGING PERIOD                                       |
+     C*===============================================================*
+     CSR         FRMDAT    BEGSR                                               |
+     C*
+     C*** GET LOWER LIMITS OF AGING PERIOD
+     C*
+7303 C******************** MOVELCURCEN    ENDCEN
+7303 C******************** MOVELCURDAT    ENDDAT
+7303 C                     MOVE CURYMD    ENDYMD
+     C*
+     C           FRMMON    DIV  12        QUOT    20
+     C           QUOT      IFGT *ZERO
+     C           CURYER    SUB  QUOT      ENDYER
+     C                     GOTO CHKDY1
+     C                     END
+     C*
+     C           FRMMON    IFGT CURMON
+     C           FRMMON    SUB  CURMON    NETMON  20
+     C           12        SUB  NETMON    ENDMON
+     C           CURYER    SUB  1         ENDYER
+     C                     END                             END IF
+     C*
+     C*
+     C*
+     C           FRMMON    IFEQ CURMON
+     C                     Z-ADD12        ENDMON
+     C           CURYER    SUB  1         ENDYER
+     C                     END                             END IF
+     C*
+     C*
+     C*
+     C           FRMMON    IFLT CURMON
+     C           CURMON    SUB  FRMMON    ENDMON
+     C                     END                             END IF
+     C*
+     C*** SO WHAT DAY IS IT?
+     C*
+     C           CHKDY1    TAG
+     C*
+     C*
+     C           ENDMON    IFEQ 09
+     C           ENDMON    OREQ 04
+     C           ENDMON    OREQ 06
+     C           ENDMON    OREQ 11
+     C           CURDAY    IFEQ 31
+     C                     Z-ADD30        ENDDAY
+     C                     END
+     C                     END
+     C*
+     C*
+     C           CURMON    IFEQ 09
+     C           CURMON    OREQ 04
+     C           CURMON    OREQ 06
+     C           CURMON    OREQ 11
+     C           ENDMON    IFNE 09
+     C           ENDMON    ANDNE04
+     C           ENDMON    ANDNE06
+     C           ENDMON    ANDNE11
+     C           CURDAY    IFEQ 30
+     C                     Z-ADD31        ENDDAY
+     C                     END
+     C                     END
+     C                     END
+     C*
+     C*** IF LEAP YEAR AND CURRENT DATE IS FEB 29 THEN SUBTRACT 1 FROM
+     C*** DAY
+     C*
+     C           CURYER    DIV  4         RESULT  30
+     C                     MVR            REMAIN  74
+     C           REMAIN    IFEQ *ZERO
+     C           CURMON    IFEQ 02
+     C           CURDAY    ANDEQ29
+     C           CURDAY    SUB  1         ENDDAY
+     C                     END
+     C                     END
+     C*
+7303 C*********************CALL 'DATCHG'
+7303 C***                  PARM ENDDAT    INDATE  60
+7303 C***                  PARM 'YMD'     INFORM  3
+7303 C***                  PARM 'YMD'     OTFORM  3
+7303 C***        ENDDAT    PARM           OTDATE  60
+7303 C********** ENDCEN ** PARM           OTCENT  10
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C* GET HIGHER LIMITS OF AGING PERIOD                                      |
+     C*===============================================================*
+     CSR         TODAT     BEGSR                                               |
+     C*
+     C           TOMON     IFEQ 99
+7303 C*********************Z-ADD1         ENDCEN
+7303 C*********************Z-ADD999999    ENDDAT
+7303 C                     Z-ADD99999999  ENDYMD
+     C                     GOTO STOP
+     C                     END                             END IF
+     C*
+7303 C******************** MOVE CURCEN    ENDCEN
+7303 C******************** MOVE CURDAT    ENDDAT
+7303 C                     MOVE CURYMD    ENDYMD
+     C*
+     C*
+     C           TOMON     DIV  12        QUOT    20
+     C           QUOT      IFGT *ZERO
+     C           CURYER    SUB  QUOT      ENDYER
+     C                     GOTO CHKDY2
+     C                     END
+     C*
+     C*
+     C           TOMON     IFGT CURMON
+     C           TOMON     SUB  CURMON    NETMON  20
+     C           12        SUB  NETMON    ENDMON
+     C           CURYER    SUB  1         ENDYER
+     C                     END                             END IF
+     C*
+     C*
+     C*
+     C           TOMON     IFEQ CURMON
+     C                     Z-ADD12        ENDMON
+     C           CURYER    SUB  1         ENDYER
+     C                     END                             END IF
+     C*
+     C*
+     C*
+     C           TOMON     IFLT CURMON
+     C           CURMON    SUB  TOMON     ENDMON
+     C                     END                             END IF
+     C*
+     C*** SO WHAT DAY IS IT?
+     C*
+     C           CHKDY2    TAG
+     C*
+     C*
+     C           ENDMON    IFEQ 09
+     C           ENDMON    OREQ 04
+     C           ENDMON    OREQ 06
+     C           ENDMON    OREQ 11
+     C           CURDAY    IFEQ 31
+     C                     Z-ADD30        ENDDAY
+     C                     END
+     C                     END
+     C*
+     C*
+     C           CURMON    IFEQ 09
+     C           CURMON    OREQ 04
+     C           CURMON    OREQ 06
+     C           CURMON    OREQ 11
+     C           ENDMON    IFNE 09
+     C           ENDMON    ANDNE04
+     C           ENDMON    ANDNE06
+     C           ENDMON    ANDNE11
+     C           CURDAY    IFEQ 30
+     C                     Z-ADD31        ENDDAY
+     C                     END
+     C                     END
+     C                     END
+     C*
+     C*** IF LEAP YEAR AND CURRENT DATE IS FEB 29 THEN SUBTRACT 1 FROM
+     C*** DAY
+     C*
+     C           CURYER    DIV  4         RESULT  30
+     C                     MVR            REMAIN  74
+     C           REMAIN    IFEQ *ZERO
+     C           CURMON    IFEQ 02
+     C           CURDAY    ANDEQ29
+     C           CURDAY    SUB  1         ENDDAY
+     C                     END
+     C                     END
+     C*
+7303 C******************** CALL 'DATCHG'
+7303 C***                  PARM ENDDAT    INDATE
+7303 C***                  PARM 'YMD'     INFORM
+7303 C***                  PARM 'YMD'     OTFORM
+7303 C***        ENDDAT    PARM           OTDATE
+7303 C********** ENDCEN ** PARM           OTCENT
+     C*
+     C           STOP      TAG
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C* WRTAGS: WRITE TO WAREHOUSE AGED LOCATIONS SUMMARY FILE                 |
+     C*===============================================================*
+     CSR         WRTAGS    BEGSR                                               |
+     C*
+     C           *LIKE     DEFN SVOL      TOTVOL+ 1
+     C           *LIKE     DEFN SVOL      TOTCST+ 1
+     C*
+     C                     XFOOTAGV       TOTVOL
+     C                     XFOOTAGC       TOTCST
+     C*
+     C                     Z-ADD0         X
+     C*
+     C                     DO   6
+     C                     ADD  1         X
+     C                     Z-ADDAGS,X     AGECDE
+     C           KEYAGS    CHAINWHSAGS               99
+     C*
+PA   C******************** Z-ADDDATCEN    WHSACN
+PA   C**                   Z-ADD0         WHSACN
+     C                     Z-ADDDATCUR    WHSALD
+     C                     Z-ADDAGV,X     WHSAGV
+     C                     Z-ADDAGC,X     WHSAGC
+     C*
+     C           TOTVOL    IFNE *ZERO
+     C           AGV,X     DIV  TOTVOL    WRKPCT  74H
+     C                     ELSE
+     C                     Z-ADD*ZERO     WRKPCT
+     C                     END
+     C*
+     C           WRKPCT    MULT 100       WHSAVP
+     C           TOTCST    IFNE *ZERO
+     C           AGC,X     DIV  TOTCST    WRKPCT    H
+     C                     ELSE
+     C                     Z-ADD*ZERO     WRKPCT
+     C                     END
+     C           WRKPCT    MULT 100       WHSACP
+     C   99                DO
+     C                     Z-ADDAGS,X     WHSAPR
+     C                     Z-ADDLOC40     AGSSTR           WAS STRNUM
+     C                     WRITERWHSAGS
+     C                     END                             END DO
+     C*
+STONEC                     Z-ADDLOC40     AGSSTR
+     C  N99                UPDATRWHSAGS
+     C                     END
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     OREPORT  E  1 1           HEAD
+     O                                    6 'WHS065'
+     O                         CTLCTR    77
+     O                                  122 'Date:'
+     O                         QDATE Y  132
+     O        E  1             HEAD
+     O                                   65 'Aged Locations List'
+     O                                   68 'ing'
+     O                                  122 'Page:'
+     O                         PAGE  Z  132
+     O        E 11             HEAD
+     O                                   10 'Warehouse:'
+     O                         LOC40 Z   16
+     O                         STRNAM    47
+     O        E  1             HEAD
+     O                                   10 'Age Date :'
+     O                         AGEDSC    27
+     O        E  1             HEAD
+     O                                   24 '========================'
+     O                                   48 '========================'
+     O                                   72 '========================'
+     O                                   96 '========================'
+     O                                  120 '========================'
+     O                                  132 '============'
+     O        E  1             HEAD
+2609 O                                    6 'UPC'
+2609 O                                   22 'Slot'
+     O                                   67 'Number'
+2609 O                                   79 'Quantity'
+     O                                   88 'Last'
+     O                                  122 'Outstanding'
+     O        E  1             HEAD
+     O                                    9 'Number'
+     O                                   24 'Number'
+2609 O                                   41 'Sku Description'
+2609 O                                   55 'Size'
+5135 O                                   68 'Of Ctns'
+     O                                   79 'On Hand '
+     O                                   90 'Activity'
+     O                                  108 '--- Retail ---'
+     O                                  128 'Distribution(Y/N)'
+     O        E  1             HEAD
+     O                                   24 '========================'
+     O                                   48 '========================'
+     O                                   72 '========================'
+     O                                   96 '========================'
+     O                                  120 '========================'
+     O                                  132 '============'
+     O        E  1             DETAIL
+2609 O                         IUPC  Z   15
+2609 O                         WHSLOT    24
+2609 O                         SKUDSC    48
+2609 O                         SIZE8     59
+5135 O                         CARTONZ   67
+2609 O                         ONHANDZ   79
+2609 O                         SYSCDT    90
+     O                         SKURETJ  108
+     O                         DISTYN   118
+     O        E 12             SKULIN
+     O                                   15 '** UPC TOTAL:'
+     O                         SSLOT Z   24
+     O                         SCTN  Z   67
+     O                         SUNT  Z   79
+     O                         SRET  J  108
+     O                         SQCNT Z  118
+     O                 40               132 'QTY REQUESTED'
+     O        E 21             GRDLIN
+     O                                   16 '*** GRAND TOTAL:'
+     O                         GSLOT Z   24
+     O                         GCTN  Z   67
+     O                         GUNT  Z   79
+     O                         GRET  J  108
+     O                         GQCNT Z  118
+     O        E 11             TRAIL
+     O                                   62 '**** End of Report ****'
+     O*============================================================*
+**
+Up To 1 Month
+1  -  6 Months
+6  - 12 Months
+1  -  2 Years
+2  -  3 Years
+3 Years + Over
+Complete

@@ -1,0 +1,103 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7013                                    |*
+      *   DATE CREATED..:  2001-01-26                                |*
+      *   S. R. NUMBER..:                                            |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  SEND DELETES TO BOYSON FOR RCVD CARTONS   |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-03-25                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *   DESCRIPTION...: RECOMPILE                                  |*
+      *****************************************************************
+     FRCVWRKPFIP  E                    DISK
+     FWORKFILEO   F     256            DISK                      A
+      *
+     IRRCVWRK
+     I                                              RWWHS L1
+     I                                              RWASN L1
+     I                                              RWBOL L1
+     I                                              RWVNO L1
+      *****************************************************************
+      * MAIN-LINE
+      *****************************************************************
+     C                     MOVE 'X'       CODE    1
+     C*
+     C   L1                EXSR HEADER
+     C                     EXSR DETAIL
+     CLR                   EXSR $CLOSE
+      *****************************************************************
+      * WRITE HEADER RECORD
+      *****************************************************************
+     C           HEADER    BEGSR
+     C*
+     C                     MOVE RWWHS     INWHS
+     C                     ADD  1         COUNTR  60
+     C                     EXCPTASNHDR
+     C*
+     C                     ENDSR
+      *****************************************************************
+      * WRITE DETAIL RECORDS
+      *****************************************************************
+     C           DETAIL    BEGSR
+     C*
+     C                     ADD  1         COUNTR
+     C                     EXCPTASNDTL
+     C*
+     C                     ENDSR
+      *****************************************************************
+      * CLOSE OUTPUT FILE IF OPENED
+      *****************************************************************
+     C           $CLOSE    BEGSR
+     C*
+     C                     ADD  1         COUNTR
+     C                     EXCPTASNEND
+     C*
+     C                     ENDSR
+      *****************************************************************
+      * ONE TIME ROUTINE
+      *****************************************************************
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           INWHS   4
+     C*
+     C                     ENDSR
+      *****************************************************************
+     OWORKFILEEADD             ASNHDR
+     O                                    1 '*'
+     O                         COUNTR     7
+     O                                    8 'H'
+     O                         RWASN     38
+     O                         RWBOL     68
+     O                         RWVNO     74
+     O                                  143 '000'
+     O                                  149 '000'
+     O                                  254 '@'
+     O        EADD             ASNDTL
+     O                                    1 '*'
+     O                         COUNTR     7
+     O                         CODE       8
+     O                         RWVBR     28
+     O                                   58 '00'
+     O                                   61 '000'
+     O                                  143 '000'
+     O                                  149 '000'
+     O                                  254 '@'
+     O        EADD             ASNEND
+     O                                    1 '*'
+     O                         COUNTR     7
+     O                                    8 'E'
+     O                                  254 '@'

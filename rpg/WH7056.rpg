@@ -1,0 +1,227 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7056                                    |*
+      *   DATE CREATED..:  1997-10-02                                |*
+      *   S. R. NUMBER..:  7214                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  RAD AGED INQUIRY                          |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.:  1998-01-12                                |*
+      *   S. R. NUMBER..:  7303                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  Y2K MODS                                  |*
+      *
+      *   DATE MODIFIED.: 2002-05-31
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   WHSRADPF
+      *
+      *   DATE MODIFIED.: 2002-07-24
+      *   S. R. NUMBER..: STRCONVJDA
+      *   CHANGED BY....: MXS *REDACTED* 
+      *   DESCRIPTION...: 4 DIGIT STORE
+      *                   WHSRADPF
+      *
+      *   DATE MODIFIED.:  2004-01-29                                |*
+      *   S. R. NUMBER..:  UPC Expansion                             |*
+      *   CHANGED BY....:  LXS                                       |*
+      *   DESCRIPTION...:  Re-compile only.                          |*
+      *
+      *****************************************************************
+     FWH7056FMCF  E                    WORKSTN
+     F                                        RRN1  KSFILE SCRN1
+     FTBLSTR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FLNTOPT  IF  E           K        DISK                           UC
+     FINVCAL  IF  E           K        DISK                           UC
+     FMENUCTL IF  E                    DISK                           UC
+     E                    ERR     1   3 30                                     |
+     I            DS
+     I                                        1  20 ASVBR
+     I            DS
+     I                                        1   80ASCDT
+7303 I*                                       1   4 CYYYY
+7303 I*                                       5   8 CMMDD
+     C           *INKC     DOWEQ'0'
+     C*
+     C                     MOVE '1'       *IN42
+     C                     WRITESCRN0
+     C                     EXFMTSCRN2
+     C*
+     C           *INKC     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C           *IN02     IFEQ '1'
+     C                     EXSR INTSFL
+     C           *IN50     IFEQ '1'
+     C                     WRITESCRN00
+     C                     ELSE
+     C                     EXSR LODSFL
+     C                     END
+     C                     END
+     C*                                                                        |
+     C                     END
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODSFL    BEGSR
+     C*
+     C/EXEC SQL DECLARE C1 CURSOR FOR                                          |
+     C+ SELECT
+     C+  ASVNO, ASRAD, ASVBR, ASCDT
+     C+ FROM
+     C+  WHSRADL2
+     C+ WHERE
+     C+  ASWHS = :INWHS AND ASCDT < :CMPDTE
+     C+ GROUP BY
+     C+  ASCDT, ASVNO, ASRAD, ASVBR
+     C+ ORDER BY
+     C+  ASCDT, ASVNO, ASRAD, ASVBR
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL OPEN C1
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL FETCH C1 INTO
+     C+  :FLVNO, :FLRAD, :ASVBR, :ASCDT
+     C/END-EXEC
+     C*
+     C                     MOVE FLVNO     ASVNO
+     C                     MOVE FLRAD     ASRAD
+     C           SQLCOD    DOWEQ0
+     C*
+     C           FLVNO     IFNE ASVNO
+     C           FLRAD     ORNE ASRAD
+7303 C*          CMMDD     CAT  CYYYY:0   CMDYY   8
+7303 C*                    MOVE CMDYY     DATE
+7303 C                     Z-ADDASCDT     DATE
+     C           ASVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+     C                     END
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN1
+     C                     MOVE FLVNO     ASVNO
+     C                     MOVE FLRAD     ASRAD
+     C                     CLEARNOCTN
+     C                     END
+     C*
+     C                     ADD  1         NOCTN
+     C*
+     C/EXEC SQL FETCH C1 INTO
+     C+  :FLVNO, :FLRAD, :ASVBR, :ASCDT
+     C/END-EXEC
+     C                     END
+     C*
+     C           ASVNO     IFNE 0
+7303 C*          CMMDD     CAT  CYYYY:0   CMDYY
+7303 C*                    MOVE CMDYY     DATE
+7303 C                     Z-ADDASCDT     DATE
+     C           ASVNO     CHAINRAPSUPP              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+     C                     END
+     C                     ELSE
+     C                     MOVELERR,3     ASNAME
+     C                     END
+     C*
+     C                     ADD  1         RRN1
+     C                     WRITESCRN1
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- INITIALIZE SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           INTSFL    BEGSR
+     C*
+     C/EXEC SQL CLOSE C1
+     C/END-EXEC                                                                |
+     C*
+     C                     CLEARRRN1
+     C                     MOVE '0'       *IN42
+     C                     WRITESCRN2
+     C*
+STONEC           INWHS     CHAINRTBLSTR              50
+     C           *IN50     IFEQ '1'
+     C                     MOVELERR,1     STRNAM    P
+     C                     ELSE
+     C           STRHDO    IFNE 'W'
+     C                     MOVE '1'       *IN50
+     C                     MOVELERR,2     STRNAM    P
+     C                     END
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *LIKE     DEFN ASVNO     FLVNO
+     C           *LIKE     DEFN ASRAD     FLRAD
+     C*
+     C                     OPEN MENUCTL
+     C                     READ RMENUCTL                 49
+     C                     CLOSEMENUCTL
+     C*
+     C                     OPEN LNTOPT
+     C           7056      CHAINRLNTOPT              49
+     C                     CLOSELNTOPT
+     C                     Z-ADDCTLQNV    DAYS
+     C*
+7303 C*          UDATE     MULT 10000.01  TODAY   60
+7303 C                     CALL 'DATCHG'
+7303 C                     PARM UDATE     INDATE  80
+7303 C                     PARM 'SYS'     INFORM  3
+7303 C                     PARM 'YMD'     OTFORM  3
+7303 C                     PARM           TODAY   80
+     C                     OPEN INVCAL
+     C           TODAY     CHAINDATECL               21
+     C                     DO   DAYS
+     C                     READPDATECL                   21
+     C                     END
+     C                     CLOSELNTOPT
+     C                     MOVE DATBAK    CMPDTE  80
+7303 C*                    MOVEL19        CMPDTE
+     C*
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS
+     C*
+STONEC           INWHS     IFEQ 999
+STONEC           INWHS     OREQ 9999
+STONEC***********INWHS     IFNE *HIVAL                                         |
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS
+STONEC*********************PARM           INWHS
+     C                     PARM           KILPGM  1
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C                     ENDIF                                               |
+     C*
+STONEC           INWHS     CHAINRTBLSTR              49
+     C*
+     C           INWHS     COMP 999                  6969
+STONEC           INWHS     COMP 9999                 6969
+     C*
+     C                     EXSR LODSFL
+     C*
+     C                     ENDSR
+**
+Invalid warehouse.
+Location is not a warehouse.
+No records found.

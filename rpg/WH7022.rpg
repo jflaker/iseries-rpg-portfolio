@@ -1,0 +1,213 @@
+     F*****************************************************************
+     F* PROGRAM NAME: WH7022                                          *
+     F* DESCRIPTION:  CREATE RTVHDR RTVDTL FROM POMRCV                *
+     F* DATE CREATED: 09/22/95                                        *
+     F* AUTHOR: *REDACTED*                                             *
+     F*---------------------------------------------------------------*
+     F* PROGRAM MODIFICATIONS LOG:                                    *
+     F*                                                               *
+     F* ..DATE..  ...SRN..  ..PROGRAMMER...  .......DESCRIPTION.......*
+     F*                                                               *
+     F*                                                               *
+     F*   DATE MODIFIED.:  12-29-95                                   *
+     F*   S. R. NUMBER..:  5245                                       *
+     F*   CHANGED BY....:  MAD                                        *
+     F*   DESCRIPTION...:  ADDED MOVE TO RTVRLC SO RTV WOULD NOT BE   *
+     F*                    TAKEN FROM LOST.                           *
+     F*                                                               *
+     F*   DATE MODIFIED.:  1998-01-12                                 *
+     F*   S. R. NUMBER..:  7303                                       *
+     F*   CHANGED BY....:  *REDACTED*                                    *
+     F*   DESCRIPTION...:  Y2K MODS                                   *
+     F*                                                               *
+     F*   DATE MODIFIED.:  1998-12-24                                 *
+     F*   S. R. NUMBER..:  7947                                       *
+     F*   CHANGED BY....:  SXI                                        *
+     F*   DESCRIPTION...:  MODS FOR MULT WHSE                         *
+     F*                                                               *
+     F*   DATE MODIFIED.:  2002-05-21                                 *
+     F*   S. R. NUMBER..:  STONE                                      *
+     F*   CHANGED BY....:  KXK                                        *
+     F*   DESCRIPTION...:  STORE/WAREHOUSE EXPANSION (RTVSTRPF)       *
+      *
+      *   DATE MODIFIED.: 2002-07-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+     F*   DATE MODIFIED.:  2004-01-29                                 *
+     F*   S. R. NUMBER..:  UPC Expansion                              *
+     F*   CHANGED BY....:  LXS                                        *
+     F*   DESCRIPTION...:  Re-compile only.                           *
+     F*                                                               *
+     F*****************************************************************
+     FWORKFILEIP  F     256            DISK
+     FRTVSTRPFUF  E           K        DISK                      A
+     FPOMDTL  UF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FPOMRCH  IF  E           K        DISK
+     FPOMRCD  IF  E           K        DISK
+     FRADADDL2IF  E           K        DISK
+     FWHSRADL5UF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FRTVSUP  O   E                    DISK
+     FRTVHDR  O   E                    DISK
+     FRTVDTL  O   E                    DISK
+     FLIMITS  O   F     512            DISK                      A
+     IWORKFILENS
+     I                                        1   90WKRECV
+     I*
+     I            DS
+     I                                        1   8 RTVNUM
+     I                                        1   3 RAD
+     I                                        4   80RTV5
+     I            DS
+     I                                        1   1 POTYPE
+     I                                        2   70PONUMB
+     I                                        8  160POMRCV
+     I                                        1   7 WRK07
+     I                                        1  16 WRK16
+      *
+     C                     SETOF                     22
+     C           WKRECV    CHAINPOMRCH               99
+     C                     Z-ADDPOVNUM    RTVVND
+     C                     Z-ADDPOLOC     RTVFLC
+     C                     Z-ADDPONUMB    PO#     60
+     C                     Z-ADDPOLOC     STR     40
+     C                     MOVELPOLADG    BIL7    7
+     C                     MOVE BIL7      RABIL
+     C                     MOVE POLADG    RTVBOL
+     C*
+     C                     MOVE *BLANKS   RACAR
+     C                     Z-ADD0         RANOC
+     C           RABIL     CHAINRRADADD              99
+     C                     MOVELRACAR     RTVCAR
+     C                     Z-ADDRANOC     RTVCTN
+     C                     MOVE *BLANKS   RTVDLC
+5245 C                     MOVE *BLANKS   RTVRLC
+     C                     MOVE RAPRO#    RTVRA#
+     C           RTVFLC    CHAINWHSDFT               99
+     C  N99                MOVE WHRSLT    RTVDLC
+5245 C  N99                MOVE WHRSLT    RTVRLC
+      *
+     C* STORE REF PO TYPE/# AND RECEIVER IN RTVAPB FIELD
+     C*
+     C                     MOVELWRK16     RTVAPB
+     C                     MOVELWRK07     RTVREF
+      *
+     C           POLOC     CHAINRTVSTRPF             99
+B001 C           *IN99     IFEQ '0'
+     C                     ADD  1         RAD#
+     C                     Z-ADDRAD#      RTV5
+     C                     UPDATRRTVSTR
+X001 C                     ELSE
+     C                     Z-ADDPOLOC     RTVSTR
+     C                     Z-ADD1         RAD#
+     C                     Z-ADD1         RTV5
+     C                     WRITERRTVSTR
+E001 C                     END
+     C*
+     C                     Z-ADD0         RTVRTL
+     C                     Z-ADD0         RTVTQY
+     C*
+     C           WKRECV    SETLLPOMRCD
+     C           WKRECV    READEPOMRCD                   55
+B001 C           *IN55     DOWEQ'0'
+     C*
+     C                     Z-ADDPOMREC    RTVQTY
+     C                     Z-ADDPOMREC    RTVALC
+     C                     Z-ADDPOMREC    RTVSHP
+5250 C*********************MOVE '     '   RTVRLC
+     C                     Z-ADDPOMCST    RTVCST
+     C                     Z-ADDPOMRET    RTVROU
+     C           POMREC    MULT POMRET    EXTRTL  72
+     C                     ADD  EXTRTL    RTVRTL
+     C                     ADD  POMREC    RTVTQY
+     C*
+     C                     MOVE *BLANKS   IVNDP#
+     C                     Z-ADD0         IDEPT
+     C                     Z-ADD0         ISDEPT
+     C                     Z-ADD0         ICLAS
+     C                     Z-ADD0         ISCLAS
+     C           INUMBR    CHAININVMST               77
+     C*
+     C                     WRITERRTVDTL
+     C*
+     C           POMDKY    CHAINPOMDTL               77
+B002 C           *IN77     IFEQ '0'
+     C  N22                SETON                     22
+     C*                    ADD  RTVQTY    POMQTY
+     C                     SUB  RTVQTY    POMREC
+     C           POMORG    SUB  POMREC    POMQTY
+     C                     UPDATRPOMDTL
+E002 C                     END
+     C*
+     C           WKRECV    READEPOMRCD                   55
+E001 C                     END
+     C*
+     C                     WRITERRTVHDR
+     C                     WRITERRTVSUP
+     C*
+     C           RADKEY    CHAINRWHSRAD              21
+     C           *IN21     DOWEQ'0'
+     C                     MOVE RTVNUM    ASRTV
+     C                     EXCPTOUTRAD
+     C           RADKEY    READERWHSRAD                  21
+     C                     END
+     C*
+      *   RECRANK THE TOTAL IN POMHDR
+     C           *IN22     IFEQ '1'
+     C                     CALL 'POM817'
+     C                     PARM           POTYPE
+     C                     PARM           PO#
+     C                     PARM           STR
+     C                     PARM           INCNL   1
+     C                     END
+     C*
+     C                     MOVE RTVFLC    S1STR#  4
+     C                     MOVE RTVNUM    WKRTV#  8
+     C                     EXCPTADDLMT
+     C*
+     C*****************************************************            ---
+     C           *INZSR    BEGSR
+     C*
+7947 C           *ENTRY    PLIST
+7947 C                     PARM           INWHS   40
+7947 C*
+7947 C           RADKEY    KLIST
+     C                     KFLD           INWHS
+7947 C                     KFLD           RABIL
+7947 C*
+     C           POMDKY    KLIST
+     C                     KFLD           POTYPE
+     C                     KFLD           PONUMB
+     C                     KFLD           POLOC
+     C                     KFLD           IUPC
+      *
+     C                     MOVE 'RAD'     RAD
+     C                     MOVE 'S'       RTVSTS
+     C                     MOVE 'H'       RTVTYP
+7303 C*          UDATE     MULT 10000.01  RTVIDT           MDY TO YMD
+7303 C*          UDATE     MULT 10000.01  RTVBDT           MDY TO YMD
+7303 C*          UDATE     MULT 10000.01  RTVSDT           MDY TO YMD
+7303 C                     CALL 'DATCHG'
+7303 C                     PARM UDATE     INDATE  80
+7303 C                     PARM 'SYS'     INFORM  3
+7303 C                     PARM 'YMD'     OTFORM  3
+7303 C                     PARM           OTDATE  80
+7303 C                     Z-ADDOTDATE    RTVIDT
+7303 C                     Z-ADDOTDATE    RTVBDT
+7303 C                     Z-ADDOTDATE    RTVSDT
+     C                     MOVE '        'RTVDLC
+     C*                    MOVE '        'RTVREF
+     C                     MOVE 'Y'       RTVPYN
+     C                     MOVEL'R'       RTVPTY           DAMAGED
+     C*
+     C                     ENDSR
+     ORWHSRAD E                OUTRAD
+     O                         ASRTV
+     OLIMITS  EADD             ADDLMT
+     O                         S1STR#     4
+     O                         WKRTV#    12
+     O                         S1STR#    16
+     O                         WKRTV#    24

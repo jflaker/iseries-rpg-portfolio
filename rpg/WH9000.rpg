@@ -1,0 +1,154 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..:  WH9000                                    |*
+      *   DATE CREATED..:  09-15-95                                  |*
+      *   S. R. NUMBER..:  4851                                       *
+      *   WRITTEN BY....:  AXG                                       |*
+      *   DESCRIPTION...:  WHSRADPF - PRINT REPORT OF ALL RECORDS     *
+      *                    WITH NO BOL#.                              *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-18                                 |*
+      *   S. R. NUMBER..: 8767                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: ADDED RTV NUMBER TO REPORT (ASRTV)         |*
+      *
+      *   DATE MODIFIED.: 2002-05-31
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2004-01-26                                 |*
+      *   S. R. NUMBER..: UPCCONV                                    |*
+      *   CHANGED BY....: KXH                                        |*
+      *   DESCRIPTION...: RECOMPILED                                 |*
+      *===============================================================*
+     FWHSRADL6IP  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC       |
+     FREPORT  O   F     132     OF     PRINTER
+     I*===============================================================*        |
+     IRWHSRAD
+     I                                              ASVNO L2
+     I                                              ASPOT L2
+     I                                              ASPON L2
+     I                                              ASPOS L2
+     I                                              ASRAD L2
+     I                                              ASVBR L1
+     C*===============================================================*
+     C*-- PASSED PARAMETER LIST                                                |
+     C           *ENTRY    PLIST                                               |
+     C                     PARM           WSID   10
+     C                     PARM           USERID 10
+     C*===============================================================*        |
+     C*-- PROGRAM MAINLINE
+     C*===============================================================*        |
+     C         L1          ADD  1         CTNQTY  70
+     C                     ADD  ASQTY     UNITS   70
+     CL2                   EXSR PRINT                                          |
+     C*
+     CLR                   EXCPTTOTAL                                          |
+     C*===============================================================*
+     C*-- (PRINT) CALCULATE AND PRINT TOTALS IF BOL = ZERO
+     C*===============================================================*
+     CSR         PRINT     BEGSR                                               |
+     C*
+     C           ASBIL     IFEQ *ZEROS
+     C*
+     C           *INOF     IFEQ '1'
+     C                     EXCPTHDG
+     C                     SETOF                     OF
+     C                     END
+     C*
+     C                     EXCPTDTL                                            |
+     C                     ADD  CTNQTY    TOTCTN  90
+     C                     ADD  UNITS     TOTUNT  90
+     C                     Z-ADD*ZEROS    CTNQTY
+     C                     Z-ADD*ZEROS    UNITS
+     C*
+     C                     ELSE
+     C*
+     C                     Z-ADD*ZEROS    CTNQTY
+     C                     Z-ADD*ZEROS    UNITS
+     C                     END
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     CSR         *INZSR    BEGSR                                               |
+     C*===============================================================*
+     C                     OPEN MENUCTL                                        |
+     C           1         CHAINMENUCTL              99                        |
+     C                     CLOSEMENUCTL                                        |
+     C*
+     C                     TIME           HHMMSS  60
+     C                     EXCPTHDG
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     OREPORT  E  1 1           HDG
+     O                                    6 'WH9000'
+     O                         CTLCTR    58
+     O                                   83 'RUN DATE:'
+     O                         UDATE Y   93
+     OREPORT  E  1             HDG
+     O                                    5 'W/S -'
+     O                         WSID      15
+     O                                   38 '------ RETURN AS'
+     O                                   54 'DELIVERED -----'
+     O                                   83 'RUN TIME:'
+     O                         HHMMSS    93 '  :  :  '
+     OREPORT  E  1             HDG
+     O                                    5 'USER-'
+     O                         USERID    15
+     O                                   49 'Manifested Not Shipped'
+     O                                   83 'PAGE:'
+     O                         PAGE  Z   93
+     OREPORT  E  1             HDG
+     O                                   24 '========================'
+     O                                   48 '========================'
+     O                                   72 '========================'
+     O                                   93 '====================='
+     OREPORT  E  1             HDG
+     O                                   13 'RAD'
+     O                                   26 'RTV'
+     O                                   40 'VENDOR'
+     O                                   63 '------- P.O. -------'
+     O                                   71 'TOTAL'
+     O                                   84 'NUMBER'
+     OREPORT  E  1             HDG
+     O                                   16 'NUMBER'
+     O                                   29 'NUMBER'
+     O                                   40 'NUMBER'
+     O                                   50 'NUMBER'
+     O                                   61 'STORE'
+     O                                   71 'UNITS'
+     O                                   86 'OF CARTONS'
+     OREPORT  E  1             HDG
+     O                                   24 '========================'
+     O                                   48 '========================'
+     O                                   72 '========================'
+     O                                   93 '====================='
+     OREPORT  E  1             DTL
+     O                         ASRAD     20
+     O                         ASRTV     31
+     O                         ASVNO Z   40
+     O                         ASPOT     44
+     O                         ASPON Z   50
+     O                         ASPOS     60
+     O                         UNITS Z   73
+     O                         CTNQTYZ   84
+     OREPORT  E 31             TOTAL
+     O                                   10 '**********'
+     O                                   24 ' GRAND TOTALS:'
+     O                         TOTUNTZ   73
+     O                         TOTCTNZ   84
+     OREPORT  E 11             TOTAL
+     O                                   84 '**** END OF REPORT ****'
+     O*===============================================================*

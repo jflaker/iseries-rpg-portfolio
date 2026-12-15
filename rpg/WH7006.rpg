@@ -1,0 +1,288 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..:  WH7006                                    |*
+      *   DATE CREATED..:  09-19-95                                  |*
+      *   S. R. NUMBER..:  4851                                      |*
+      *   WRITTEN BY....:  AXG                                       |*
+      *   DESCRIPTION...:  RAD INQUIRY BY RAD NUMBER                 |*
+      *                                                               *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 4/2/96                                     |*
+      *   S. R. NUMBER..: 5414                                       |*
+      *   CHANGED BY....: *REDACTED*                                 |*
+      *   DESCRIPTION...: MODIFIED PGM TO TOGGLE BETWEEN RAD # &     |*
+      *                   PRO#                                       |*
+      *                                                               *
+      *   DATE MODIFIED.: 6/18/99                                    |*
+      *   S. R. NUMBER..: 8767                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: RE-COMPILE DUE TO CHANGES MADE TO DISPLAY  |*
+      *                   FILE                                       |*
+      *                                                               *
+      *   DATE MODIFIED.: 12/14/99                                   |*
+      *   S. R. NUMBER..: 9635                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: CREATE NEW WHSRAD LOGICAL                  |*
+      *
+      *   DATE MODIFIED.: 2002-07-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Adjusted display file. Reduced field ZNOC  |*
+      *                   from 5 to 4 to allow expanded UPC.         |*
+      *
+      *===============================================================*
+     FWH7006FMCF  E                    WORKSTN
+     F                                        SRRN1 KSFILE SUBFILE1
+     FWHSRADL9IF  E           K        DISK
+5414 FWHSRADL5IF  E           K        DISK
+5414 F            RWHSRAD                           KRENAMERADL5
+5414 FRADADDL3IF  E           K        DISK
+     FINVUPC  IF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     E                    LIT     1   2 60                                     |
+     C*===============================================================*
+     C*-- PASSED PARAMETER LIST                                                |
+     C           *ENTRY    PLIST                                               |
+     C                     PARM           WSID   10
+     C                     PARM           USERID 10
+     C*===============================================================*
+     C*-- PROGRAM MAINLINE                                            *        |
+     C*===============================================================*        |
+     C                     SETOF                     01
+     C                     CLEARZRAD
+     C                     CLEARZPRO
+     C                     EXFMTSCRNA
+     C*-- EXIT IF F3 = ON                                                      |
+     C           *INKC     IFEQ *ON
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C                     SETOF                     80
+     C           ZRAD      IFEQ *ZEROS
+5414 C           ZPRO      ANDEQ*ZEROS
+     C                     SETON                     80
+     C                     MOVE LIT,1     ERROR
+     C                     END
+     C*
+     C           *IN80     IFEQ *OFF
+5414 C*-- CHECK IF THE PRO# WAS ENTERED; IF SO GET THE RAD# & PROCESS          |
+5414 C*-- SUBFILE.                                                             |
+5414 C           ZRAD      IFEQ *BLANK
+5414 C                     SETON                     7555
+5414 C           ZPRO      CHAINRADADDL3             56
+5414 C           *IN56     IFEQ *OFF
+5414 C           RADKEY    CHAINWHSRADL5             55
+5414 C                     END
+     C*
+5414 C                     ELSE
+5414 C                     SETOF                     75
+     C           WHSKEY    CHAINRWHSRAD              55
+5414 C                     END
+     C*
+     C*-- CALL SUBFILE ROUTINE (GETRAD) IF VALID RAD NUMBER                    |
+     C           *IN55     IFEQ *OFF
+     C                     EXSR GETRAD
+     C                     ELSE
+     C                     SETON                     80
+     C                     MOVE LIT,2     ERROR
+     C                     END
+     C*
+     C                     END
+     C*===============================================================*
+     C*-- GETRAD
+     C*===============================================================*
+     CSR         GETRAD    BEGSR                                               |
+     C                     EXSR CLEAR                                          |
+     C                     EXSR FILL                                           |
+     C                     EXSR DISP                                           |
+     C                     Z-ADD*ZEROS    TTLRAD
+     C                     Z-ADD*ZEROS    SHPRAD
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C*-- CLEAR SUBFILE                                                        |
+     C*===============================================================*        |
+     CSR         CLEAR     BEGSR                                               |
+     C                     MOVE '1'       *IN55                                |
+     C                     WRITESUBCTL1                                        |
+     C                     MOVE '0'       *IN55                                |
+     C                     Z-ADD*ZERO     SRRN1   40                           |
+     C                     MOVE '0'       *IN70                                |
+     C           ZRAD      IFNE *BLANK
+     C           WHSKEY    SETLLRWHSRAD
+     C                     ELSE
+     C           RADKEY    SETLLWHSRADL5
+     C                     END
+     CSR                   ENDSR                                               |
+     C*===============================================================*        |
+     C*-- FILL SUBFILE                                                         |
+     C*===============================================================*        |
+     CSR         FILL      BEGSR                                               |
+     C           ZRAD      IFNE *BLANK
+     C           WHSKEY    CHAINRWHSRAD              70
+     C                     ELSE
+     C           RADKEY    CHAINWHSRADL5             70
+     C                     END
+     C*
+     C                     MOVE ASPOT     HPOTYP  1        PO TYPE
+     C                     Z-ADDASPON     HPONUM  60       PO#
+     C                     Z-ADDASPOS     HPOSTR  40       PO STORE
+     C                     Z-ADDASVNO     HVENDR  60       VENDOR
+upcexC****                 Z-ADDASUPC     HUPC   130       UPC #
+upcexC                     Z-ADDASUPC     HUPC   150       UPC #
+     C                     Z-ADDASBIL     HBOL    70       LNT BOL#
+     C                     MOVE ASRAD     HRGF   10        RGF NUMBER
+     C*                                                                        |
+     C           *IN70     DOWEQ'0'                                            |
+     C           ASPOT     IFNE HPOTYP                     TYPE
+     C           ASPON     ORNE HPONUM                     PO#
+     C           ASPOS     ORNE HPOSTR                     PO STORE
+     C                     EXSR BREAK
+     C                     END
+     C*                                                                        |
+     C           ASUPC     IFNE HUPC                       UPC# BREAK
+     C                     EXSR BREAK
+     C                     END
+     C*                                                                        |
+     C           ASVBR     IFNE HVBR
+     C           ASBIL     IFNE 0
+     C                     ADD  1         SHPRAD
+     C                     ADD  1         TTLRAD
+     C                     ELSE
+     C                     ADD  1         TTLRAD
+     C                     END
+     C                     ADD  1         ZNOC
+     C                     MOVE ASVBR     HVBR   20
+     C                     END
+     C*
+     C                     EXSR PRICE
+     C*
+     C           ZRAD      IFNE *BLANK
+     C           WHSKEY    READERWHSRAD                  70
+     C                     ELSE
+     C           RADKEY    READEWHSRADL5                 70
+     C                     END
+     C                     ENDDO                                               |
+     C*
+     C                     EXSR BREAK
+     CSR                   ENDSR                                               |
+     C*===============================================================*        |
+     C*-- DISPLAY SUBFILE                                                      |
+     C*===============================================================*        |
+     CSR         DISP      BEGSR                                               |
+     C           SRRN1     IFGT *ZEROS                                         |
+     C                     Z-ADD001       SRRN1   40                           |
+     C           *IN01     DOWEQ'0'                                            |
+     C                     WRITEBOTTOM1                                        |
+     C                     EXFMTSUBCTL1                                        |
+     C                     END
+     C                     END
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+     C*-- BREAK ROUTINE WRITE TO SUBFILE                                       |
+     C*===============================================================*
+     CSR         BREAK     BEGSR                                               |
+     C                     MOVE HPOTYP    ZPTYPE
+     C                     MOVE HRGF      ZRGF
+     C                     Z-ADDHPONUM    ZPONO
+     C                     Z-ADDHPOSTR    ZPOSTR
+     C                     Z-ADDHVENDR    ZVENDR
+     C                     Z-ADDHUPC      ZUPC
+     C                     Z-ADDHBOL      ZASBIL
+     C           ZQTY      MULT COST      EXCST
+     C*
+     C                     ADD  1         SRRN1
+     C                     WRITESUBFILE1
+     C*
+     C                     Z-ADD*ZEROS    ZNOC
+     C                     Z-ADD*ZEROS    ZQTY
+     C                     Z-ADD*ZEROS    ZPONO
+     C                     Z-ADD*ZEROS    ZPOSTR
+     C                     Z-ADD*ZEROS    ZVENDR
+     C                     Z-ADD*ZEROS    ZUPC
+     C                     Z-ADD*ZEROS    EXCST
+     C                     Z-ADD*ZEROS    ZASBIL
+     C*
+     C                     MOVE ASPOT     HPOTYP
+     C                     MOVE ASRAD     HRGF
+     C                     Z-ADDASPON     HPONUM
+     C                     Z-ADDASPOS     HPOSTR
+     C                     Z-ADDASVNO     HVENDR
+     C                     Z-ADDASUPC     HUPC
+     C                     Z-ADDASBIL     HBOL
+     CSR                   ENDSR                                               |
+     C*===============================================================*        |
+     C*-- CALCULATE COST PRICE AND ACCUMULATE QUANTITY                         |
+     C*===============================================================*        |
+     CSR         PRICE     BEGSR                                               |
+     C           ASUPC     CHAINRINVUPC              49
+     C           *IN49     IFEQ '0'
+     C                     CALL 'GETCST'
+     C                     PARM           INUMBR  60
+     C                     PARM           ASPOS
+     C                     PARM 0         COST   114
+     C                     ELSE
+     C                     Z-ADD*ZEROS    COST
+     C                     END
+     C*
+     C           ASQTY     MULT COST      EXCST
+     C                     ADD  ASQTY     ZQTY
+     CSR                   ENDSR                                               |
+     C*===============================================================*        |
+     CSR         *INZSR    BEGSR                                               |
+     C*
+     C           RADKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           RABIL
+     C*
+     C           WHSKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           ZRAD
+     C*
+     C                     OPEN MENUCTL
+     C           1         CHAINMENUCTL              99
+     C                     CLOSEMENUCTL
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           INWHS   40
+     C*
+     C           INWHS     IFNE 9999
+     C           INWHS     SETLLRWHSDFT                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ELSE
+     C                     CALL 'GETWHS'
+     C                     PARM           INWHS
+     C                     PARM           KILPGM  1
+     C                     ENDIF
+     C                     ELSE
+     C                     CALL 'GETWHS'
+     C                     PARM           INWHS
+     C                     PARM '+'       KILPGM
+     C                     ENDIF
+     C*
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C*
+     CSR                   ENDSR                                               |
+     C*===============================================================*
+** LIT
+           PLEASE ENTER A RAD NUMBER
+           RAD/PRO NUMBER NOT ON FILE

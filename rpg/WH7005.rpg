@@ -1,0 +1,374 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7005                                    |*
+      *   DATE CREATED..:  07-25-95                                  |*
+      *   S. R. NUMBER..:  4605                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  RAD PROCESSING                            |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 02/19/96                                   |*
+      *   S. R. NUMBER..: 5360                                       |*
+      *   CHANGED BY....: AXG                                        |*
+      *   DESCRIPTION...: DELETED SUBROUTINES -TOTUPC & TOTRAD, THIS |*
+      *                   WILL ELIMINATE UPC BREAK IN SUBFILE DISPLAY.*
+      *                                                               *
+      *   DATE MODIFIED.: 06/17/99                                   |*
+      *   S. R. NUMBER..: 8767                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: RE-COMPILE DUE TO CHANGES MADE TO DISPLAY  |*
+      *                   FILE                                        *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   WHSRADPF
+      *
+      *   DATE MODIFIED.: 2002-07-25
+      *   S. R. NUMBER..: STRCONVJDA
+      *   CHANGED BY....: MXS *REDACTED* 
+      *   DESCRIPTION...: 4 DIGIT STORE
+      *
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Adjusted display file.                     |*
+      *                                                               *
+      *****************************************************************
+     FWH7005FMCF  E                    WORKSTN
+     F                                        RRN1  KSFILE SCRN1
+     F                                        RRN3  KSFILE SCRN3
+     FINVUPC  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FWHSRADL3IF  E           K        DISK
+     F*WHSDFT  IF  E           K        DISK
+     FRADADDL1IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     E                    ERR     1   5 60                                     |
+     C           INPOT     IFNE ' '
+     C           RADKY1    SETLLRWHSRAD                  49
+     C           *IN49     IFEQ '1'
+     C                     EXSR INIT1
+     C                     ELSE
+     C                     MOVE ERR,1     ERROR
+     C                     END
+     C                     END
+     C*
+     C           *IN99     DOUEQ'1'
+     C                     MOVE '1'       *IN68
+     C                     WRITESCRN0
+     C                     EXFMTSCRN2
+     C*
+     C           *INKC     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C                     CLEARERROR
+     C*
+     C           *IN02     CASEQ'1'       INIT1
+     C                     CAS            PROCES
+     C                     END
+     C*
+     C                     END
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- INITIALIZE SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           INIT1     BEGSR
+     C*
+     C                     CLEARSELECT
+     C                     CLEARRRN1
+     C                     SETOF                     4243
+     C                     WRITESCRN2
+     C                     WRITESCRN00
+     C                     SETON                     43
+     C*
+     C                     CLEARWHSNAM
+     C                     CLEARASNAME
+     C                     CLEARSTRNAM
+     C*
+STONEC           INWHS     CHAINRTBLSTR              49
+     C           *IN49     IFEQ '0'
+     C                     MOVE STRNAM    WHSNAM
+     C                     CLEARSTRNAM
+     C                     ELSE
+     C                     MOVE ERR,2     ERROR
+     C                     GOTO ENDIN1
+     C                     END
+     C*
+     C           RADKY1    CHAINRWHSRAD              49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO ENDIN1
+     C                     END
+     C*
+     C           ASVNO     CHAINRAPSUPP              49
+     C*
+STONEC           ASPOS     CHAINRTBLSTR              49
+     C*
+     C                     EXSR LODS1
+     C*
+     C           ENDIN1    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODS1     BEGSR
+     C*
+     C           *IN42     DOWEQ'0'                                            |
+     C*
+     C           ADDKEY    CHAINRRADADD              49
+     C           *IN49     IFEQ '1'
+     C                     MOVELERR,3     RACAR
+     C                     CLEARRANOC
+     C                     END
+     C*
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN1
+     C*
+     C           RADKY2    SETGTRWHSRAD
+     C           RADKY1    READERWHSRAD                  42
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           PROCES    BEGSR
+     C*
+     C                     READCSCRN1                    21
+     C           *IN21     DOWEQ'0'                                            |
+     C*
+     C           SELECT    IFEQ 'I'
+     C                     MOVE ' '       SELECT
+     C                     UPDATSCRN1
+     C                     EXSR INIT2
+     C                     LEAVE
+     C                     END
+     C*
+     C                     READCSCRN1                    21
+     C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- INITIALIZE SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           INIT2     BEGSR
+     C*
+     C                     CLEARRRN3
+     C                     MOVE '0'       *IN44
+     C                     WRITESCRN4
+     C*
+     C                     EXSR LODS2
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODS2     BEGSR
+     C*
+     C           ADDKEY    CHAINRRADADD              49
+     C           *IN49     IFEQ '1'
+     C                     CLEARRANOC
+     C                     CLEARRACAR
+     C                     CLEARRAAD1
+     C                     CLEARRAAD2
+     C                     CLEARRAAD3
+     C                     END
+     C*
+     C                     MOVE '0'       *IN68
+     C                     MOVE '1'       *IN97
+     C*
+     C           RADKY2    CHAINRWHSRAD              44
+upcexC****                 Z-ADDASUPC     HUPC   130
+upcexC                     Z-ADDASUPC     HUPC   150
+     C                     EXSR GETPRC
+5360 C*                    MOVE ASRAD     HRAD   10
+     C           *IN44     DOWEQ'0'                                            |
+     C*
+5360 C*          ASRAD     CASNEHRAD      TOTRAD
+5360 C*          ASUPC     CASNEHUPC      TOTUPC
+     C*
+5360 C           ASUPC     IFNE HUPC
+5360 C                     Z-ADD*ZEROS    NOC
+5360 C                     MOVE ASUPC     HUPC
+     C                     END
+     C*
+5360 C           ASVBR     IFNE HVBR
+5360 C                     ADD  1         NOC     50
+5360 C                     MOVE ASVBR     HVBR   20
+5360 C                     END
+     C*
+     C           ASQTY     MULT RETAIL    EXRTL
+     C           ASQTY     MULT COST      EXCST     H
+5360 C*
+ ||  C*                    ADD  1         RNOC    50
+ ||  C*                    ADD  ASQTY     RQTY    70
+ ||  C*                    ADD  EXRTL     REXRTL  92
+ ||  C*                    ADD  EXCST     REXCST  92
+ ||  C*
+ ||  C*                    ADD  1         UNOC    50
+ ||  C*                    ADD  ASQTY     UQTY    70
+ ||  C*                    ADD  EXRTL     UEXRTL  92
+ ||  C*                    ADD  EXCST     UEXCST  92
+ ||  C*
+ ||  C                     MOVE ASUPC     XSUPC
+ ||  C                     MOVE ASRAD     XSRAD
+ ||  C                     Z-ADDASQTY     XSQTY
+5360 C                     ADD  1         RRN3    50
+5360 C                     WRITESCRN3
+     C*
+     C           RADKY2    READERWHSRAD                  44
+     C                     END
+     C*
+5360 C*                    EXSR TOTUPC
+     C*
+     C                     WRITESCRN0
+     C                     EXFMTSCRN4
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET RETAIL AND COST
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETPRC    BEGSR
+     C*
+     C                     CLEARINUMBR
+     C           ASUPC     CHAINRINVUPC              49
+     C*
+     C                     CALL 'PRC003'
+     C                     PARM           INUMBR
+STONEC                     PARM           INPOS
+     C                     PARM           POSOUT  72
+     C                     PARM 0         RETAIL  72
+     C*
+     C                     CALL 'GETCST'
+     C                     PARM           INUMBR
+STONEC                     PARM           INPOS
+     C                     PARM 0         COST   114
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE TOTAL RAD LINE IN SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+5360 C*          TOTRAD    BEGSR
+ ||  C*
+ ||  C*                    Z-ADDHUPC      XSUPC
+ ||  C*                    MOVE HRAD      XSRAD
+ ||  C*                    Z-ADDRNOC      NOC
+ ||  C*                    Z-ADDRQTY      XSQTY
+ ||  C*                    Z-ADDREXRTL    EXRTL
+ ||  C*                    Z-ADDREXCST    EXCST
+ ||  C*
+ ||  C*                    ADD  1         RRN3    50
+ ||  C*                    WRITESCRN3
+ ||  C*
+ ||  C*                    MOVE ASRAD     HRAD
+ ||  C*                    CLEARRNOC
+ ||  C*                    CLEARRQTY
+ ||  C*                    CLEARREXRTL
+ ||  C*                    CLEARREXCST
+ ||  C*
+ ||  C*
+5360 C*                    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE TOTAL UPC LINE IN SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+5360 C*          TOTUPC    BEGSR
+ ||  C*
+ ||  C*                    EXSR TOTRAD
+ ||  C*
+ ||  C*                    MOVE '0'       *IN97
+ ||  C*                    MOVE '1'       *IN98
+ ||  C*
+ ||  C*                    CLEARXSUPC
+ ||  C*                    CLEARXSRAD
+ ||  C*                    Z-ADDUNOC      NOC
+ ||  C*                    Z-ADDUQTY      XSQTY
+ ||  C*                    Z-ADDUEXRTL    EXRTL
+ ||  C*                    Z-ADDUEXCST    EXCST
+ ||  C*
+ ||  C*                    ADD  1         RRN3
+ ||  C*                    WRITESCRN3
+ ||  C*
+ ||  C*                    Z-ADDASUPC     HUPC
+ ||  C*                    CLEARUNOC
+ ||  C*                    CLEARUQTY
+ ||  C*                    CLEARUEXRTL
+ ||  C*                    CLEARUEXCST
+ ||  C*
+ ||  C*                    MOVE '1'       *IN97
+ ||  C*                    MOVE '0'       *IN98
+ ||  C*
+5360 C*                    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           INWHS
+     C                     PARM           INPOT
+     C                     PARM           INPON
+     C                     PARM           INPOS
+     C*
+     C           RADKY1    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INPOT
+     C                     KFLD           INPON
+     C                     KFLD           INPOS
+     C*
+     C           RADKY2    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INPOT
+     C                     KFLD           INPON
+     C                     KFLD           INPOS
+     C                     KFLD           ASBIL
+     C*
+     C           ADDKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           ASBIL
+     C*
+     C                     OPEN MENUCTL
+     C                     READ MENUCTL                  49
+     C                     CLOSEMENUCTL
+     C*
+     C*
+     C           INWHS     IFEQ 0
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS
+STONEC           INWHS     IFEQ *HIVAL                                         |
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS
+     C                     PARM           KILPGM  1
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C                     ENDIF                                               |
+     C                     END
+     C*
+STONEC           INWHS     COMP *HIVAL               6969
+      *
+STONEC           INWHS     CHAINRTBLSTR              49
+     C                     MOVE STRNAM    WHSNAM
+     C                     CLEARSTRNAM
+     C*
+     C                     MOVE '1'       *IN43
+     C                     MOVE '0'       *IN99
+     C*
+     C                     ENDSR
+**
+                     No Records Found
+             Invalid Warehouse Number Entered
+Bill of Lading Pending

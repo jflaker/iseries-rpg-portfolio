@@ -1,0 +1,308 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7021                                    |*
+      *   DATE CREATED..:  09-19-95                                  |*
+      *   S. R. NUMBER..:  4869                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                 |*
+      *   DESCRIPTION...:  CREATE RECEIVER HDR/DTL RECORDS FROM      |*
+      *                    WHSRADPF (CLONE WH7001)                    *
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1997-04-07                                 |*
+      *   S. R. NUMBER..: 6687                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: ADD RECEIVER NUMBER TO WHSRADPF            |*
+      *                                                               *
+      *   DATE MODIFIED.: 1998-12-22                                 |*
+      *   S. R. NUMBER..: 7947                                       |*
+      *   CHANGED BY....: SXI                                        |*
+      *   DESCRIPTION...: MODS FOR MULT WHSE                         |*
+      *
+      *   DATE MODIFIED.: 2002-05-31
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2004-01-29                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *
+      *****************************************************************
+6687 FWHSRADL5UP  E        L  K        DISK
+     FOPTIONS IF  E           K        DISK                           UC
+     FPOMHDR  IF  E           K        DISK
+     FPOMHST  IF  E           K        DISK
+     FINVMSTL2IF  E           K        DISK
+     FINVUPC  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FPOMDTL  IF  E           K        DISK
+     FPOMRCDZ3IF  E           K        DISK                      A
+     FPOMRCDZ1UF  E           K        DISK
+     F            RPOMRCD                           KRENAMERCDZ1
+     FPOMRCC  O   E                    DISK
+     FPOMRCHL5IF  E           K        DISK                      A
+     FWORKFILEO   F     256            DISK                      A
+STONEFWORKINDXIRE F      14  7P       EDISK
+      *****************************************************************
+     E    WORKINDXWHSRADL5
+      *****************************************************************
+     IRWHSRAD
+7947 I                                              ASWHS L1
+     I                                              ASBIL L1
+     I                                              ASPOT L1
+     I                                              ASPON L1
+     I                                              ASPOS L1
+     IRINVUPC
+     I              INUMBR                          UPCNUM
+      *****************************************************************
+     C*
+B001 C           *INL1     CASEQ'1'       CHKHDR
+E001 C                     END
+     C*
+     C                     EXSR RCD
+     C*
+     C                     Z-ADDRECEVR    ASRVR
+     C                     EXCPTRADOUT
+     C*
+     CL1                   EXSR LODRCH
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CHECK STATUS IN POMHDR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CHKHDR    BEGSR
+     C*
+     C           POHKEY    CHAINRPOMHDR              99
+B001 C           *IN99     IFEQ '1'
+     C           POHKEY    CHAINRPOMHST              99
+B002 C           *IN99     IFEQ '1'
+     C           POHKEY    CHAINRPOMRCH              99
+B002 C           *IN99     IFEQ '1'
+     C                     Z-ADD0         IDEPT
+     C                     Z-ADD0         ISDEPT
+     C           ASVNO     CHAININVMSTL2             22
+     C                     Z-ADDIDEPT     MSTDPT  30
+     C                     Z-ADDISDEPT    MSTSDP  30
+     C                     MOVE *BLANKS   STRHDO
+STONEC           ASPOS     CHAINTBLSTR               22
+     C                     MOVE STRHDO    PODEST
+E002 C                     END
+E001 C                     END
+E001 C                     END
+     C*
+     C                     CALL 'POM023'
+     C                     PARM 0         RECEVR  90
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD POMRCD
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           RCD       BEGSR
+     C*
+     C*---  CREATE RECEIVER RECORDS
+     C*
+     C           DTLKY1    CHAINPOMRCDZ1             49
+B001 C           *IN49     IFEQ '0'
+     C           ASQTY     MULT POMCST    WRK92
+     C                     ADD  WRK92     PORVCS
+     C           ASQTY     MULT POMRET    WRK92
+     C                     ADD  WRK92     PORVRT
+     C                     SUB  ASQTY     POMQTY
+     C                     ADD  ASQTY     POMCUR
+     C                     EXCPTDTLOUT
+     C                     EXSR SRRCC
+X001 C                     ELSE
+     C           DTLKY2    CHAINRPOMDTL              49
+B002 C           *IN49     IFEQ '0'
+     C                     EXSR GETS
+     C                     Z-ADDRECEVR    POMRCV
+     C           ASQTY     MULT POMCST    WRK92   92
+     C                     ADD  WRK92     PORVCS
+     C                     Z-ADDREGOUT    POMRET
+     C           ASQTY     MULT POMRET    WRK92
+     C                     ADD  WRK92     PORVRT
+     C                     SUB  ASQTY     POMQTY
+     C                     Z-ADDASQTY     POMCUR
+     C                     CLEARPOMREC
+     C                     Z-ADDASWHS     POKREC
+     C                     WRITERPOMRCD
+     C                     EXSR SRRCC
+X002 C                     ELSE
+     C*
+     C           DTLKY2    CHAINPOMRCDZ3             49
+B003 C           *IN49     IFEQ '0'
+     C                     EXSR GETS
+     C                     Z-ADDRECEVR    POMRCV
+     C                     Z-ADDCSTFLD    POMCST
+     C           ASQTY     MULT POMCST    WRK92
+     C                     ADD  WRK92     PORVCS
+     C                     Z-ADDREGOUT    POMRET
+     C           ASQTY     MULT POMRET    WRK92
+     C                     ADD  WRK92     PORVRT
+     C                     SUB  ASQTY     POMQTY
+     C                     Z-ADDASQTY     POMCUR
+     C                     CLEARPOMREC
+     C                     Z-ADDASWHS     POKREC
+     C                     WRITERPOMRCD
+     C                     EXSR SRRCC
+X003 C                     ELSE
+     C           ASUPC     CHAININVUPC               22
+B004 C           *IN22     IFEQ '0'
+     C                     Z-ADDUPCNUM    INUMBR
+     C                     EXSR GETS
+X004 C                     ELSE
+     C                     Z-ADD.01       REGOUT
+     C                     Z-ADD.01       CSTFLD
+     C           ASVNO     CHAININVMSTL2             22
+     C           IDEPT     ADD  1000      INUMBR
+     C                     Z-ADDASUPC     IUPC
+E004 C                     END
+     C                     Z-ADDRECEVR    POMRCV
+     C                     MOVE ASPOT     POTYPE
+     C                     Z-ADDASPON     PONUMB
+     C                     Z-ADDASPOS     POLOC
+     C           ASQTY     MULT CSTFLD    WRK92   92
+     C                     ADD  WRK92     PORVCS
+     C                     Z-ADDREGOUT    POMRET
+     C                     Z-ADDCSTFLD    POMCST
+     C           ASQTY     MULT POMRET    WRK92
+     C                     ADD  WRK92     PORVRT
+     C                     Z-ADD0         POMQTY
+     C                     Z-ADDASQTY     POMCUR
+     C                     CLEARPOMREC
+     C                     Z-ADDASWHS     POKREC
+     C                     WRITERPOMRCD
+     C                     EXSR SRRCC
+E003 C                     END
+E002 C                     END
+E001 C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD POMRCH
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODRCH    BEGSR
+     C*
+     C                     Z-ADDRECEVR    POMRCV
+     C                     Z-ADDASPOS     POLOC
+     C                     MOVE RCVSTS    POSTAT
+     C                     Z-ADDASPDT     PORDAT
+      *
+     C                     Z-ADDINWHS     POMRDC
+     C                     MOVE ASBIL     ASBILC  7
+     C                     MOVELASBILC    POLADG
+     C                     MOVE ASNNO     POLASN
+      *
+     C*                    MOVE WHRSLT    PORDCK
+     C                     MOVE ASLIN     PORDCK
+     C*                    MOVELUPCAR     POSHPR
+     C                     MOVE ASTRL     POSHPR
+     C                     MOVE 'RAD'     POINIT
+     C                     Z-ADDASVNO     POVNUM
+B001 C           *IN99     IFEQ '1'
+     C                     Z-ADDMSTDPT    PODPT
+     C                     Z-ADDMSTSDP    POSDPT
+E001 C                     END
+     C                     WRITERPOMRCH
+     C*
+     C                     CLEARPOCRTR
+     C                     CLEARPORVCS
+     C                     CLEARPORVRT
+      *
+STONEC                     MOVE '0000'    OUTWHS  4
+     C                     CALL 'POM011WH'
+     C                     PARM           RECEVR
+     C                     PARM           OUTWHS
+      *
+     C                     EXCPTWRKOUT
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- POMRCC
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           SRRCC     BEGSR
+      *
+     C                     MOVE ASVBR     POMVBR
+     C                     MOVE *BLANKS   POMLBR
+     C                     MOVE INRGF     RGFREF
+     C                     Z-ADDASWHS     POMWHS
+     C                     WRITERPOMRCC
+      *
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET RETAIL/COST
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETS      BEGSR
+     C*
+STONEC**                   Z-ADDASPOS     ASPOS3
+STONEC**                   Z-ADDASPOS     ASPOS4  40
+     C                     CALL 'PRC003C'
+     C                     PARM           INUMBR
+STONEC                     PARM           ASPOS
+     C                     PARM 0         POSOUT  72
+     C                     PARM 0         REGOUT  72
+     C                     PARM 0         CMPOUT  72
+STONEC**                   PARM           ASPOS4
+     C*
+     C                     CALL 'GETCST'
+     C                     PARM           INUMBR
+     C                     PARM           ASPOS
+     C                     PARM 0         CSTFLD 114
+STONEC*********************PARM           ASPOS
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C*********************PARM           RDYFIL 10
+     C                     PARM           INWHS   40
+     C                     PARM           INRGF  10
+     C*
+     C           POHKEY    KLIST
+     C                     KFLD           ASPOT
+     C                     KFLD           ASPON
+STONEC                     KFLD           ASPOS
+     C*
+     C           DTLKY1    KLIST
+     C                     KFLD           RECEVR
+     C                     KFLD           ASUPC
+     C*
+     C           DTLKY2    KLIST
+     C                     KFLD           ASPOT
+     C                     KFLD           ASPON
+STONEC                     KFLD           ASPOS
+     C                     KFLD           ASUPC
+     C*
+     C                     OPEN OPTIONS
+     C           1306      CHAINROPTIONS             49
+     C                     MOVELCTLQAL    RCVSTS  1
+     C                     CLOSEOPTIONS
+     C*
+     C                     CALL 'DATCHG'
+     C                     PARM UDATE     INDATE  80
+     C                     PARM 'SYS'     INFORM  3
+     C                     PARM 'YMD'     OTFORM  3
+     C                     PARM           POMDAT
+     C*
+     C                     TIME           POMTIM
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     ORWHSRAD E                RADOUT
+     O                         ASRVR
+     ORCDZ1   E                DTLOUT
+     O                         POMQTY
+     O                         POMCUR
+     OWORKFILEEADD             WRKOUT
+     O                         RECEVR     9

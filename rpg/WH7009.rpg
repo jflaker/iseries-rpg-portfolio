@@ -1,0 +1,170 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7009                                    |*
+      *   DATE CREATED..:  08-22-95                                  |*
+      *   S. R. NUMBER..:  4754                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  REPRINT RAD WORKSHEET                     |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1998-10-05                                 |*
+      *   S. R. NUMBER..: 7618                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: ALLOW USER TO SELECT RAD NUMBER            |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-18                                 |*
+      *   S. R. NUMBER..: 8767                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: RE-COMPILE DUE TO CHANGES MADE TO DISPLAY  |*
+      *                   FILE                                       |*
+      *
+      *   DATE MODIFIED.: 2002-07-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2004-01-29                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *                                                               *
+      *****************************************************************
+     FWH7009FMCF  E                    WORKSTN
+7618 F                                        RRN   KSFILE SCRN1
+     FWHSRADL4IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     E                    ERR     1   3 60                                     |
+     I           SDS
+     I                                      254 263 USER
+     C                     CLEARINTRL
+     C           *IN51     DOUEQ'0'
+     C           *IN50     DOUEQ'0'
+     C                     EXFMTSCRN0
+     C*
+     C           *INKC     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C                     MOVE '0'       *IN50
+     C                     MOVE '0'       *IN51
+     C                     CLEARERROR
+     C*
+     C           INWHS     CHAINRTBLSTR              50
+     C           *IN50     IFEQ '1'
+     C                     MOVE ERR,2     ERROR
+     C                     ELSE
+     C           STRHDO    IFNE 'W'
+     C                     MOVE '1'       *IN50
+     C                     MOVE ERR,2     ERROR
+     C                     END
+     C                     END
+     C                     END
+     C*
+     C           RADKY1    CHAINRWHSRAD              51
+     C           *IN51     IFEQ '1'
+     C                     MOVE ERR,1     ERROR
+     C                     END
+     C                     END
+     C*
+7618 C                     EXSR SELRAD
+ ""  C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+ ""  C*--- SELECT RAD NUMBER
+ ""  C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+ ""  C           SELRAD    BEGSR
+ ""  C*
+ ""  C                     MOVE '0'       *IN42
+ ""  C                     Z-ADD0         RRN     50
+ ""  C                     CLEAROPTION
+ ""  C                     CLEARINRAD
+ ""  C                     WRITESCRN2
+ ""  C*
+ ""  C           *IN42     DOWEQ'0'
+ ""  C*
+ ""  C           ASRAD     IFNE INRAD
+ ""  C                     MOVE ASRAD     INRAD
+ ""  C                     MOVE ASBIL     INBIL
+ ""  C                     MOVE ASPDT     INPDT
+ ""  C                     ADD  1         RRN
+ ""  C                     WRITESCRN1
+ ""  C                     ENDIF
+ ""  C*
+ ""  C           RADKY1    READERWHSRAD                  42
+ ""  C                     ENDDO
+ ""  C*
+ ""  C* DISPLAY SUBFILE
+ ""  C           *INKC     DOUEQ'1'
+ ""  C                     WRITESCRN9
+ ""  C                     EXFMTSCRN2
+ ""  C*
+ ""  C           *INKC     IFEQ '1'
+ ""  C                     LEAVE
+ ""  C                     ENDIF
+ ""  C*
+ ""  C                     READCSCRN1                    21
+ ""  C           *IN21     DOWEQ'0'
+ ""  C*
+ ""  C           OPTION    IFEQ 'X'
+ ""  C                     CALL 'WH7003CL'
+ ""  C                     PARM           INRAD
+ ""  C                     PARM           INTRL
+ ""  C                     MOVE ERR,3     ERROR
+ ""  C                     GOTO ENDSEL
+ ""  C                     ENDIF
+ ""  C*
+ ""  C                     READCSCRN1                    21
+ ""  C                     ENDDO
+ ""  C*
+ ""  C                     ENDDO
+ ""  C*
+ ""  C           ENDSEL    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           RADKY1    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INTRL
+     C*
+     C           RADKY2    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INTRL
+     C                     KFLD           INRAD
+     C*
+     C                     OPEN MENUCTL
+     C                     READ MENUCTL                  49
+     C                     CLOSEMENUCTL
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           INWHS
+     C*
+     C           INWHS     IFEQ *HIVAL                                         |
+     C                     CALL 'GETWHS'
+     C                     PARM           INWHS
+     C                     PARM '+'       KILPGM  1
+     C*
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C                     ENDIF                                               |
+     C*
+     C           INWHS     COMP *HIVAL               6969
+     C           INWHS     CHAINRTBLSTR              49
+     C*
+     C                     ENDSR
+**
+        Trailer not found in file. Check data and re-enter.
+        Invalid warehouse entered. Check data and re-enter.
+                 Rad worksheet has been printed.

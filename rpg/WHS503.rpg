@@ -1,0 +1,181 @@
+      *****************************************************************
+      *               |*COMPANY*                                     |*
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WHS503                                    |*
+      *   DATE CREATED..:  1997-02-07                                |*
+      *   S. R. NUMBER..:  6475                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PUTAWAY/PICK HISTORY REPORT               |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.:   1998-01-07                               |*
+      *   S. R. NUMBER..:   7303                                     |*
+      *   CHANGED BY....:   *REDACTED*                                  |*
+      *   DESCRIPTION...:   Y2K MODS                                 |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-03-19                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JXF
+      *   DESCRIPTION...: store number expansion                     |*
+      *-PROJECT UPCCONVJDA
+      * 01/26/2004 UPC EXPANSION PROJECT K SMALL
+      * ________________________________________
+      *****************************************************************
+     FWHS501PFIP  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FINVUPC  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FREPORT  O   F     132     OA     PRINTER
+      *****************************************************************
+     E                    TXT     1   1 16
+      *****************************************************************
+     IRWHS501
+     I                                              WKWHS L1
+     I                                              WKPAD L1
+     I                                              WKUPC L1
+     I                                              WKSLT L1
+     I                                              WKSEQ L1
+     I            DS
+     I                                        1   80WKPAD
+     I                                        1   40PAYY
+     I                                        5   60PAMM
+     I                                        7   80PADD
+     I            DS
+     I                                        1   80WKPKD
+     I                                        1   40PKYY
+     I                                        5   60PKMM
+     I                                        7   80PKDD
+     I            DS
+     I                                        1  30 IDESCR
+     I                                        1  15 DESC15
+     I            DS
+     I                                        1  15 IMLAB1
+     I                                        1  10 SIZE
+     I            DS
+     I                                        1  15 IMLAB2
+     I                                        1  10 COLR
+      *****************************************************************
+     C           *INL1     IFEQ '1'
+     C                     EXCPTSPACE
+     C           WKUPC     CHAINRINVUPC              49
+     C           INUMBR    CHAINRINVMST              49
+     C                     END
+     C*
+     C                     EXCPTDETL
+     C           *INOA     IFEQ '1'
+     C                     EXCPTHEAD
+     C                     END
+     C*
+     CLR                   EXCPTFINMSG
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           WHS     4
+7303 C                     PARM           FDT     8
+7303 C                     PARM           TDT     8
+     C                     PARM           TOL     3
+     C                     PARM           BND     1
+     C*
+     C                     MOVE WHS       INWHS   40
+7303 C                     MOVE FDT       INFDT   80
+7303 C                     MOVE TDT       INTDT   80
+     C                     MOVE TOL       INTOL   30
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C           INWHS     CHAINRTBLSTR              49
+     C*
+     C           BND       COMP 'W'                      01
+     C           BND       COMP 'O'                      02
+     C           BND       COMP 'A'                      03
+     C*
+     C                     EXCPTHEAD
+     C*
+     C                     ENDSR
+      *****************************************************************
+     OREPORT  E  101           HEAD
+     O                                    6 'WHS503'
+     O                         TXT,1     73
+     O                                  126 'Page'
+     O                         PAGE     132
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   64 'Put Away/Pick'
+     O                                   79 'History Report'
+     O                                  126 'Time'
+     O                         HHMM     132 '  :  '
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E  1             HEAD
+     O                         STRNAM    83
+     O                                  106 'Day tolerance:'
+     O                         INTOL Z  110
+     O                                  115 'days'
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E  2             HEAD
+     O                                   61 'Put aways from'
+7303 O*                        INFDT Y   70
+7303 O*                                  75 'thru'
+7303 O*                        INTDT Y   84
+7303 O                         INFDT     72 '    -  -  '
+7303 O                                   77 'thru'
+7303 O                         INTDT     88 '    -  -  '
+     O                                  106 'Date boundry:'
+     O                 01               127 'Within the same week'
+     O                 02               121 'Over a weekend'
+     O                 03               110 'All'
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E  1             HEAD
+     O                                   12 'Put away'
+     O                                   92 'P/A'
+     O                                  105 'Pick'
+     O                                  119 'Pick'
+     O                                  129 'Days'
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E  1             HEAD
+     O                                   16 '*---- Date ----*'
+     O                                   23 'Slot'
+     O                                   36 'UPC'
+     O                                   56 'Description'
+     O                                   66 'Size'
+     O                                   79 'Color'
+     O                                   92 'Qty'
+     O                                  111 '*---- Date ----*'
+     O                                  119 'Qty'
+     O                                  132 'In-Between'
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E  1             SPACE
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E  1             DETL
+     O                 L1      PAMM       2
+     O                 L1                 3 '-'
+     O                 L1      PADD       5
+     O                 L1                 6 '-'
+     O                 L1      PAYY      10
+     O                 L1      WKPAL     16
+     O                 L1      WKSLT     27
+     O                 L1      WKUPC Z   43
+     O                 L1      DESC15    60
+     O                 L1      SIZE      72
+     O                 L1      COLR      84
+     O                 L1      WKPAQ M   93
+     O                         PKMM      97
+     O                                   98 '-'
+     O                         PKDD     100
+     O                                  101 '-'
+     O                         PKYY     105
+     O                         WKPKL    111
+     O                         WKPKQ M  120
+     O                         WKDAY L  129
+     O*++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     O        E 12             FINMSG
+     O                                   74 '*** End of Report ***'
+**
+*COMPANY*       
