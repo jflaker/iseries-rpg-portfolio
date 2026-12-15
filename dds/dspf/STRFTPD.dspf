@@ -1,0 +1,121 @@
+     A*%%TS  SD  20011102  105245  RXC         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      PRINT
+     A          R STRFTP01
+     A*%%TS  SD  20010116  105231  JXF         REL-V4R2M0  5769-PW1
+     A                                      CA03(03 'EXIT')
+     A                                      BLINK
+     A                                  1  2'STRFTPD'
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRFTP1C'
+     A                                  2 31' Store FTP LOGS '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 15'Enter:'
+     A                                      DSPATR(HI)
+     A                                  5 22'Store...........................>'
+     A  41                                  DSPATR(RI)
+     A            S1STOR         5Y 0B  5 56CHECK(RZ)
+     A  41                                  DSPATR(PC)
+     A                                 23  2'CMD 3:'
+     A                                      DSPATR(HI)
+     A                                 23  9'Exit'
+     A            ERRMSG        25A  O 24 28
+     A          R STRFTP2S                  SFL
+     A*%%TS  SD  20011102  105245  RXC         REL-V4R4M0  5769-PW1
+     A            S2SEL          1A  B  7  3COLOR(YLW)
+     A                                      VALUES(' ' 'X')
+     A            S2MBR         10A  O  7  7COLOR(WHT)
+     A            S2RCDS         7Y 0O  7 19EDTCDE(1)
+     A            S2CTDT         6Y 0O  7 30EDTCDE(Y)
+     A            S2CTTM         6Y 0O  7 40EDTWRD('0 :  :  ')
+     A            BYTES#         9Y 0O  7 50EDTCDE(1)
+     A            S2MBTX        16A  O  7 63
+     A  70                                  COLOR(RED)
+     A  71                                  COLOR(GRN)
+     A          R STRFTP2C                  SFLCTL(STRFTP2S)
+     A*%%TS  SD  20011102  105245  RXC         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(1000)
+     A                                      SFLPAG(0016)
+     A                                      CA03(03 'EXIT')
+     A                                      CF06(06 'PROCESS')
+     A                                      CF09(09 'REDIRECT')
+     A                                      CF12(12 'PREVIOUS')
+     A                                      OVERLAY
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A                                      SFLCSRRRN(&CSRRRN)
+     A            RRN2           4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A            PGMNAM        10A  B  1  2DSPATR(PR)
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRFTP2C'
+     A                                  2 31' Store FTP LOGS '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A            S1STOR         5S 0O  3  4COLOR(TRQ)
+     A            S2NAM         30A  O  3 11
+     A                                  4  3'Option:'
+     A                                  4 12'X'
+     A                                      DSPATR(HI)
+     A                                  4 14'To View contents'
+     A                                  5 22'Approx'
+     A                                      COLOR(YLW)
+     A                                  6  2'(X)'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  6  7'Member    '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 19'  Records'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 30'Crt Date'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 40'Crt Time'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 50'Bytes Transferred            '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A          R STRFTP2K
+     A*%%TS  SD  20010109  111905  JXF         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A                                 23  6'F3 = Exit'
+     A                                      COLOR(BLU)
+     A                                 23 32'F6 = Process'
+     A                                      COLOR(BLU)
+     A                                 23 61'F12 = Previous'
+     A                                      COLOR(BLU)

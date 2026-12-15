@@ -1,0 +1,114 @@
+     A*%%TS  SD  20030508  133201  JXF         REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R PGMUSR1S                  SFL
+     A*%%TS  SD  20030508  133201  JXF         REL-V5R2M0  5722-WDS
+     A            SFLOPTION      1A  B  5  2VALUES('D' 'N' 'Y')
+     A                                      COLOR(WHT)
+     A            SFLUSERID     10A  O  5  4COLOR(PNK)
+     A            SFLAPP        10A  O  5 15COLOR(PNK)
+     A          R PGMUSR1C                  SFLCTL(PGMUSR1S)
+     A*%%TS  SD  20030508  133201  JXF         REL-V5R2M0  5722-WDS
+     A  *DS3                                SFLLIN(0004)
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0039)
+     A                                      CA03(03 'EXIT')
+     A                                      CF05(05 'REFRESH')
+     A                                      CF08(08 'TOGGLE')
+     A                                      CF06(06 'UPDATE')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND(*MORE)
+     A            RRN            4S 0H      SFLRCDNBR
+     A            CSRRRN         5S 0H
+     A            PGMNAME       10A  O  1  3
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A            PGMUSER       10A  O  2  3
+     A                                  2 21' Application Authorization Mainten-
+     A                                      ance '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  3  2'X=Allow Program Access Y/N or D to-
+     A                                       Delete'
+     A                                      COLOR(RED)
+     A                                  4  2'X'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4  4'User ID   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 15'App       '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 29'X'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 31'User ID   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 42'App       '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 56'X'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 58'User ID   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 69'App       '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A          R PGMUSR1K
+     A*%%TS  SD  20030505  150824  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 19  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      ________ '
+     A                                 20  2'X=Allow Program Access Y/N'
+     A                                      COLOR(RED)
+     A                                 20 38'|ADD|'
+     A                                      DSPATR(UL)
+     A                                 21 28' X UserID     Application'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A            INOPTION       1A  B 22 29VALUES('Y' 'N' ' ')
+     A                                      COLOR(WHT)
+     A            INUSERID      10A  B 22 31COLOR(WHT)
+     A            INAPP         10A  B 22 42COLOR(WHT)
+     A                                 23  5'F3=EXIT      F5=REFRESH       F6=U-
+     A                                      PDATE       F8=TOGGLE VIEW BY USER/-
+     A                                      APP'
+     A                                      DSPATR(HI)
+     A                                      COLOR(RED)
+     A            ERRMSG        77A  O 24  2COLOR(WHT)
+     A          R NOUSERS
+     A*%%TS  SD  20030507  090129  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                  8 20' T H E R E   A R E   N O   E N T R-
+     A                                       I E S '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                  9 15' I N   T H E   P R O G R A M   U S-
+     A                                       E R   F I L E S '
+     A                                      COLOR(BLU)
+     A                                      DSPATR(RI)

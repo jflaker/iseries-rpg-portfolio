@@ -1,0 +1,307 @@
+     A*%%TS  SD  20030804  140902  RXC         REL-V5R2M0  5722-WDS
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      PRINT
+     A          R STRIP01
+     A*%%TS  SD  19980226  131456  RXC         REL-V3R6M0  5716-PW1
+     A                                      CA03(03 'EXIT')
+     A                                      OVERLAY
+     A                                      BLINK
+     A  99                                  ALARM
+     A                                  1  2'STRIPR'
+     A                                      COLOR(WHT)
+     A                                  1 23'        *COMPANY*                 -
+     A                                       '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRIP01'
+     A                                      DSPATR(HI)
+     A                                  2 25' Maintain Store IP Addresses '
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 28'Enter:'
+     A                                      DSPATR(HI)
+     A                                  5 35'Store.......>'
+     A  41                                  DSPATR(RI)
+     A            S@STR          5Y 0B  5 49CHECK(RZ)
+     A                                 23  2'F3='
+     A                                      DSPATR(HI)
+     A                                 23  6'Exit'
+     A                                      DSPATR(HI)
+     A          R STRIP2S                   SFL
+     A*%%TS  SD  20030804  140902  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            H2PING         1A  H
+     A            S2ADD1         3S 0O  5  2
+     A            S2ADD2         3S 0O  5  6
+     A            S2ADD3         3S 0O  5 10
+     A            S2ADD4         3S 0O  5 14
+     A            S2TYPE         3A  B  5 18DSPATR(UL)
+     A  41                                  DSPATR(RI)
+     A  41                                  DSPATR(PC)
+     A  42                                  DSPATR(PR)
+     A            S2PING         1A  B  5 23
+     A  42                                  DSPATR(PR)
+     A                                      VALUES(' ' 'Y' 'A')
+     A            S2LOG          1A  B  5 26
+     A  42                                  DSPATR(PR)
+     A                                      VALUES(' ' 'Y')
+     A          R STRIP2C                   SFLCTL(STRIP2S)
+     A*%%TS  SD  20030502  151255  JXF         REL-V5R2M0  5722-WDS
+     A  *DS3                                SFLLIN(0001)
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0054)
+     A                                      CF06(06 'UPDATE')
+     A                                      CF08(08 'ADDNET')
+     A                                      CF12(12 'PREVIOUS SCREEN')
+     A  99                                  ALARM
+     A                                      OVERLAY
+     A  26                                  SFLDSP
+     A  27                                  SFLDSPCTL
+     A  25                                  SFLCLR
+     A N29                                  SFLEND
+     A            RRN2           4S 0H      SFLRCDNBR
+     A                                  1  2'STRIPR'
+     A                                      COLOR(WHT)
+     A                                  1 23'        *COMPANY*                 -
+     A                                       '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRIP02'
+     A                                      DSPATR(HI)
+     A                                  2 25' Maintain Store IP Addresses '
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  2'Store:'
+     A                                      DSPATR(HI)
+     A            S@STR          5S 0O  3  9
+     A            S@STNM        30A  O  3 15
+     A                                  4  2'IP Address     '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 18'Typ'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 22'Png'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 26'L'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  4 28'IP Address     '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 44'Typ'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 48'Png'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 52'L'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  4 54'IP Address     '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 70'Typ'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 74'Png'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 78'L'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A          R STRIP2K
+     A*%%TS  SD  20030501  143153  JXF         REL-V5R2M0  5722-WDS
+     A                                      CA03(03 'EXIT')
+     A                                      BLINK
+     A                                      OVERLAY
+     A                                 23  2'F6= Update'
+     A                                      DSPATR(HI)
+     A  42                                  DSPATR(ND)
+     A                                 23 33'F8= Add Subnet'
+     A                                      COLOR(WHT)
+     A  42                                  DSPATR(ND)
+     A                                 23 67'F12= Previous'
+     A                                      DSPATR(HI)
+     A          R STRIP3S                   SFL
+     A*%%TS  SD  20030804  140902  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            S3ADD1         3S 0O  8  2
+     A  51                                  DSPATR(RI)
+     A            S3ADD2         3S 0O  8  6
+     A  51                                  DSPATR(RI)
+     A            S3ADD3         3S 0O  8 10
+     A  51                                  DSPATR(RI)
+     A            S3ADD4         3S 0O  8 14
+     A  51                                  DSPATR(RI)
+     A            S3TYPE         3A  B  8 18
+     A            S3PING         1A  B  8 23VALUES(' ' 'Y' 'A')
+     A            S3LOG          1A  B  8 26
+     A          R STRIP3C                   SFLCTL(STRIP3S)
+     A*%%TS  SD  20030501  143512  JXF         REL-V5R2M0  5722-WDS
+     A  *DS3                                SFLLIN(0001)
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0044)
+     A                                      CF05(05 'REFRESH')
+     A                                      CF06(06 'UPDATE')
+     A                                      CF12(12 'PREVIOUS SCREEN')
+     A                                      OVERLAY
+     A  99                                  ALARM
+     A  26                                  SFLDSP
+     A  27                                  SFLDSPCTL
+     A  25                                  SFLCLR
+     A N29                                  SFLEND
+     A            RRN3           4S 0H      SFLRCDNBR
+     A                                  1  2'STRIPR'
+     A                                      COLOR(WHT)
+     A                                  1 23'        *COMPANY*                 -
+     A                                       '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRIP03'
+     A                                      DSPATR(HI)
+     A                                  2 28' Add New IP Addresses '
+     A                                      DSPATR(UL)
+     A                                      COLOR(RED)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  2'Store:'
+     A                                      DSPATR(HI)
+     A            S@STR          5S 0O  3  9
+     A            S@STNM        30A  O  3 15
+     A                                  5  5'Start Address:'
+     A            S3SAD1         3Y 0B  5 20
+     A  41                                  DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                      RANGE(0 255)
+     A            S3SAD2         3Y 0B  5 24
+     A  42                                  DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                      RANGE(0 255)
+     A            S3SAD3         3Y 0B  5 28
+     A  43                                  DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                      RANGE(0 255)
+     A            S3SAD4         3Y 0B  5 32DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                      RANGE(0 255)
+     A                                  5 37'Number of addresses to generate:'
+     A            S3#ADR         3Y 0B  5 70DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                      RANGE(0 256)
+     A                                  7  2'IP Address     '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 18'Typ'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 22'Png'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 28'IP Address     '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 44'Typ'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 48'Png'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 54'IP Address     '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 70'Typ'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 74'Png'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 26'L'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 52'L'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  7 78'L'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R STRIP3K
+     A*%%TS  SD  19980227  115623  RXC         REL-V3R6M0  5716-PW1
+     A                                      CA03(03 'EXIT')
+     A                                      BLINK
+     A                                      OVERLAY
+     A                                 23  2'F5= Refresh'
+     A                                      DSPATR(HI)
+     A                                 23 35'F6= Update'
+     A                                      DSPATR(HI)
+     A                                 23 67'F12= Previous'
+     A                                      DSPATR(HI)
+     A          R ERRSFL                    SFL
+     A                                      SFLMSGRCD(24)
+     A            MSGKEY                    SFLMSGKEY
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  ERRSFLC - Error Message Subfile Control    |
+     A*---------------------------------------------+
+     A          R ERRSFLC                   SFLCTL(ERRSFL)
+     A                                      LOCK
+     A                                      OVERLAY
+     A N25                                  SFLDSP
+     A N25                                  SFLDSPCTL
+     A N25                                  SFLINZ
+     A  25                                  SFLDLT
+     A N25                                  SFLEND
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0001)
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  DUMMY   - Blank out Error Line.            |
+     A*---------------------------------------------+
+     A          R DUMMY
+     A                                      OVERLAY
+     A                                 24  1'                                  '

@@ -1,0 +1,203 @@
+     A*%%TS  SD  20041021  103639  RCARNEY     REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R ERRUSR0
+     A*%%TS  SD  20041018  102142  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      CA03(03 'EXIT')
+     A                                      BLINK
+     A  99                                  ALARM
+     A            PGMNAME       10A  O  1  2
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A            PGMUSER       10A  O  2  2
+     A            SYSTEM         8A  O  2 14COLOR(YLW)
+     A                                  2 24' E-Mail Notification Maintenance '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  5 15'Select...........>'
+     A                                      DSPATR(HI)
+     A                                  5 34'All'
+     A                                      COLOR(WHT)
+     A     41                               DSPATR(RI)
+     A            S0ALL          1A  B  5 39VALUES(' ' 'X')
+     A                                  7 34'User'
+     A     42                               DSPATR(RI)
+     A                                      COLOR(WHT)
+     A            S0USER        10   B  7 39
+     A                                 23  2'CMD 3:'
+     A                                      DSPATR(HI)
+     A                                 23  9'Exit'
+     A            ERRMSG        77A  O 24  2COLOR(WHT)
+     A          R ERRUSR1S                  SFL
+     A*%%TS  SD  20041021  103639  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            S1UPDATE       1A  H
+     A            HUSERID       10A  H
+     A            HINTADR       40A  H
+     A            S1SEND         1A  B  5  2VALUES('D' 'N' 'Y')
+     A                                      COLOR(WHT)
+     A  60                                  DSPATR(PR)
+     A            S1PGMERR      10A  O  5  4
+     A            S1USERID      10A  B  5 16COLOR(GRN)
+     A  41                                  DSPATR(RI)
+     A  60                                  DSPATR(PR)
+     A            S1INTADR      40A  B  5 28CHECK(LC)
+     A                                      COLOR(WHT)
+     A  42                                  DSPATR(RI)
+     A  60                                  DSPATR(PR)
+     A          R ERRUSR1C                  SFLCTL(ERRUSR1S)
+     A*%%TS  SD  20041014  101408  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0014)
+     A                                      OVERLAY
+     A                                      CA03(03 'EXIT')
+     A                                      CF05(05 'REFRESH')
+     A                                      CF06(06 'UPDATE')
+     A                                      CF08(08 'change sort')
+     A                                      CA12(12 'Previous')
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR
+     A            CSRRRN         5S 0H
+     A            PGMNAME       10A  O  1  2
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A            PGMUSER       10A  O  2  2
+     A            SYSTEM         8A  O  2 14COLOR(YLW)
+     A                                  2 24' E-Mail Notification Maintenance '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  3  2'OPTION:'
+     A                                      COLOR(RED)
+     A                                  3 10'Y/N/D'
+     A                                      COLOR(YLW)
+     A N88                              3 31'Application Sequence'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A  88                              3 34'User Sequence'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  4  2'X'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4  4'App       '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 16'User ID   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 28'E-Mail Recipient                  -
+     A                                            '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A          R ERRUSR1K
+     A*%%TS  SD  20041019  141727  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                 19  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      ________ '
+     A                                 20  2'X-Option = SEND'
+     A  60                                  DSPATR(ND)
+     A                                      COLOR(RED)
+     A                                 20 18'Y/N'
+     A  60                                  DSPATR(ND)
+     A                                      COLOR(YLW)
+     A                                 20 38'|ADD|'
+     A  60                                  DSPATR(ND)
+     A                                      DSPATR(UL)
+     A                                 21  2'X'
+     A  60                                  DSPATR(ND)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 21  4'App       '
+     A  60                                  DSPATR(ND)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 21 16'User ID   '
+     A  60                                  DSPATR(ND)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 21 28'E-Mail Recipient                  -
+     A                                            '
+     A  60                                  DSPATR(ND)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A            INSEND         1A  B 22  2VALUES('Y' 'N' ' ')
+     A  60                                  DSPATR(PR)
+     A                                      COLOR(WHT)
+     A  45                                  DSPATR(RI)
+     A  60                                  DSPATR(ND)
+     A            INPGMERR      10A  B 22  4COLOR(WHT)
+     A  47                                  DSPATR(RI)
+     A  60                                  DSPATR(PR)
+     A  60                                  DSPATR(ND)
+     A            INUSERID      10A  B 22 16COLOR(WHT)
+     A  60                                  DSPATR(PR)
+     A  46                                  DSPATR(RI)
+     A  60                                  DSPATR(ND)
+     A            ININTADR      40A  B 22 28COLOR(WHT)
+     A  48                                  DSPATR(RI)
+     A  60                                  DSPATR(PR)
+     A  60                                  DSPATR(ND)
+     A                                 23  2'F3=EXIT'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 23 14'F5=REFRESH'
+     A                                      COLOR(BLU)
+     A                                 23 28'F6=UPDATE'
+     A                                      COLOR(BLU)
+     A  60                                  DSPATR(ND)
+     A  88                             23 40'F8=Sort by Application'
+     A                                      COLOR(BLU)
+     A N88                             23 40'F8=Sort by User'
+     A                                      COLOR(BLU)
+     A                                 23 68'F12=Previous'
+     A                                      COLOR(BLU)
+     A            ERRMSG        77A  O 24  2COLOR(WHT)
+     A          R NOUSERS
+     A*%%TS  SD  20030422  140550  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                  8  7' Y o u r   P r o f i l e   H a s  -
+     A                                       N o t   B e e n   E n t e r e d '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                  9  8' I n t o   T h e   M a i l   N o t-
+     A                                       i f i c a t i o n   F i l e s '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 11  5' P l e a s e   S e e   Y o u r   S-
+     A                                       y s t e m   A d m i n i s t r a t -
+     A                                      o r '
+     A                                      DSPATR(RI)
+     A                                      COLOR(RED)

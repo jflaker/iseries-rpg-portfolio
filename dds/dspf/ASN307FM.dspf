@@ -1,0 +1,127 @@
+     A*%%TS  SD  20040204  120933  AXG         REL-V5R2M0  5722-WDS
+     A*===============================================================*
+     A*                     MODIFICATION LOG                          *
+     A*===============================================================*
+     A* SR. NO#     DATE     AUTHOR    DESCRIPTION                    *
+     A* =======   ========   ======    ===============================*
+     A*  UPCEX    01/26/04    AXG      -UPC EXPANSION-RECOMPILE DUE TO*
+     A*  PROJECT: UPCCONVJDA            FILE ASNDETPF.                *
+     A*===============================================================*
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN0
+     A*%%TS  SD  19970120  084817  MXK         REL-V3R6M0  5716-PW1
+     A                                 21  7'Totals..:'
+     A                                      COLOR(BLU)
+     A            TPOR           5Y 0O 21 18EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TASNY          5Y 0O 21 26EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TASNN          5Y 0O 21 34EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TASNE          5Y 0O 21 42EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TASNS          5Y 0O 21 50EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TXDCK          5Y 0O 21 58EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TEACH          5Y 0O 21 66EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            TPAWY          5Y 0O 21 74EDTCDE(M)
+     A                                      COLOR(BLU)
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3 = End'
+     A                                      COLOR(WHT)
+     A                                 24 18'F5=Transfers'
+     A                                      COLOR(WHT)
+     A                                 24 37'X = PO Detail Inquiry'
+     A                                      COLOR(WHT)
+     A                                 24 65'Rollup/Rolldown'
+     A                                      COLOR(WHT)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20020719  090334  JXF         REL-V4R4M0  5769-PW1
+     A            SELECT         1A  B  8  4COLOR(TRQ)
+     A                                      VALUES(' ' 'X')
+     A                                      CHECK(ER)
+     A            ASPOT     R        O  8  8REFFLD(RASNDET/ASPOT *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A            ASPON     R        O  8 10REFFLD(RASNDET/ASPON *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A            QPOR           5Y 0O  8 18EDTCDE(M)
+     A                                      COLOR(WHT)
+     A            QASNY          5Y 0O  8 26EDTCDE(M)
+     A                                      COLOR(PNK)
+     A            QASNN          5Y 0O  8 34EDTCDE(M)
+     A                                      COLOR(WHT)
+     A            QASNE          5Y 0O  8 42EDTCDE(M)
+     A                                      COLOR(PNK)
+     A            QASNS          5Y 0O  8 50EDTCDE(M)
+     A                                      COLOR(WHT)
+     A            QXDCK          5Y 0O  8 58EDTCDE(M)
+     A                                      COLOR(PNK)
+     A            QEACH          5Y 0O  8 66EDTCDE(M)
+     A                                      COLOR(WHT)
+     A            QPAWY          5Y 0O  8 74EDTCDE(M)
+     A                                      COLOR(PNK)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20040204  120933  AXG         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0014)
+     A                                      SFLPAG(0013)
+     A                                      OVERLAY
+     A                                      CHANGE(99)
+     A                                      CF05
+     A  42                                  SFLDSP
+     A  41                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 20'            ASN/UPC Inquiry       -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            PROGRM        10A  O  3  2COLOR(WHT)
+     A                                  4  2'Location..:'
+     A                                      COLOR(WHT)
+     A            INWHS     R        B  4 15REFFLD(STRNUMP040 JDAREF)
+     A  69                                  DSPATR(PR)
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(TRQ)
+     A                                      CHECK(RB)
+     A            STRNAM    R        O  4 21REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  5  2'UPC number:'
+     A                                      COLOR(WHT)
+UPCEXA            INUPC     R        B  5 14REFFLD(RASNDET/ASUPC *LIBL/ASNDETPF)
+     A  68                                  DSPATR(PR)
+     A  68                                  COLOR(PNK)
+     A N68                                  CHECK(ER)
+     A N68                                  COLOR(TRQ)
+     A                                      CHECK(RB)
+     A            IDESCR    R        O  5 31REFFLD(RINVMST/IDESCR *LIBL/INVMST)
+     A                                      COLOR(PNK)
+     A            SIZE           9A  O  5 62COLOR(PNK)
+     A            COLR           9A  O  5 72COLOR(PNK)
+     A                                  6 26'*--------------------  A  S  N  ---
+     A                                      ------------------*'
+     A                                      COLOR(WHT)
+     A                                  7  4'X   P.O.     PO Rcv   Rcv/Y   Rcv/-
+     A                                      N   Error    Ship   X-Dock   Each  -
+     A                                       P/Away'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)

@@ -1,0 +1,116 @@
+     A*%%TS  SD  20020715  134528  JXF         REL-V4R4M0  5769-PW1
+     A*            19:44:10    QPGMR       REL-R08M00  5714-UT1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      REF(*LIBL/POMHDR)
+     A                                      CHGINPDFT(CS)
+     A                                      PRINT
+     A*            16:54:05    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN2                     SFL
+     A*%%TS  SD  20020715  134528  JXF         REL-V4R4M0  5769-PW1
+     A                                      KEEP
+     A            SEL            1A  I  9  9DSPATR(HI)
+     A                                      CHECK(ER)
+     A            POVNUM    R        O  9 12REFFLD(POVNUM POMRCH)
+     A                                      COLOR(PNK)
+     A            POTYPE         1A  O  9 31COLOR(TRQ)
+     A            PONUMB         6Y 0O  9 34COLOR(PNK)
+     A            POLOC     R        O  9 43REFFLD(POLOC POMRCH)
+     A                                      COLOR(TRQ)
+     A            POBUYR    R        O  9 48COLOR(PNK)
+     A            PODPT     R        O  9 53COLOR(TRQ)
+     A            POSDPT    R        O  9 58COLOR(PNK)
+     A            POEDAT    R        O  9 63REFFLD(POEDAT)
+     A                                      TEXT('Ship Date')
+     A                                      COLOR(PNK)
+     A            POMRCV    R        O  9 20REFFLD(POMRCV POMRCH)
+     A                                      TEXT('P/O Number')
+     A                                      EDTCDE(Z)
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A*            19:44:10    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN1                     SFLCTL(SCRN2)
+     A*%%TS  SD  20020715  134528  JXF         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0025)
+     A                                      SFLPAG(0012)
+     A                                      CF03
+     A N55                                  ROLLUP(03)
+     A                                      CHANGE(02)
+     A                                      CF05(95)
+     A                                      KEEP
+     A                                      BLINK
+     A                                      OVERLAY
+     A N50 51                               SFLDSP
+     A N50                                  SFLDSPCTL
+     A  50                                  SFLCLR
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A                                  1  2'POM024'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 65'Date:'
+     A                                      COLOR(YLW)
+     A                                  1 71DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  2 20'     Purchase Order Receiver Searc-
+     A                                      h     '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 65'Time:'
+     A                                      COLOR(YLW)
+     A                                  2 71TIME
+     A                                      DSPATR(HI)
+     A                                  4  2'P/O Status......:'
+     A                                      COLOR(WHT)
+     A            INSTS          1A  B  4 20DSPATR(HI)
+     A                                      CHECK(ER)
+     A                                  4 22'?'
+     A                                      COLOR(RED)
+     A            STSDSC        25A  O  4 28DSPATR(UL)
+     A                                      DSPATR(HI)
+     A                                      COLOR(TRQ)
+     A                                  5  2'Location........:'
+     A                                      COLOR(WHT)
+     A            INLOC          4Y 0B  5 20CHGINPDFT
+     A                                      CHECK(ER)
+     A                                      CHECK(RB)
+     A                                      EDTCDE(4)
+     A                                      DSPATR(HI)
+     A  41                                  DSPATR(CS)
+     A N41                                  DSPATR(UL)
+     A N41                                  DSPATR(PR)
+     A            DEST25        25A  O  5 28DSPATR(UL)
+     A                                      DSPATR(HI)
+     A                                      COLOR(PNK)
+     A                                  6  2'Start at Vendor.:'
+     A                                      COLOR(WHT)
+     A            INVEND         6Y 0B  6 20CHECK(FE)
+     A                                      EDTCDE(4)
+     A                                      CHECK(ER)
+     A                                      CHECK(RB)
+     A                                      DSPATR(HI)
+     A            ASNAME    R        O  6 28REFFLD(ASNAME APSUPP)
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  8  9'X  Vendor  Rec No    Typ P.O. #   -
+     A                                      Loc  Byr  Dpt  Sub  Ord Date  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A*            10:17:14    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN3
+     A*%%TS  SD  19950524  111147  RXR         REL-V3R1M0  5763-PW1
+     A                                      KEEP
+     A            CTLSCR    R        O 22  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(BLU)
+     A                                 24  2'Cmd 03 = End'
+     A                                      COLOR(WHT)
+     A                                 23 29'Select with an ''X'''
+     A                                      COLOR(WHT)
+     A                                 23 63'Roll Keys to Page'
+     A                                      COLOR(WHT)
+     A                                 24 27'Cmd 05 = Vendor Search'
+     A                                      COLOR(WHT)

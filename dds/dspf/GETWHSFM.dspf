@@ -1,0 +1,75 @@
+     A*%%TS  SD  20020207  130659  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03
+     A                                      PRINT
+     A          R GETWHSS2                  SFL
+     A*%%TS  SD  20020207  130659  JXF         REL-V4R4M0  5769-PW1
+     A            SELECT         1A  B  2  3COLOR(GRN)
+     A                                      VALUES(' ' 'X')
+     A                                      CHECK(ER)
+     A            WHS            4Y 0O  2  5COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            NAM            6A  O  2 10COLOR(PNK)
+     A          R GETWHSC2                  SFLCTL(GETWHSS2)
+     A*%%TS  SD  20000207  162533  MXK         REL-V4R2M0  5769-PW1
+     A                                      SFLSIZ(0013)
+     A                                      SFLPAG(0006)
+     A                                      WINDOW(GETWHSF2)
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A  56                                  SFLMSG('No selection made')
+     A                                  1  3'X'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  1  5'Warehouse'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A          R GETWHSF2
+     A*%%TS  SD  20000207  162533  MXK         REL-V4R2M0  5769-PW1
+     A                                      WINDOW(1 2 10 15)
+     A                                      WDWBORDER((*DSPATR RI) (*CHAR '    -
+     A                                          '))
+     A                                      USRRSTDSP
+     A                                  9  1'F3=End'
+     A                                      COLOR(BLU)
+     A                                  9  8'X=Select'
+     A                                      COLOR(BLU)
+     A          R GETWHSS3                  SFL
+     A*%%TS  SD  20020207  130659  JXF         REL-V4R4M0  5769-PW1
+     A            SELECT         1A  B  3  3COLOR(GRN)
+     A                                      VALUES(' ' 'X')
+     A                                      CHECK(ER)
+     A            WHSNUM         4Y 0O  3  5COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            WHSNAM        30A  O  3 10COLOR(PNK)
+     A          R GETWHSC3                  SFLCTL(GETWHSS3)
+     A*%%TS  SD  20000207  162533  MXK         REL-V4R2M0  5769-PW1
+     A                                      SFLSIZ(0013)
+     A                                      SFLPAG(0006)
+     A                                      WINDOW(GETWHSF3)
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A  56                                  SFLMSG('No selection was made')
+     A                                  2  3'X'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  2  5'Warehouse'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A          R GETWHSF3
+     A*%%TS  SD  20000204  091412  SXC         REL-V4R2M0  5769-PW1
+     A                                      WINDOW(7 14 11 50)
+     A                                      WDWBORDER((*DSPATR RI) (*CHAR '    -
+     A                                          '))
+     A                                      USRRSTDSP
+     A                                 10  4'F3 = Exit'
+     A                                      COLOR(BLU)
+     A                                 10 18'X = Select'
+     A                                      COLOR(BLU)

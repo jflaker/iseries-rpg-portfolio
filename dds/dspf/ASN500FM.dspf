@@ -1,0 +1,225 @@
+     A*%%TS  SD  20040127  082435  *REDACTED*      REL-V5R2M0  5722-WDS
+     A*===============================================================*
+     A*                     MODIFICATION LOG                          *
+     A*===============================================================*
+     A* SR. NO#     DATE     AUTHOR    DESCRIPTION                    *
+     A* =======   ========   ======    ===============================*
+     A*  6858     05/13/97    AXG      ADDED F5 KEY TO PRINT REPORT.  *
+     A*  UPC      01/27/04   *REDACTED*    UPC EXPANSION                  *
+     A*===============================================================*
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN1
+     A*%%TS  SD  20020523  102804  JXF         REL-V4R4M0  5769-PW1
+     A                                  1  2'ASN500'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 22REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 22'            Store ASN Lookup      -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                 10  7'Store:'
+     A                                      COLOR(WHT)
+     A            INSTR          4S 0B 10 14CHECK(RB)
+     A                                      CHECK(ER)
+     A                                      COLOR(TRQ)
+     A                                      TEXT('Str Stg Err')
+     A            SNAME     R        O 10 21REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A            ERROR         60A  O 21 11COLOR(RED)
+     A            CTLSCR    R        O 22  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 23  2'F3 = End'
+     A                                      COLOR(WHT)
+     A          R SCRN2                     SFL
+     A*%%TS  SD  19980127  115406  MXM         REL-V3R6M0  5716-PW1
+     A            ASPRG     R        H      REFFLD(RASNDET/ASPRG *LIBL/ASNDETPF)
+     A            SELECT         1A  B  8  2COLOR(TRQ)
+     A                                      VALUES(' ' 'I')
+     A                                      CHECK(ER)
+     A            ASNNO     R        O  8  4REFFLD(RASNDET/ASNNO *LIBL/ASNDETPF)
+     A  31                                  COLOR(RED)
+     A N31                                  COLOR(WHT)
+     A            ASSHD     R        O  8 36REFFLD(RASNHED/ASSHD *LIBL/ASNHEDPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(WHT)
+     A            ASCDT     R        O  8 49REFFLD(RASNDET/ASCDT *LIBL/ASNDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(WHT)
+     A            ASCAR     R        O  8 63REFFLD(RASNHED/ASCAR *LIBL/ASNHEDPF)
+     A                                      COLOR(WHT)
+     A            ASBOL     R        O  9  4REFFLD(RASNDET/ASBOL *LIBL/ASNDETPF)
+     A  31                                  COLOR(RED)
+     A N31                                  COLOR(PNK)
+     A            ASVNO     R        O  9 36REFFLD(RASNDET/ASVNO *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A            ASNAME    R        O  9 43REFFLD(RAPSUPP/ASNAME *LIBL/APSUPP)
+     A                                      COLOR(PNK)
+     A          R SCRN3                     SFLCTL(SCRN2)
+     A*%%TS  SD  20000515  091413  SXC         REL-V4R2M0  5769-PW1
+     A                                      SFLSIZ(0027)
+     A                                      SFLPAG(0006)
+     A                                      CF05
+     A                                      OVERLAY
+     A  42                                  SFLDSPCTL
+     A  42                                  SFLDSP
+     A N42                                  SFLCLR
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A                                  1  2'ASN500'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 22REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 22'            Store ASN Lookup      -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                  5  2'Store.....:'
+     A                                      COLOR(WHT)
+     A            SNAME     R        O  5 15REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  7  2'  ASN/BOL                         -
+     A                                      Ship Date    Cancel Date   Carrier -
+     A                                             '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRN4                     SFL
+     A*%%TS  SD  20040127  082435  *REDACTED*      REL-V5R2M0  5722-WDS
+     A            ASVBR     R        O 10  2REFFLD(RASNDET/ASVBR *LIBL/ASNDETPF)
+     A            ASLBR     R        O 10 23REFFLD(RASNDET/ASLBR *LIBL/ASNDETPF)
+     A            ASUPC     R        O 10 45REFFLD(RASNDET/ASUPC *LIBL/ASNDETPF)
+     A            ASQTY     R        O 10 61REFFLD(RASNDET/ASQTY *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A            ASPOT     R        O 10 70REFFLD(RASNDET/ASPOT *LIBL/ASNDETPF)
+     A            ASPON     R        O 10 72REFFLD(RASNDET/ASPON *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A            IDESCR    R        O 11  2REFFLD(RINVMST/IDESCR *LIBL/INVMST)
+     A                                      COLOR(PNK)
+     A            IMLAB1    R        O 11 34REFFLD(RINVMST/IMLAB1 *LIBL/INVMST)
+     A                                      COLOR(PNK)
+     A            IMLAB2    R        O 11 51REFFLD(RINVMST/IMLAB2 *LIBL/INVMST)
+     A                                      COLOR(PNK)
+     A          R SCRN5                     SFLCTL(SCRN4)
+     A*%%TS  SD  20040127  082435  *REDACTED*      REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0026)
+     A                                      SFLPAG(0005)
+     A                                      OVERLAY
+     A                                      SFLDROP(CF06)
+     A  44                                  SFLDSPCTL
+     A  44                                  SFLDSP
+     A N44                                  SFLCLR
+     A                                  1  2'ASN500'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 22REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 22'            Store ASN Lookup      -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                  4  2'Store......:'
+     A                                      COLOR(WHT)
+     A            SNAME     R        O  4 15REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  5  2'ASN/BOL....:'
+     A                                      COLOR(WHT)
+     A            ASNNO     R        O  5 15REFFLD(RASNDET/ASNNO *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A                                  5 46'/'
+     A                                      COLOR(PNK)
+     A            ASBOL     R        O  5 48REFFLD(RASNDET/ASBOL *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A                                  6  2'Vendor/Carr:'
+     A                                      COLOR(WHT)
+     A            ASVNO     R        O  6 15REFFLD(RASNDET/ASVNO *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A            ASNAME    R        O  6 22REFFLD(RAPSUPP/ASNAME *LIBL/APSUPP)
+     A                                      COLOR(PNK)
+     A                                  6 58'/'
+     A                                      COLOR(PNK)
+     A            ASCAR     R        O  6 60REFFLD(RASNHED/ASCAR *LIBL/ASNHEDPF)
+     A                                      COLOR(PNK)
+     A                                  7  2'Ship Date..:'
+     A                                      COLOR(WHT)
+     A            ASSHD     R        O  7 15REFFLD(RASNHED/ASSHD *LIBL/ASNHEDPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A                                  7 27'Cancel Date:'
+     A                                      COLOR(WHT)
+     A            ASCDT     R        O  7 40REFFLD(RASNDET/ASCDT *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A                                      EDTWRD('    -  -  ')
+     A  32                              7 53'* Purged *'
+     A                                      COLOR(RED)
+     A                                  9  2'Vendor Bar Code      *COMPANY* Bar Co-
+     A                                      de          UPC Number  Quantity  P-
+     A                                      O No   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRN0
+     A*%%TS  SD  20011127  091638  MXK         REL-V4R4M0  5769-PW1
+     A            ERROR         60A  O 21 11COLOR(RED)
+     A            CTLSCR    R        O 22  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 23  2'F3 = End'
+     A                                      COLOR(WHT)
+     A                                 23 15'F5 = Print Report'
+     A                                      COLOR(WHT)
+     A                                 23 38'  '
+     A                                      COLOR(RED)
+     A                                      DSPATR(RI)
+     A                                 23 41'= Purged'
+     A                                      COLOR(WHT)
+     A                                 23 69'I = Inquire'
+     A                                      COLOR(WHT)
+     A          R SCRN00
+     A*%%TS  SD  19970408  125229  MXK         REL-V3R6M0  5716-PW1
+     A                                 21 14'Total Cartons:'
+     A                                      COLOR(BLU)
+     A            TCRT           7  0O 21 29COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A                                 21 44'Total Quantity:'
+     A                                      COLOR(BLU)
+     A            TQTY           7Y 0O 21 60EDTCDE(Z)
+     A                                      COLOR(BLU)
+     A            CTLSCR    R        O 22  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 23  2'F3 = End'
+     A                                      COLOR(WHT)
+     A                                 23 45'F6 = Product description/size/colo-
+     A                                      r'
+     A                                      COLOR(WHT)

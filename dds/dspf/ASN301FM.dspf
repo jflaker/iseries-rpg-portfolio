@@ -1,0 +1,165 @@
+     A*%%TS  SD  20040126  150548  AXG         REL-V5R2M0  5722-WDS
+     A*===============================================================*
+     A*                     MODIFICATION LOG                          *
+     A*===============================================================*
+     A* PROJECT      DATE    AUTHOR    DESCRIPTION                    *
+     A* ========== ========  ======    ===============================*
+     A* UPCCONVJDA 01/26/04   AXG      UPC EXPANSION CHANGES DUE TO   *
+     A* (UPCEX)                        CHANGE IN FILE ASNDETL.        *
+     A*===============================================================*
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R SCRN2                     SFL
+     A*%%TS  SD  20040126  150313  AXG         REL-V5R2M0  5722-WDS
+     A                                      KEEP
+     A            SELECT         1A  I  8  2COLOR(TRQ)
+     A                                      VALUES(' ' 'T')
+     A            CTN       R        O  8  4REFFLD(RASNDET/ASCTN *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+UPCEXA            ASUPC     R        O  8 14REFFLD(RASNDET/ASUPC *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+UPCEXA            SIZE           8A  O  8 30COLOR(PNK)
+     A            COLOR          8A  O  8 39COLOR(PNK)
+     A            ASNQTY    R        O  8 48REFFLD(RASNDET/ASQTY *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(BLU)
+     A                                  8 56'*'
+     A                                      COLOR(BLU)
+     A  69                                  DSPATR(ND)
+     A            WHSRCV    R        O  8 58REFFLD(RASNDET/ASQTY *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A            WHSSHP    R        O  8 66REFFLD(RTRFDTL/TRFSHP *LIBL/TRFDTL)
+     A                                      COLOR(PNK)
+     A            STRRCV    R        O  8 74REFFLD(RTRFDTL/TRFREC *LIBL/TRFDTL)
+     A                                      COLOR(PNK)
+     A                                  9  3'ASN'
+     A                                      COLOR(WHT)
+     A            ASN           15A  O  9  7COLOR(WHT)
+     A                                  9 23'BOL'
+     A                                      COLOR(WHT)
+     A            BOL           15A  O  9 27COLOR(WHT)
+     A            ASERR     R        O  9 44REFFLD(RASNDET/ASERR *LIBL/ASNDETPF)
+     A                                      COLOR(WHT)
+     A            MSGTXT    R        O  9 47REFFLD(RASNMSG/MSGTXT *LIBL/ASNMSG)
+     A                                      COLOR(WHT)
+     A                                 10  3'Vendor Barcode'
+     A                                      COLOR(GRN)
+     A            VBR           20A  O 10 18COLOR(GRN)
+     A            PRGMSG        10A  O 10 42
+     A*            12:40:03    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN1                     SFLCTL(SCRN2)
+     A*%%TS  SD  20040126  150548  AXG         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0025)
+     A                                      SFLPAG(0004)
+     A                                      CF03(03 'Exit')
+     A N55                                  ROLLUP(03)
+     A                                      CHANGE(02 'Change')
+     A                                      CF06(06 'PO DTL INQRY')
+     A                                      CF07(07 'PO Search')
+     A                                      CF10(10 'ASN Search')
+     A                                      KEEP
+     A                                      BLINK
+     A                                      OVERLAY
+     A N50 51                               SFLDSP
+     A N50                                  SFLDSPCTL
+     A  50                                  SFLCLR
+     A                                      SFLDROP(CF05)
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A                                  1  2'ASN301R'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 22REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 22'        ASN/WHS Received Inquiry  -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                  4  2'P.O.#...:'
+     A                                      COLOR(WHT)
+     A            TYPE      R        B  4 12REFFLD(RASNDET/ASPOT *LIBL/ASNDETPF)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A            PO#       R        B  4 14REFFLD(RASNDET/ASPON *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  5  2'Store...:'
+     A                                      COLOR(WHT)
+     A            STORE     R        B  5 12REFFLD(STRNUMP040 JDAREF)
+     A                                      EDTCDE(Z)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A            SHORT     R        O  5 17REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A            ASVNO     R        O  5 28REFFLD(RASNDET/ASVNO *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A            ASNAME    R        O  5 35REFFLD(RAPSUPP/ASNAME *LIBL/APSUPP)
+     A                                      COLOR(WHT)
+     A                                  6  2'Received At..:'
+     A                                      COLOR(WHT)
+     A            RCVWHS    R        O  6 17REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  6 52'ASN'
+     A                                      COLOR(WHT)
+     A                                  6 62'RCV'
+     A                                      DSPATR(HI)
+     A                                  6 68'SHIP'
+     A                                      DSPATR(HI)
+     A                                  6 76'RECV'
+     A                                      DSPATR(HI)
+     A                                  7  2'  Carton    UPC             Size  -
+     A                                         Color        QTY       WHS  TO S-
+     A                                      TR  AT STR'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRN3
+     A*%%TS  SD  20020719  085355  JXF         REL-V4R4M0  5769-PW1
+     A                                      KEEP
+     A                                 20  3'Total Cartons:'
+     A                                      COLOR(BLU)
+     A            COUNT     R        O 20 18REFFLD(RTRFDTL/TDCYCL *LIBL/TRFDTL)
+     A                                      COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TOTQTY    R        O 20 48REFFLD(RTRFDTL/TRFSHP *LIBL/TRFDTL)
+     A                                      COLOR(BLU)
+     A            TOTWRV    R        O 20 58REFFLD(RTRFDTL/TRFSHP *LIBL/TRFDTL)
+     A                                      COLOR(BLU)
+     A            TOTSHP         7Y 0O 20 66COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TOTSRV    R        O 20 74REFFLD(RTRFDTL/TRFREQ *LIBL/TRFDTL)
+     A                                      COLOR(BLU)
+     A            CTLSCR    R        O 21  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 22  2'F3 = End'
+     A                                      COLOR(WHT)
+     A                                 23  2'F6 = PO Detail Inquiry'
+     A                                      COLOR(WHT)
+     A                                 22 63'Roll Keys to Page'
+     A                                      COLOR(WHT)
+     A                                 22 27'F5 = ASN/BOL Info'
+     A                                      COLOR(WHT)
+     A                                 24  2'F10 = ASN Search'
+     A                                      COLOR(WHT)
+     A                                 23 27'F7 = P.O. W/STR Search'
+     A                                      COLOR(WHT)
+     A                                 23 63'T=Carton Tracking'
+     A                                      COLOR(WHT)

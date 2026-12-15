@@ -1,0 +1,148 @@
+     A*%%TS  SD  20010724  132142  RXC         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03(03 'ENDJOB')
+     A                                      CF06(06 'CHG')
+     A          R TODPRVS                   SFL
+     A*%%TS  SD  20010724  131001  RXC         REL-V4R4M0  5769-PW1
+     A                                      SFLNXTCHG
+     A            S1SEL          1A  B  5  3COLOR(WHT)
+     A                                      VALUES('D' 'X' ' ')
+     A            S1PGM         10   O  5  6
+     A            S1TIP#         5Y 0O  5 17COLOR(TRQ)
+     A            S1TITL        45A  O  5 23COLOR(TRQ)
+     A            S1TDAT         8Y 0O  5 70EDTWRD('  /  /    ')
+     A          R TODPRVC                   SFLCTL(TODPRVS)
+     A*%%TS  SD  20010724  132142  RXC         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0017)
+     A                                      OVERLAY
+     A  26                                  SFLDSP
+     A  25                                  SFLDSPCTL
+     A  27                                  SFLCLR
+     A N27                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR
+     A                                  1  2'TODMAINTR'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'TODMANTC'
+     A                                  2 27' Tip Editor Selector Screen '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  2'SEL'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  6'Program   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 17'Tip #'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 23'TIP Description                   -
+     A                                                 '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 70'Date     '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R TODPRVK
+     A*%%TS  SD  20010403  145929  JXF         REL-V4R2M0  5769-PW1
+     A                                 23 24'F3=EXIT'
+     A                                 23 45'F6=ADD/CHANGE'
+     A          R TODSCRN
+     A*%%TS  SD  20010724  132142  RXC         REL-V4R4M0  5769-PW1
+     A                                      CF12(12 'REVERSE')
+     A                                  1  2'TODMAINTR'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'TODSCRN'
+     A                                  2 31' Tip Editor Screen '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  8'Description:'
+     A            S2TITL        52A  B  4 21COLOR(TRQ)
+     A                                  6  5'TIP NUMBER:'
+     A            S2TIP#         5S 0O  6 17DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  6 27'Program:'
+     A            S2PGM         10A  B  6 36
+     A                                  6 50'CREATION DATE:'
+     A            S2TDAT         8Y 0O  6 65EDTWRD('  /  /    ')
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A            LINE01        75A  B  8  3
+     A            LINE02        75A  B  9  3
+     A            LINE03        75A  B 10  3
+     A            LINE04        75A  B 11  3
+     A            LINE05        75A  B 12  3
+     A            LINE06        75A  B 13  3
+     A            LINE07        75A  B 14  3
+     A            LINE08        75A  B 15  3
+     A            LINE09        75A  B 16  3
+     A            LINE10        75A  B 17  3
+     A            LINE11        75A  B 18  3
+     A            LINE12        75A  B 19  3
+     A            LINE13        75A  B 20  3
+     A            LINE14        75A  B 21  3
+     A            LINE15        75A  B 22  3
+     A                                 23  3'F6=Update/Add Record'
+     A                                      COLOR(BLU)
+     A                                 23 55'F12=PREVIOUS(No update)'
+     A                                      COLOR(BLU)
+     A            ERROR         75A  O 24  2COLOR(WHT)
+     A          R CONFIRM
+     A*%%TS  SD  20010404  154622  JXF         REL-V4R2M0  5769-PW1
+     A                                      WINDOW(7 26 9 28)
+     A                                      OVERLAY
+     A                                      WDWBORDER((*COLOR RED) (*CHAR '*!*!-
+     A                                      !*!*'))
+     A                                      RMVWDW
+     A                                  1  6'YOU ARE PERMANENTLY'
+     A                                      COLOR(WHT)
+     A                                  2  7'DELETING A TIP!!!'
+     A                                      COLOR(WHT)
+     A                                  3  6'CONFIRMATION NEEDED'
+     A                                      COLOR(RED)
+     A                                      DSPATR(UL)
+     A            CONFRM         3A  B  5 14COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  7  2'TYPE'
+     A                                      COLOR(WHT)
+     A                                  7  7'YES'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  7 11'TO CONFIRM DELETE'
+     A                                      COLOR(WHT)
+     A                                  8  2'TYPE'
+     A                                      COLOR(WHT)
+     A                                  8  7'NO '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  8 11'TO CANCEL DELETION'
+     A                                      COLOR(WHT)

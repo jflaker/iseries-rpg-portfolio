@@ -1,0 +1,10 @@
+             PGM
+             DCL        VAR(&PGM) TYPE(*CHAR) LEN(10) +
+                          VALUE('POSUT1    ')
+             DCL        VAR(&USER) TYPE(*CHAR) LEN(10) +
+                          VALUE('JXF       ')
+             DCL        VAR(&ALLOW) TYPE(*CHAR) LEN(1)
+             DCL        VAR(&TYPE) TYPE(*CHAR) LEN(10) VALUE('W')
+
+             CALL       PGM(CHKAUTHR) PARM(&PGM &USER &ALLOW &TYPE)
+             ENDPGM

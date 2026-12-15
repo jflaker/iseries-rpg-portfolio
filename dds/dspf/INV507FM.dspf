@@ -1,0 +1,124 @@
+     A*%%TS  SD  20010720  141036  JXF         REL-V4R4M0  5769-PW1
+     A*  89/06/27  16:50:38    WARD        REL-R01M02  5728-PW1
+     A*            10:54:31    QPGMR       REL-R08M00  5714-UT1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A*  89/06/27  16:50:38    WARD        REL-R01M02  5728-PW1
+     A*            17:42:54    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN1
+     A*%%TS  SD  20010720  141036  JXF         REL-V4R4M0  5769-PW1
+     A                                      CF01(91 'end of job')
+     A                                      CF02
+     A                                      CF03
+     A                                      CF05
+     A                                      KEEP
+     A                                      BLINK
+     A                                  1  2'INV507'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'        Style History Display     -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A            CTLSCR        78A  O 21  2COLOR(WHT)
+     A                                 22  2'Cmd 01 = Return'
+     A                                      COLOR(WHT)
+     A            STRNUM    R        B 12 36REFFLD(STRNUM TBLSTR)
+     A  23                                  DSPATR(RI)
+     A  23                                  DSPATR(PC)
+     A                                 12  5'Region, District or Store No:'
+     A                                      COLOR(WHT)
+     A            IPRION         1A  B 10 36
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A                                      VALUES(' ' 'C' 'D' 'R' 'S')
+     A                                 12 42'(0 if Chain)'
+     A                                      COLOR(YLW)
+     A                                 10 28'Level:'
+     A                                      COLOR(WHT)
+     A                                 14 30'Level'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                 14 40'Meaning'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                 16 32'C'
+     A                                      COLOR(PNK)
+     A                                 16 40'Chain'
+     A                                      COLOR(PNK)
+     A                                 17 32'R'
+     A                                      COLOR(PNK)
+     A                                 17 40'Region'
+     A                                      COLOR(PNK)
+     A                                 18 32'D'
+     A                                      COLOR(PNK)
+     A                                 18 40'District'
+     A                                      COLOR(PNK)
+     A                                 19 32'S'
+     A                                      COLOR(PNK)
+     A                                 19 40'Store'
+     A                                      COLOR(PNK)
+     A                                  4 22'Department:'
+     A                                      COLOR(WHT)
+     A                                  5 19'Product Class:'
+     A                                      COLOR(WHT)
+     A                                  6 23'Sub-Class:'
+     A                                      COLOR(WHT)
+     A                                  7 26'Vendor:'
+     A                                      COLOR(WHT)
+     A                                  8 27'Style:'
+     A                                      COLOR(WHT)
+     A            DPTIN     R        B  4 35REFFLD(RSTYHST/IDEPT *LIBL/STYHST)
+     A  24                                  DSPATR(RI)
+     A  24
+     AO 30                                  DSPATR(PC)
+     A            SDPTIN    R        B  5 35REFFLD(RSTYHST/ISDEPT *LIBL/STYHST)
+     A  25                                  DSPATR(RI)
+     A  25                                  DSPATR(PC)
+     A            CLASIN    R        B  6 35REFFLD(RSTYHST/ICLAS *LIBL/STYHST)
+     A  26                                  DSPATR(RI)
+     A  26                                  DSPATR(PC)
+     A            ASNUM     R        B  7 35REFFLD(RSTYHST/ASNUM *LIBL/STYHST)
+     A  27                                  DSPATR(RI)
+     A  27                                  DSPATR(PC)
+     A            STYLE          3A  B  8 35
+     A  28                                  DSPATR(RI)
+     A  28                                  DSPATR(PC)
+     A            ASNAME    R        O  7 43REFFLD(RAPSUPP/ASNAME *LIBL/APSUPP)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            DPNAME        30A  O  4 43DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            SDNAME        30A  O  5 43DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            CLNAME        30A  O  6 43DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            ISTYLE    R        O  8 43REFFLD(RINVMST/ISTYLE *LIBL/INVMST)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            MSG           60A  O 20 12COLOR(RED)
+     A                                 23  2'Cmd 02 = Store Search'
+     A                                      COLOR(WHT)
+     A                                 22 28'Cmd 03 = Vendor/Style Search'
+     A                                      COLOR(WHT)
+     A                                 23 28'Cmd 05 = Vendor/Dept Search'
+     A                                      COLOR(WHT)
+     A                                 13  5'If Chain Level, Enter Company'
+     A                                      DSPATR(HI)
+     A                                 14  5'Code.'
+     A                                      DSPATR(HI)

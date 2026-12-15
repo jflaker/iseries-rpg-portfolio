@@ -1,0 +1,156 @@
+     A*%%TS  SD  20041013  110519  RCARNEY     REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R MONJOB1S                  SFL
+     A*%%TS  SD  20040920  155004  RCARNEY     REL-V5R2M0  5722-WDS
+     A            HSFLJOBNAM    10A  H
+     A            SFLJOBOPT      1A  B  5  3COLOR(WHT)
+     A                                      VALUES('C' 'D' ' ')
+     A            SFLRUNOPT      1A  B  5  7COLOR(WHT)
+     A                                      VALUES('D' ' ' 'Y')
+     A            SFLJOBNAM     10A  B  5 10COLOR(GRN)
+     A                                      COMP(NE ' ')
+     A            SFLPROFILE    10A  B  5 21
+     A            SFLSYSTEM      8A  B  5 32
+     A          R MONJOB1C                  SFLCTL(MONJOB1S)
+     A*%%TS  SD  20041013  110519  RCARNEY     REL-V5R2M0  5722-WDS
+     A  *DS3                                SFLLIN(0003)
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0026)
+     A                                      CA03(03 'EXIT')
+     A                                      CF05(05 'REFRESH')
+     A                                      CF06(06 'UPDATE')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND(*MORE)
+     A            RRN            4S 0H      SFLRCDNBR
+     A            CSRRRN         5S 0H
+     A            PGMNAME       10A  O  1  2
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A            PGMUSER       10A  O  2  2
+     A                                  2 28' Job Monitor Maintenance '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  3  2'Job'
+     A                                      COLOR(TRQ)
+     A                                  3  6'Log'
+     A                                      COLOR(TRQ)
+     A                                  3 21'*---- Joblog -----*'
+     A                                      COLOR(TRQ)
+     A                                  3 42'Job'
+     A                                      COLOR(TRQ)
+     A                                  3 46'Log'
+     A                                      COLOR(TRQ)
+     A                                  3 61'*---- Joblog -----*'
+     A                                      COLOR(TRQ)
+     A                                  4  2'Act'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A                                  4  6'Run'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 10'Job Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 21'Profile   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 32'System  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 42'Act'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A                                  4 46'Run'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 50'Job Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 61'Profile   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 72'System  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A            SYSTEM         8A  O  2 16COLOR(YLW)
+     A          R MONJOB1K
+     A*%%TS  SD  20041008  095711  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 19  2'_^-D- will Delete_______          -
+     A                                             ^-D- will Delete_           -
+     A                                      _________'
+     A                                      DSPATR(UL)
+     A                                 20 26'Job'
+     A                                      COLOR(TRQ)
+     A                                 20 31'Log'
+     A                                      COLOR(TRQ)
+     A                                 20 38'|ADD|'
+     A                                      DSPATR(UL)
+     A                                 20 48'*---- Joblog -----*'
+     A                                      COLOR(TRQ)
+     A                                 21 26'Act'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 21 31'Run'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 21 36'Job Name  '
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A                                 21 48'Profile   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 21 59'System  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A            INJOBOPT       1A  B 22 27COLOR(WHT)
+     A                                      VALUES('C' ' ')
+     A            INRUNOPT       1A  B 22 32COLOR(WHT)
+     A                                      VALUES('Y' 'N' ' ')
+     A            INJOBNAM      10A  B 22 36COLOR(WHT)
+     A            INPROFILE     10A  B 22 48
+     A            INSYSTEM       8A  B 22 59
+     A                                 23 24'F3=EXIT'
+     A                                      DSPATR(HI)
+     A                                      COLOR(RED)
+     A                                 23 37'F5=REFRESH'
+     A                                      COLOR(RED)
+     A                                 23 54'F6=UPDATE'
+     A                                      COLOR(RED)
+     A            ERRMSG        77A  O 24  2COLOR(WHT)
+     A          R NODATA
+     A*%%TS  SD  20030505  095916  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                  8 13' T h e r e   A r e   N o   J o b s-
+     A                                         S p e c i f i e d '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                  9 29' I n   M O N J O B P F '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 11 20' U s e   T h e   A d d   F u n c t-
+     A                                       i o n '
+     A                                      DSPATR(RI)
+     A                                      COLOR(RED)

@@ -1,0 +1,301 @@
+     A*%%TS  SD  20050419  090820  RCARNEY     REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A*                                     SFLNXTCHG
+     A          R IPSTRT1S                  SFL
+     A*%%TS  SD  20041005  161058  RCARNEY     REL-V5R2M0  5722-WDS
+     A            STR#           5Y 0O  5  5EDTCDE(Z)
+     A            ADD1           3Y 0B  5 39COLOR(WHT)
+     A  32                                  DSPATR(RI)
+     A                                      DSPATR(CS)
+     A                                      RANGE(0 255)
+     A  41                                  DSPATR(PR)
+     A                                  5 43'.'
+     A            ADD2           3Y 0B  5 45COLOR(WHT)
+     A  32                                  DSPATR(RI)
+     A                                      DSPATR(CS)
+     A                                      RANGE(0 255)
+     A  41                                  DSPATR(PR)
+     A                                  5 49'.'
+     A            ADD3           3Y 0B  5 51COLOR(WHT)
+     A  32                                  DSPATR(RI)
+     A                                      DSPATR(CS)
+     A                                      RANGE(0 255)
+     A  41                                  DSPATR(PR)
+     A            ADD4           3Y 0B  5 57COLOR(WHT)
+     A  32                                  DSPATR(RI)
+     A                                      DSPATR(CS)
+     A                                      RANGE(0 255)
+     A  41                                  DSPATR(PR)
+     A            OPDAT          8Y 0O  5 62EDTWRD('  /  /    ')
+     A            OPDAYS         3Y 0O  5 74EDTCDE(Z)
+     A                                  5 55'.'
+     A            NAME          25A  O  5 12
+     A          R IPSTRT1C                  SFLCTL(IPSTRT1S)
+     A*%%TS  SD  20041229  134653  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0010)
+     A                                      CA03(03 'EXIT')
+     A                                      CA04(04 'PENDING STORES')
+     A                                      CA05(05 'REFRESH')
+     A N41                                  CF06(06 'UPDATE')
+     A N41                                  CF18(18 'UPDATE ALL')
+     A                                      CA10(10 'OUTSTANDING')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2'IPSTRTR'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'IPSTRT1C'
+     A                                  2 20'NEW STORE STARTING IP ADDRESS MAIN-
+     A                                      TENANCE'
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 74'DAYS'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A                                  4  5'STORE'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 12'STORE NAME               '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 39'STARTING IP ADDRESS  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 62'OPEN DATE '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 74'OUT'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A          R IPSTRT1K
+     A*%%TS  SD  20050418  135136  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 15  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      ________ '
+     A                                 17 10'Number of day prior to Open to cre-
+     A                                      ate store entry......'
+     A            STRCRT         2Y 0B 17 67EDTCDE(Z)
+     A  41                                  DSPATR(PR)
+     A                                 19 10'Number of day prior to Open to cre-
+     A                                      ate IP Addresses.....'
+     A            IPCRT          3Y 0B 19 66EDTCDE(Z)
+     A  41                                  DSPATR(PR)
+     A                                 21 10'Number of day prior to Open to cre-
+     A                                      ate IP Start record..'
+     A            PRSTR          3Y 0B 21 66EDTCDE(Z)
+     A  41                                  DSPATR(PR)
+     A                                 22  2'F3=Exit'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 22 22'F5=Refresh'
+     A                                      COLOR(BLU)
+     A                                 23  2'F4=Pending Stores'
+     A                                      COLOR(BLU)
+     A N41                             23 22'F6=Update IP Only'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 23 42'F10=Outstanding stores'
+     A                                      COLOR(BLU)
+     A N41                             23 66'F18=Update ALL'
+     A                                      COLOR(BLU)
+     A            ERROR         75A  O 24  2COLOR(WHT)
+     A          R IPSTRT1R
+     A*%%TS  SD  20010717  151544  JXF         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                  9 15' THERE ARE NO STORES THAT NEED IP -
+     A                                      ADDRESS CREATION '
+     A                                      COLOR(BLU)
+     A                                      DSPATR(RI)
+     A          R IPSTRT2S                  SFL
+     A*%%TS  SD  20050418  134140  RCARNEY     REL-V5R2M0  5722-WDS
+     A            STR#2          5Y 0O  5  5EDTCDE(Z)
+     A            NAME2         25A  O  5 12
+     A            TRNOVR2        8Y 0O  5 39EDTWRD('  /  /    ')
+     A            OPDAT2         8Y 0O  5 51EDTWRD('  /  /    ')
+     A            OPDYS2         3Y 0O  5 63EDTCDE(Z)
+     A          R IPSTRT2C                  SFLCTL(IPSTRT2S)
+     A*%%TS  SD  20050418  134140  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0010)
+     A                                      CA03(03 'EXIT')
+     A                                      CA05(05 'REFRESH')
+     A                                      CA12(12 'PREVIOUS')
+     A N41                                  CF18(18 'UPDATE DAYS')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A            RRN2           4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2'IPSTRTR'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'IPSTRT2C'
+     A                                  2 26' NEW STORES PENDING CREATION '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 63'DAYS'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A                                  4  5'STORE'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 12'STORE NAME               '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 39'TURN OVER '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 51'OPEN DATE '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 63'OUT'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A          R IPSTRT2K
+     A*%%TS  SD  20050419  090820  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 15  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      ________ '
+     A                                 17 10'Number of day prior to Open to cre-
+     A                                      ate store entry......'
+     A            STRCRT         2Y 0B 17 66
+     A  41                                  DSPATR(PR)
+     A                                 22  2'F3=Exit'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 22 22'F5=Refresh'
+     A                                      COLOR(BLU)
+     A N41                             22 66'F12=Previous'
+     A                                      COLOR(BLU)
+     A N41                             23 66'F18=Update ALL'
+     A                                      COLOR(BLU)
+     A            ERROR         75A  O 24  1COLOR(WHT)
+     A          R IPSTRT2R
+     A*%%TS  SD  20041005  112430  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                  9 22' THERE ARE NO STORES PENDING CREAT-
+     A                                      ION '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A            XDAYS         16   O 11 33DSPATR(RI)
+     A                                      COLOR(BLU)
+     A          R IPSTRT3S                  SFL
+     A*%%TS  SD  20050418  134140  RCARNEY     REL-V5R2M0  5722-WDS
+     A            STR#2          5Y 0O  5  5EDTCDE(Z)
+     A            NAME2         25A  O  5 12
+     A            TRNOVR2        8Y 0O  5 39EDTWRD('  /  /    ')
+     A            OPDAT2         8Y 0O  5 51EDTWRD('  /  /    ')
+     A            OPDYS2         3Y 0O  5 63EDTCDE(Z)
+     A          R IPSTRT3C                  SFLCTL(IPSTRT3S)
+     A*%%TS  SD  20050418  134140  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0010)
+     A                                      CA03(03 'EXIT')
+     A                                      CA05(05 'REFRESH')
+     A                                      CA12(12 'PREVIOIUS')
+     A N41                                  CF18(18 'UPDATE DAYS')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A            RRN3           4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2'IPSTRTR'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'IPSTRT3C'
+     A                                  2 31' Outstanding Stores '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 63'DAYS'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A                                  4  5'STORE'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 12'STORE NAME               '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 39'TURN OVER '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 51'OPEN DATE '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 63'OUT'
+     A                                      COLOR(TRQ)
+     A                                      DSPATR(UL)
+     A          R IPSTRT3K
+     A*%%TS  SD  20050419  090820  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 15  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      ________ '
+     A                                 21 10'Number of day prior to Open to cre-
+     A                                      ate IP Start record..'
+     A            PRSTR          3Y 0B 21 66EDTCDE(Z)
+     A  41                                  DSPATR(PR)
+     A                                 22  2'F3=Exit'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 22 22'F5=Refresh'
+     A                                      COLOR(BLU)
+     A N41                             22 66'F12=Previous'
+     A                                      COLOR(BLU)
+     A N41                             23 66'F18=Update ALL'
+     A                                      COLOR(BLU)
+     A            ERROR         75A  O 24  1COLOR(WHT)

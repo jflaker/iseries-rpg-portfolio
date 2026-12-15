@@ -1,0 +1,219 @@
+     A*%%TS  SD  20040224  134032  JXF         REL-V5R2M0  5722-WDS
+     A*****************************************************************
+     A*  FILE LEVEL
+     A*****************************************************************
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A*****************************************************************
+     A*  CURRENT LIBRARIES (KEYS)
+     A*****************************************************************
+     A          R CURRLIBR
+     A*%%TS  SD  20040217  144336  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 18  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      ________ '
+     A            INLIB         10A  B 19 11
+     A  41                                  DSPATR(PR)
+     A                                 19 25'<-----New Library Name'
+     A                                 23  7'F3=EXIT'
+     A                                      DSPATR(HI)
+     A                                      COLOR(RED)
+     A                                 23 18'F5=REFRESH'
+     A                                      COLOR(RED)
+     A                                 23 32'F6=UPDATE LIBRARIES'
+     A                                      COLOR(RED)
+     A  41                                  DSPATR(ND)
+     A            ERROR         75A  O 24  2COLOR(WHT)
+     A                                 23 55'F18=ADD LIBS FROM LIST'
+     A                                      COLOR(RED)
+     A*****************************************************************
+     A*  CURRENT LIBRARIES (SUBFILE)
+     A*****************************************************************
+     A          R CURRLIBS                  SFL
+     A*%%TS  SD  20040224  134032  JXF         REL-V5R2M0  5722-WDS
+     A            OPTION         1A  B  5  7VALUES(' ' 'D')
+     A            CURRLIB       10A  O  5 12
+     A*****************************************************************
+     A*  CURRENT LIBRARIES (CONTROL)
+     A*****************************************************************
+     A          R CURRLIBC                  SFLCTL(CURRLIBS)
+     A                                      CA03(03 'EXIT')
+     A                                      CA05(05 'REFRESH')
+     A N41                                  CF06(06 'UPDATE')
+     A                                      CF18(18 'ADD LIBRARIES')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0052)
+     A  *DS3                                SFLLIN(0004)
+     A            LIBRRN         4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2'RGZLIBD'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'LIBCTL  '
+     A                                  2 28' REORGANIZATION LIBRARIES '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  4'Option'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 12'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 23'Option'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 31'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 42'Option'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 50'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 61'Option'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 69'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A*****************************************************************
+     A*  ADD LIBRARIES (KEYS)
+     A*****************************************************************
+     A          R ADDLIBR
+     A                                      OVERLAY
+     A                                 23 21'F12=PREVIOUS'
+     A                                      DSPATR(HI)
+     A                                      COLOR(RED)
+     A                                 23 46'F6=UPDATE LIBRARIES'
+     A                                      COLOR(RED)
+     A  41                                  DSPATR(ND)
+     A            ERROR         75A  O 24  2COLOR(WHT)
+     A*****************************************************************
+     A*  ADD LIBRARIES (SUBFILE)
+     A*****************************************************************
+     A          R ADDLIBS                   SFL
+     A*%%TS  SD  20040224  134032  JXF         REL-V5R2M0  5722-WDS
+     A            SELECT         1A  B  5  7VALUES(' ' 'X')
+     A            LIBNAME       10A  O  5 12
+     A*****************************************************************
+     A*  ADD LIBRARIES (CONTROL)
+     A*****************************************************************
+     A          R ADDLIBC                   SFLCTL(ADDLIBS)
+     A N41                                  CF06(06 'UPDATE')
+     A                                      CA12(12 'EXIT')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0064)
+     A  *DS3                                SFLLIN(0004)
+     A            ADDRRN         4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2'RGZLIBD'
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'LIBCTL  '
+     A                                  2 28' REORGANIZATION LIBRARIES '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  4'Select'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 12'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 23'Select'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 31'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 42'Select'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 50'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 61'Select'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 69'Lib Name  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A*****************************************************************
+     A*  NO LIBRARIES
+     A*****************************************************************
+     A          R NOLIBR
+     A                                  8 24' NO LIBRARIES HAVE BEEN SPECIFIED '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                 10 37' + + + '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                 12 21' FOR THE REORGANIZATION INQUIRY TO-
+     A                                       WORK '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                 14 17' AT LEAST ONE LIBRARY WILL NEED TO-
+     A                                       BE SPECIFIED '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                 17 26' '
+     A*****************************************************************
+     A*  ERROR SUBFILE
+     A*****************************************************************
+     A          R ERRSFL                    SFL
+     A                                      SFLMSGRCD(24)
+     A            MSGKEY                    SFLMSGKEY
+     A            MSGQ                      SFLPGMQ
+     A*****************************************************************
+     A*  ERROR SUBFILE CONTROL
+     A*****************************************************************
+     A          R ERRSFLC                   SFLCTL(ERRSFL)
+     A                                      LOCK
+     A                                      OVERLAY
+     A N37                                  SFLDSP
+     A N37                                  SFLDSPCTL
+     A N37                                  SFLINZ
+     A  37                                  SFLDLT
+     A N37                                  SFLEND
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0001)
+     A            MSGQ                      SFLPGMQ

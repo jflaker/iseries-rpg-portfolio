@@ -1,0 +1,232 @@
+     A*%%TS  SD  20040910  150719  RCARNEY     REL-V5R2M0  5722-WDS
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CF03(03)
+     A                                      CF05(05)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20040907  121040  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            XDATE6         6Y 0H
+     A            OPTION         1A  B  8  3DSPATR(PC)
+     A                                      COLOR(BLU)
+     A                                      VALUES(' ' 'R' 'A')
+     A            XDATE          8Y 0O  8  5COLOR(PNK)
+     A                                      EDTWRD('  /  /    ')
+     A            #STR5          5Y 0O  8 16EDTCDE(Z)
+     A            NAMSTR        22A  O  8 22COLOR(PNK)
+     A            FSALES         8Y 2O  8 45EDTCDE(J)
+     A                                      COLOR(WHT)
+     A            ACTSLS         8Y 2O  8 57EDTCDE(J)
+     A            MFLAG         11A  O  8 69
+     A  71                                  COLOR(RED)
+     A  72                                  COLOR(BLU)
+     A  73                                  COLOR(GRN)
+     A  74                                  COLOR(YLW)
+     A  75                                  COLOR(WHT)
+     A  76                                  COLOR(TRQ)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20040910  150719  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0500)
+     A                                      SFLPAG(0012)
+     A                                      CF11(11)
+     A                                      CF08(08)
+     A  78                                  CF06(06)
+     A                                      CA09(09)
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  98                                  INVITE
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  43                                  SFLDSPCTL
+     A  45                                  SFLCLR
+     A  98                                  SFLEND(*MORE)
+     A  23                                  SFLMSG('Store number not found in f-
+     A                                      ile.' 23)
+     A  24                                  SFLMSG('Missing sales, store cannot-
+     A                                       be unplugged!' 24)
+     A  25                                  SFLMSG('Report Completed' 25)
+     A            RRN            4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 24' Missing Sales Retrieval Screen '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Search From Date:'
+     A                                      COLOR(RED)
+     A            FRDATE         8Y 0B  4 20COLOR(PNK)
+     A                                      EDTWRD('  /  /   0')
+     A                                      EDTMSK('  &  &    ')
+     A                                  4 31'To'
+     A                                      COLOR(WHT)
+     A            TODATE         8Y 0B  4 34EDTWRD('  /  /   0')
+     A                                      COLOR(PNK)
+     A                                      EDTMSK('  &  &    ')
+     A                                  4 50'Show Unplugged Sales:'
+     A                                      COLOR(GRN)
+     A            $UNPLUGED      3A  B  4 72VALUES('YES' 'NO ')
+     A                                      COLOR(YLW)
+     A                                  6  6'Trans'
+     A                                      COLOR(WHT)
+     A                                  6 16'Store'
+     A                                      COLOR(WHT)
+     A                                  6 45'*--- S  A  L  E  S ---*'
+     A                                      COLOR(WHT)
+     A                                  7  2'Opt  Date    Number Store Name    -
+     A                                                    Flash      Actual  St-
+     A                                      atus     '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRN
+     A*%%TS  SD  20040903  103001  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  2'Option:'
+     A                                      COLOR(WHT)
+     A                                 22 10'R'
+     A                                      COLOR(YLW)
+     A                                 22 12'Retrieve sales'
+     A                                 22 35'Total:'
+     A            STOTAL         4Y 0O 22 42EDTCDE(Z)
+     A                                      COLOR(WHT)
+     A                                 22 49'Missing:'
+     A            SMISSING       4Y 0O 22 58EDTCDE(Z)
+     A                                      COLOR(RED)
+     A                                 22 65'Retrieved:'
+     A            SRETRIEVED     4Y 0O 22 76COLOR(TRQ)
+     A                                      EDTCDE(Z)
+     A                                 23  2'F3=End'
+     A                                      COLOR(BLU)
+     A                                 23  9'F5=Refresh'
+     A                                      COLOR(BLU)
+     A  78                             23 20'F6=Rtv Missing Sales'
+     A                                      COLOR(BLU)
+     A                                 23 41'F8=Missing EJ'
+     A                                      COLOR(BLU)
+     A                                 23 55'F9=Polled Sls'
+     A                                      COLOR(BLU)
+     A                                 23 69'F11=Prt Rpt'
+     A                                      COLOR(BLU)
+     A            ERRMSG        60A  O 24  2COLOR(WHT)
+     A          R SCRN1EJ                   SFL
+     A*%%TS  SD  20040907  121040  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            XDATE6         6Y 0H
+     A            OPTION         1A  B  8  3DSPATR(PC)
+     A                                      COLOR(BLU)
+     A                                      VALUES(' ' 'R' 'A')
+     A            XDATE          8Y 0O  8  5COLOR(PNK)
+     A                                      EDTWRD('  /  /    ')
+     A            #STR5          5Y 0O  8 16EDTCDE(Z)
+     A            NAMST1        30A  O  8 22COLOR(PNK)
+     A            MFLAG         11A  O  8 54
+     A  71                                  COLOR(RED)
+     A  72                                  COLOR(BLU)
+     A  73                                  COLOR(GRN)
+     A  74                                  COLOR(YLW)
+     A  75                                  COLOR(WHT)
+     A  76                                  COLOR(TRQ)
+     A          R SCRN2EJ                   SFLCTL(SCRN1EJ)
+     A*%%TS  SD  20011031  103052  RXC         REL-V4R4M0  5769-PW1
+     A                                      CF08(08)
+     A  79                                  CF06(06)
+     A                                      SFLSIZ(0500)
+     A                                      SFLPAG(0012)
+     A                                      SFLCSRRRN(&CSRRRE)
+     A  98                                  INVITE
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  43                                  SFLDSPCTL
+     A  45                                  SFLCLR
+     A  98                                  SFLEND(*MORE)
+     A            RRNEJ          4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRE         5S 0H
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 18' Missing Electronic Journal Retrie-
+     A                                      val Screen '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Search From Date:'
+     A                                      COLOR(RED)
+     A            FRDATE         8Y 0B  4 20COLOR(PNK)
+     A                                      EDTWRD('  /  /   0')
+     A                                      EDTMSK('  &  &    ')
+     A                                  4 31'To'
+     A                                      COLOR(WHT)
+     A            TODATE         8Y 0B  4 34EDTWRD('  /  /   0')
+     A                                      COLOR(PNK)
+     A                                      EDTMSK('  &  &    ')
+     A                                  6  6'Trans'
+     A                                      COLOR(WHT)
+     A                                  6 16'Store'
+     A                                      COLOR(WHT)
+     A                                  7  2'Opt  Date    Number Store Name    -
+     A                                                        Status           -
+     A                                               '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRNEJ
+     A*%%TS  SD  20030919  094648  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  2'Option:'
+     A                                      COLOR(WHT)
+     A                                 22 10'R'
+     A                                      COLOR(YLW)
+     A                                 22 12'Retrieve EJ'
+     A                                 22 30'Total Missing:'
+     A            SMISSING       4Y 0O 22 45COLOR(TRQ)
+     A                                      EDTCDE(Z)
+     A                                 23  2'F3=End'
+     A                                      COLOR(BLU)
+     A                                 23 10'F5=Refresh'
+     A                                      COLOR(BLU)
+     A  79                             23 22'F6=Retrieve Missing EJ'
+     A                                      COLOR(BLU)
+     A                                 23 48'F8=Missing Sales'
+     A                                      COLOR(BLU)
+     A            ERRMSG        60A  O 24  2COLOR(WHT)
+     A          R ALLHERE
+     A*%%TS  SD  20010416  131907  JXF         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A                                 12 17' N o   S a l e s   W e r e   M i s-
+     A                                       s e d ! ! ! !'
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A          R ALLEJ
+     A*%%TS  SD  20011031  103052  RXC         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                 12 11' N o   E l e c t r o n i c   J o u-
+     A                                       r n a l s   M i s s e d '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)

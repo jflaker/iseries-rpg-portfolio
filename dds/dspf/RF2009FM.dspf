@@ -1,0 +1,211 @@
+      *
+      *   DATE MODIFIED.: 2002-06-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   RFPIKPF
+      **************************************************************
+     A*%%TS  SD  20020621  153804  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA01
+     A          R SCRN0
+     A*%%TS  SD  19950607  110437  MXK         REL-V3R1M0  5763-PW1
+     A                                  1  2'RF2009'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2 20' Warehouse Pick/Carton Staging Inq-
+     A                                      uiry  '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  6  3'Enter warehouse:'
+     A                                      COLOR(WHT)
+     A            PKWHS     R        B  6 20REFFLD(WHSNUMP040 JDAREF)
+     A                                      CHECK(RB ER)
+     A  49                                  ERRMSG('NOT A WAREHOUSE')
+     A                                      COLOR(TRQ)
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F1 = End'
+     A                                      COLOR(WHT)
+     A          R NOREC
+     A*%%TS  SD  19990427  152739  MXK         REL-V4R2M0  5769-PW1
+     A                                  1  2'RF2009'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2 20' Warehouse Pick/Carton Staging Inq-
+     A                                      uiry  '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  9 12'No records found for warehouse:'
+     A                                      COLOR(WHT)
+     A            PKWHS     R        O  9 44REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLOR(PNK)
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F1 = End'
+     A                                      COLOR(WHT)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  19950614  162901  MXK         REL-V3R1M0  5763-PW1
+     A            PKZON     R        O  7  2REFFLD(RRFPIK/PKZON *LIBL/RFPIKPF)
+     A                                      COLOR(PNK)
+     A            AISL      R        O  7  6REFFLD(RRFPIK/PKAIS *LIBL/RFPIKPF)
+     A                                      COLOR(WHT)
+     A            EQIP           3A  O  7 10COLOR(PNK)
+     A            OPER      R        O  7 15REFFLD(RRFPIK/PKPUS *LIBL/RFPIKPF)
+     A                                      COLOR(WHT)
+     A            PP             3Y 0O  7 28COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A            PC             6Y 0O  7 32COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A            PFS            3Y 0O  7 41COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PFC            6Y 0O  7 45COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PPS            3Y 0O  7 54COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A            PPC            6Y 0O  7 58COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A            PSP            3Y 0O  7 67COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PSC            6Y 0O  7 71COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PRI            1A  O  7 79
+     A                                      COLOR(RED)
+     A                                      DSPATR(BL)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  19950614  162901  MXK         REL-V3R1M0  5763-PW1
+     A                                      SFLSIZ(0141)
+     A                                      SFLPAG(0014)
+     A                                      CF05
+     A                                      CF06
+     A                                      CF07
+     A                                      KEEP
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A                                  1  2'RF2009'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2 20' Warehouse Pick/Carton Staging Inq-
+     A                                      uiry  '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            STRNAM    R        O  3 25REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  4 42'******* Picks ********'
+     A                                      COLOR(YLW)
+     A                                  4 68'Pallet'
+     A                                      COLOR(YLW)
+     A                                  4 79'P'
+     A                                      COLOR(YLW)
+     A                                  5 29'Putaway'
+     A                                      COLOR(YLW)
+     A                                  5 44'Full'
+     A                                      COLOR(YLW)
+     A                                  5 55'Partial'
+     A                                      COLOR(YLW)
+     A                                  5 68'Staging'
+     A                                      COLOR(YLW)
+     A                                  5 79'R'
+     A                                      COLOR(YLW)
+     A                                  6  2'Zn'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  6  6'Ai'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 10'Eqp'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 15'Operator'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 28'Plt'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 34'Ctns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 41'Stp'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 47'Ctns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 54'Stp'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 60'Ctns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 67'Plt'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 73'Ctns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 79'I'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R SCRN3
+     A*%%TS  SD  20010206  103138  MXK         REL-V4R2M0  5769-PW1
+     A                                      KEEP
+     A                                 22  5'Warehouse Totals:'
+     A                                      COLOR(BLU)
+     A            TPP            5Y 0O 22 26COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPC            6Y 0O 22 32COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPFS           5Y 0O 22 39COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPFC           6Y 0O 22 45COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPPS           5Y 0O 22 52COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPPC           6Y 0O 22 58COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPSP           5Y 0O 22 65COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TPSC           6Y 0O 22 71COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F1 = End'
+     A                                      COLOR(WHT)
+     A                                 24 19'F5 = Refresh'
+     A                                      COLOR(WHT)
+     A                                 24 42'F6 = View by Date'
+     A                                      COLOR(WHT)
+     A                                 24 69'F7 = Detail'
+     A                                      COLOR(WHT)

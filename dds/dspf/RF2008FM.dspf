@@ -1,0 +1,167 @@
+     A*%%TS  SD  20040204  144228  LXS         REL-V5R2M0  5722-WDS
+     A*
+     A*   DATE MODIFIED.: 2002-06-25
+     A*   S. R. NUMBER..: STONE
+     A*   CHANGED BY....: JEFF FLAKER
+     A*   DESCRIPTION...: STORE NUMBER EXPANSION
+     A*                   RFPIKPF
+     A***************************************************************
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA01
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20040130  115340  LXS         REL-V5R2M0  5722-WDS
+     A            PKWHS     R        H      REFFLD(WHSNUMP040 JDAREF)
+     A            PKSLT     R        H      REFFLD(RRFPIK/PKSLT *LIBL/RFPIKPF)
+     A            PKUPC     R        H      REFFLD(RRFPIK/PKUPC *LIBL/RFPIKPF)
+     A            HFLD1         45A  H
+     A            HFLD2         45A  H
+     A            WP             1A  H
+     A            SELECT         1A  B  7  2COLOR(BLU)
+     A                                      VALUES(' ' 'I')
+     A                                      CHECK(ER)
+     A  99                                  DSPATR(ND)
+     A  99                                  DSPATR(PR)
+     A            FIELD         45A  O  7  4
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(WHT)
+     A            QTY            6Y 0O  7 51
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            EACH           6Y 0O  7 58
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PIK            6Y 0O  7 65
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PID       R        O  7 72REFFLD(RRFPIK/PKPID *LIBL/RFPIKPF)
+     A  69                                  COLOR(PNK)
+     A N69                                  COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            PKMSG          7A  O  8  4COLOR(WHT)
+     A            PIKER     R        O  8 12REFFLD(RRFPIK/PKPUS *LIBL/RFPIKPF)
+     A                                      COLOR(WHT)
+     A            PIKDT     R        O  8 23REFFLD(RRFPIK/PKPDT *LIBL/RFPIKPF)
+     A                                      COLOR(WHT)
+     A                                      EDTWRD('    -  -  ')
+     A            PIKTM     R        O  8 34REFFLD(RRFPIK/PKPTM *LIBL/RFPIKPF)
+     A                                      COLOR(WHT)
+     A                                      EDTWRD('  :  :  ')
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20040204  144228  LXS         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0141)
+     A                                      SFLPAG(0007)
+     A                                      CF05
+     A                                      CF07
+     A                                      KEEP
+     A                                      OVERLAY
+     A                                      SFLDROP(CF06)
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A                                  1  2'RF2008'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2 20' Warehouse Pick/Carton Staging Inq-
+     A                                      uiry  '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Warehouse:'
+     A                                      COLOR(WHT)
+     A            PKWHS     R        O  4 13REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLOR(PNK)
+     A            STRNAM    R        O  4 18REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                      DSPATR(UL)
+     A N07                              5 45'Full'
+     A                                      COLOR(YLW)
+     A                                  5 51'Number'
+     A                                      COLOR(YLW)
+     A                                  5 59'Each'
+     A                                      COLOR(YLW)
+     A                                  5 66'Carton Stageing'
+     A                                      COLOR(YLW)
+     A                                  6  3'Pri'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  6  9'Zon'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  6 14'Ais'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  6 18'Eqp'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A  07                              6 24'     UPC     '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A N07                              6 23'Driver'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A N07                              6 33'  Slot  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A  07                              6 39'Short Desc'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A N07                              6 45'Pick'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 52'Crtns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 59'Crtns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 66'Crtns'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 72'Pallet ID'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R SCRN3
+     A*%%TS  SD  19990813  101300  SXCPROD     REL-V4R2M0  5769-PW1
+     A                                      KEEP
+     A                                 22  2'NC Plt:'
+     A                                      COLOR(BLU)
+     A            NCPLT          3Y 0O 22 10COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A                                 22 16'NC Ctn:'
+     A                                      COLOR(BLU)
+     A            NCCTN          5Y 0O 22 24COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A                                 22 32'Warehouse Totals:'
+     A                                      COLOR(BLU)
+     A            FQTY           6Y 0O 22 50COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            FEACH          6Y 0O 22 57COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            FPIK           6Y 0O 22 64COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F1=End'
+     A                                      COLOR(WHT)
+     A                                 24 11'F5=Refresh'
+     A                                      COLOR(WHT)
+     A                                 24 24'F6=Picker'
+     A                                      COLOR(WHT)
+     A                                 24 36'F7=Toggle'
+     A                                      COLOR(WHT)
+     A                                 24 51'I = Slot Locations within UPC'
+     A                                      COLOR(WHT)

@@ -1,0 +1,69 @@
+     A*%%TS  SD  20020403  115544  JXF         REL-V4R4M0  5769-PW1
+     A*            10:00:34    QPGMR       REL-R08M00  5714-UT1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R SCRN1
+     A*%%TS  SD  20020403  115544  JXF         REL-V4R4M0  5769-PW1
+     A                                      CF01
+     A                                      CF03
+     A                                      CF05
+     A                                      CF07
+     A                                      KEEP
+     A            QPROG         10A  O  1  5COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 65'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'         Create Each Pick Labels  -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 65'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  6 21'Warehouse.....:'
+     A                                      COLOR(WHT)
+     A            INLOC     R        B  6 37REFFLD(STRNUMP040 JDAREF)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A  42                                  DSPATR(PR)
+     A  42                                  DSPATR(UL)
+     A  42                                  COLOR(WHT)
+     A N42                                  DSPATR(CS)
+     A N42                                  COLOR(TRQ)
+     A                                      DSPATR(HI)
+     A                                      EDTCDE(Z)
+     A                                      CHECK(ER)
+     A                                      CHECK(RB)
+     A                                  8 21'To Store......:'
+     A                                      COLOR(WHT)
+     A            DSTORE         4S 0B  8 37CHECK(RB)
+     A  50                                  DSPATR(RI)
+     A                                      COLOR(TRQ)
+     A                                 10 21'Supplies /'
+     A                                      COLOR(WHT)
+     A                                 11 24'Merchandise:'
+     A                                      COLOR(WHT)
+     A            LABTYP         1A  B 11 37COLOR(TRQ)
+     A                                 13 21'Labels Needed.:'
+     A                                      COLOR(WHT)
+     A            NUMLBL         3S 0B 13 37CHECK(RB)
+     A                                      COLOR(TRQ)
+     A            ERROR         60A  O 19 11DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR    R        O 21  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 23  2'F1=Return'
+     A                                      COLOR(WHT)
+     A                                 23 40'F5=Store Search'
+     A                                      COLOR(WHT)

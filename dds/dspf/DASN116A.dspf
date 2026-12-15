@@ -1,0 +1,274 @@
+     A*%%TS  SD  20040219  134909  MXK         REL-V5R2M0  5722-WDS
+     A*===============================================================*
+     A*                     MODIFICATION LOG                          *
+     A*===============================================================*
+     A* SR. NO#      DATE    AUTHOR    DESCRIPTION                    *
+     A* ========== ========  ======    ===============================*
+     A* UPCCONVJDA 01/30/04   AXG      UPC EXPANSION. RECOMPILE ONLY. *
+     A*===============================================================*
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN1
+     A*%%TS  SD  20010117  082429  MXK         REL-V4R2M0  5769-PW1
+     A                                  1  2'RASN116A'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 20'          Deleted ASN Inquiry     -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                  5  3'Enter one of the following:'
+     A                                      COLOR(WHT)
+     A                                  7 14'Vendor Bar..:'
+     A                                      COLOR(WHT)
+     A            INVBR     R        B  7 28REFFLD(RDLT856/D9U128 *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(TRQ)
+     A                                  9 16'-OR-'
+     A                                      COLOR(PNK)
+     A                                 11 14'B.O.L.......:'
+     A                                      COLOR(WHT)
+     A            INBOL     R        B 11 28REFFLD(RDLT856/D1BLD# *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(TRQ)
+     A                                 13 16'-OR-'
+     A                                      COLOR(PNK)
+     A                                 15 14'Ship Id.....:'
+     A                                      COLOR(WHT)
+     A            INASN     R        B 15 28REFFLD(RDLT856/H1SHID *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(TRQ)
+     A                                 17 16'-OR-'
+     A                                      COLOR(PNK)
+     A                                 19 14'PO Number...:'
+     A                                      COLOR(WHT)
+     A            INPOT     R        B 19 28REFFLD(RASNDET/ASPOT *LIBL/ASNDETPF)
+     A                                      COLOR(TRQ)
+     A            INPON     R        B 19 30REFFLD(RASNDET/ASPON *LIBL/ASNDETPF)
+     A                                      CHECK(RB)
+     A                                      COLOR(TRQ)
+     A            ERROR         60A  O 22 11DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3 = End'
+     A                                      COLOR(WHT)
+     A          R SFL1                      SFL
+     A*%%TS  SD  20040219  134909  MXK         REL-V5R2M0  5722-WDS
+     A            INSEL          1A  B  6  2COLOR(TRQ)
+     A                                      VALUES(' ' 'E')
+     A                                      CHECK(ER)
+     A            H1SHID    R        O  6  5REFFLD(RDLT856/H1SHID *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A            D5VND#    R        O  6 36REFFLD(RDLT856/D5VND# *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A            VNAME         15A  O  6 43COLOR(PNK)
+     A            D5PONO    R        O  6 59REFFLD(RDLT856/D5PONO *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A            D1SHPD    R        O  6 67REFFLD(RDLT856/D1SHPD *LIBL/DLT856P-
+     A                                      F)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A            D1BLD#    R        O  7  5REFFLD(RDLT856/D1BLD# *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(WHT)
+     A                                  7 36'Ship to:'
+     A                                      COLOR(WHT)
+     A            D1STR#         4S 0O  7 45COLOR(WHT)
+     A                                      TEXT('STORE NUMBER/4')
+     A            SLOC      R        O  7 49REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A                                  7 59'Dist to:'
+     A                                      COLOR(WHT)
+     A            D5STR#         4S 0O  7 68COLOR(WHT)
+     A                                      TEXT('STORE NUMBER/4')
+     A            DLOC      R        O  7 72REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A            D9U128    R        O  8  5REFFLD(RDLT856/D9U128 *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(GRN)
+     A            D8UPC     R        O  8 26REFFLD(RDLT856/D8UPC *LIBL/DLT856PF)
+     A                                      COLOR(GRN)
+     A            CTNQTY    R        O  8 41REFFLD(RDLT856/CTNQTY *LIBL/DLT856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(GRN)
+     A            D2PKCD    R        O  8 47REFFLD(RDLT856/D2PKCD *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(BLU)
+     A            RCVDAT    R        O  8 53REFFLD(RDLT856/RCVDAT *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(BLU)
+     A                                      EDTWRD('    -  -  ')
+     A            DLTMSG        13A  O  8 64DSPATR(RI)
+     A                                      COLOR(BLU)
+     A          R CTL1                      SFLCTL(SFL1)
+     A*%%TS  SD  20010117  081928  MXK         REL-V4R2M0  5769-PW1
+     A                                      SFLSIZ(0026)
+     A                                      SFLPAG(0005)
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A  42                                  SFLEND(*MORE)
+     A N42                                  SFLCLR
+     A                                  1  2'RASN116A'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 20'          Deleted ASN Inquiry     -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                  5  5'Shipment ID / BOL'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  5 36'Vendor'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  5 59'Po No'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  5 67'Ship Date'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A          R FOOT1
+     A*%%TS  SD  20010117  160016  MXK         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3=End'
+     A                                      COLOR(WHT)
+     A                                 24 13'E=Display Errors'
+     A                                      COLOR(WHT)
+     A          R SFL2                      SFL
+     A*%%TS  SD  20020815  113355  JXF         REL-V4R4M0  5769-PW1
+     A            ERRCDE         1A  O 13 23COLOR(PNK)
+     A            MSG#      R        O 13 25REFFLD(RASNMSG/MSG# *LIBL/ASNMSG)
+     A                                      COLOR(PNK)
+     A            MSGTXT    R        O 13 29REFFLD(RASNMSG/MSGTXT *LIBL/ASNMSG)
+     A                                      COLOR(PNK)
+     A          R CTL2                      SFLCTL(SFL2)
+     A*%%TS  SD  20020815  113355  JXF         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0009)
+     A                                      SFLPAG(0008)
+     A                                      OVERLAY
+     A  44                                  SFLDSP
+     A  44                                  SFLDSPCTL
+     A  44                                  SFLEND(*MORE)
+     A N44                                  SFLCLR
+     A                                  1  2'RASN116A'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 20'          Deleted ASN Inquiry     -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(WHT)
+     A                                  4  2'Ship ID..:'
+     A                                      COLOR(WHT)
+     A            H1SHID    R        O  4 13REFFLD(RDLT856/H1SHID *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                  4 48'Ship to:'
+     A                                      COLOR(WHT)
+     A            D1STR#         4  0O  4 57COLOR(PNK)
+     A                                      TEXT('STORE NUMBER/4')
+     A            SLOC           8A  O  4 61COLOR(PNK)
+     A                                  5  2'BOL......:'
+     A                                      COLOR(WHT)
+     A            D1BLD#    R        O  5 13REFFLD(RDLT856/D1BLD# *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                  5 48'Dist to:'
+     A                                      COLOR(WHT)
+     A            D5STR#         4  0O  5 57COLOR(PNK)
+     A                                      TEXT('STORE NUMBER/4')
+     A            DLOC           8A  O  5 61COLOR(PNK)
+     A                                  6  2'Vendor...:'
+     A                                      COLOR(WHT)
+     A            D5VND#    R        O  6 13REFFLD(RDLT856/D5VND# *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A            VNAME         15A  O  6 20COLOR(PNK)
+     A                                  6 48'PO No..:'
+     A                                      COLOR(WHT)
+     A            D5PONO    R        O  6 57REFFLD(RDLT856/D5PONO *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                  7  2'Ship Date:'
+     A                                      COLOR(WHT)
+     A            D1SHPD    R        O  7 13REFFLD(RDLT856/D1SHPD *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                      EDTWRD('    -  -  ')
+     A                                  7 48'Deleted:'
+     A                                      COLOR(WHT)
+     A            RCVDAT    R        O  7 57REFFLD(RDLT856/RCVDAT *LIBL/DLT856P-
+     A                                      F)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A            D2PKCD    R        O  7 68REFFLD(RDLT856/D2PKCD *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                  9  2'Carton...:'
+     A                                      COLOR(WHT)
+     A            D9U128    R        O  9 13REFFLD(RDLT856/D9U128 *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                 10  2'UPC......:'
+     A                                      COLOR(WHT)
+     A            D8UPC     R        O 10 13REFFLD(RDLT856/D8UPC *LIBL/DLT856PF)
+     A                                      COLOR(PNK)
+     A            IDESCR    R        O 10 26REFFLD(RINVMST/IDESCR *LIBL/INVMST)
+     A                                      COLOR(PNK)
+     A                                 11  2'Quantity.:'
+     A                                      COLOR(WHT)
+     A            CTNQTY    R        O 11 13REFFLD(RDLT856/CTNQTY *LIBL/DLT856P-
+     A                                      F)
+     A                                      COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A                                 12 25'Errors'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A          R FOOT2
+     A*%%TS  SD  20010116  135154  MXK         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3=End'
+     A                                      COLOR(WHT)

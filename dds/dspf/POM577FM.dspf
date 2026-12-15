@@ -1,0 +1,107 @@
+     A*%%TS  SD  20020716  135335  JXJ         REL-V4R4M0  5769-PW1
+     A*  90/04/18  17:34:12    WARD        REL-R02M00  5728-PW1
+     A*            01:05:14    QPGMR       REL-R08M00  5714-UT1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      REF(*LIBL/POMHDR)
+     A                                      CHGINPDFT(CS)
+     A                                      PRINT
+     A*  90/04/18  17:34:12    WARD        REL-R02M00  5728-PW1
+     A*            17:01:32    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN2                     SFL
+     A*%%TS  SD  20020711  124904  JXF         REL-V4R4M0  5769-PW1
+     A                                      KEEP
+     A            SEL            1A  I  9  3DSPATR(HI)
+     A                                      CHECK(ER)
+     A                                      COLOR(TRQ)
+     A            POORDT    R        O  9 44REFFLD(POEDAT)
+     A                                      TEXT('Ship Date')
+     A                                      EDTWRD('  /  /    ')
+     A            POBUYR    R        O  9 66
+     A            POSTOR    R        O  9 17DSPATR(HI)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(BLU)
+     A            STSHRT    R        O  9 22REFFLD(STSHRT TBLSTR)
+     A            PONUMB    R        O  9  8REFFLD(RPOMHDR/PONUMB *LIBL/POMHDR)
+     A            POTYPE    R        O  9  5
+     A            PODPT     R        O  9 40
+     A            POSDAT    R        O  9 55REFFLD(RPOMHDR/POSDAT *LIBL/POMHDR)
+     A                                      EDTWRD('  /  /    ')
+     A            POCODE    R        O  9 71REFFLD(RPOMHDR/POCODE *LIBL/POMHDR)
+     A            POEVEN    R        O  9 77REFFLD(RPOMHDR/POEVEN *LIBL/POMHDR)
+     A            POVNUM    R        O  9 32
+     A*  90/04/18  17:34:12    WARD        REL-R02M00  5728-PW1
+     A*            01:05:14    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN1                     SFLCTL(SCRN2)
+     A*%%TS  SD  19950601  094350  RXR         REL-V3R1M0  5763-PW1
+     A                                      SFLSIZ(0025)
+     A                                      SFLPAG(0012)
+     A                                      CF03
+     A N55                                  ROLLUP(03)
+     A                                      CHANGE(02)
+     A                                      KEEP
+     A                                      BLINK
+     A                                      OVERLAY
+     A N50 51                               SFLDSP
+     A N50                                  SFLDSPCTL
+     A  50                                  SFLCLR
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A                                  1  3'POM577'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 65'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 71DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'         Purchase Order Search    -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 65'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 71TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                  8  3'  P  Number   Loc  ********  Numbe-
+     A                                      r  Dpt  Ord Date  Ship Date  Byr  C-
+     A                                      ode Evnt'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  7 71' Ad  P.O.'
+     A                                      COLOR(WHT)
+     A                                  3  5'Start At:'
+     A                                      COLOR(WHT)
+     A                                  4  9'P.O. Type:'
+     A                                      COLOR(WHT)
+     A                                  4 31'P.O. Number:'
+     A                                      COLOR(WHT)
+     A                                  4 61'Store:'
+     A                                      COLOR(WHT)
+     A            INTYPE    R        B  4 20REFFLD(RPOMHDR/POTYPE *LIBL/POMHDR)
+     A            INNUMB    R        B  4 44REFFLD(RPOMHDR/PONUMB *LIBL/POMHDR)
+     A            INSTOR    R        B  4 68REFFLD(RPOMHDR/POSTOR *LIBL/POMHDR)
+     A                                      EDTCDE(4)
+     A  70                                  DSPATR(PR)
+     A  70                                  COLOR(PNK)
+     A N70                                  COLOR(TRQ)
+     A                                  6  5'T'
+     A                                      COLOR(WHT)
+     A                                  7  5'Y  P.O.                    Vendor'
+     A                                      COLOR(WHT)
+     A*  88/11/21  16:30:17    QPGMR       REL-R01M00  5728-PW1
+     A*            01:05:14    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN3
+     A*%%TS  SD  19950524  141029  RXR         REL-V3R1M0  5763-PW1
+     A                                      KEEP
+     A            CTLSCR    R        O 21  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                 22  2'Cmd 03 = End'
+     A                                      COLOR(WHT)
+     A                                 23 62'Select with an ''X'''
+     A                                      COLOR(WHT)
+     A                                 22 62'Roll Keys to Page'
+     A                                      COLOR(WHT)

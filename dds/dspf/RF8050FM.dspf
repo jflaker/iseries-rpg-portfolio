@@ -1,0 +1,58 @@
+     A*%%TS  SD  20020311  140618  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SCRN1
+     A*%%TS  SD  20020311  140618  JXF         REL-V4R4M0  5769-PW1
+     A                                      PRINT
+     A                                      INVITE
+     A                                      CA01
+     A                                      CA05
+     A                                      BLINK
+     A  54                                  ALARM
+     A                                  1  2' Hi Volume Pallet '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A  11                              2  2'   Production     '
+     A  11                                  COLOR(WHT)
+     A  11                                  DSPATR(RI)
+     A N11                              2  2' Quality Control  '
+     A N11                                  COLOR(WHT)
+     A N11                                  DSPATR(RI)
+     A                                  3  1'PID..:'
+     A                                      COLOR(WHT)
+     A            PID           10Y 0B  3  8COLOR(TRQ)
+     A                                      CHECK(RB)
+     A                                      CHECK(ER)
+     A  50                                  DSPATR(PR)
+     A                                      EDTCDE(Z)
+     A                                  5  1'Store..:'
+     A                                      COLOR(WHT)
+     A            STORE          4Y 0B  5 11COLOR(TRQ)
+     A  51                                  DSPATR(PR)
+     A                                      EDTCDE(Z)
+     A            INBAR         20A  B  6  1COLOR(TRQ)
+     A  52                                  DSPATR(PR)
+     A                                      CHECK(ER)
+     A            ERROR         19A  O  7  1COLOR(RED)
+     A                                  8  1'F1=End '
+     A                                      COLOR(WHT)
+     A                                  8 12'F5=Close'
+     A  53                                  DSPATR(ND)
+     A                                      COLOR(WHT)
+     A          R SCRN2
+     A*%%TS  SD  20000411  155112  SXC         REL-V4R2M0  5769-PW1
+     A                                      CA01
+     A  54                                  ALARM
+     A                                  1  3' Hi Volume Pallet'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  3  6'This Pallet'
+     A                                      COLOR(PNK)
+     A                                  4  4'Contains ERRORS'
+     A                                      COLOR(PNK)
+     A                                  5  5'Put Aside and'
+     A                                      COLOR(PNK)
+     A                                  6  2'Notify a Supervisor'
+     A                                      COLOR(PNK)
+     A                                  8  1'F1=End '
+     A                                      COLOR(WHT)

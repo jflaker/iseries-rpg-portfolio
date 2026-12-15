@@ -1,0 +1,342 @@
+     A*%%TS  SD  20040909  134439  RXC         REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      HLPTITLE('HELP BY PANEL GROUPS')
+     A                                      HLPPNLGRP(WRKSTORE STRMONPNL)
+     A                                      ALTHELP(CA01)
+     A                                      WDWBORDER((*COLOR BLU) (*DSPATR RI)-
+     A                                       (*CHAR '        '))
+     A                                      CA03(03 'EXIT')
+     A                                      HELP
+     A          R NWSMON1S                  SFL
+     A*%%TS  SD  20010719  100348  RXC         REL-V4R4M0  5769-PW1
+     A            S1NAM          5Y 0O  5  2COLOR(WHT)
+     A            S1DSC         18A  O  5  9COLOR(RED)
+     A            S1OFF          1Y 0O  5 30EDTCDE(M)
+     A            S1NWS         10A  O  5 35
+     A            S1STD         10   O  5 46
+     A  40                                  DSPATR(RI)
+     A  41                                  COLOR(RED)
+     A  42                                  COLOR(YLW)
+     A N40                                  COLOR(WHT)
+     A            S1NWSD        20A  O  5 57
+     A                                  6 11'Baud(KB):'
+     A                                      COLOR(BLU)
+     A            S1BAUD         4Y 1O  6 21EDTCDE(4)
+     A                                      COLOR(YLW)
+     A          R NWSMON1C                  SFLCTL(NWSMON1S)
+     A*%%TS  SD  20040909  134439  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(1500)
+     A                                      SFLPAG(0008)
+     A N27                                  INVITE
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  26                                  SFLDSP
+     A  25                                  SFLDSPCTL
+     A  27                                  SFLCLR
+     A N27                                  SFLEND
+     A                                      SFLDROP(CA02)
+     A                                      CA04(04 'PROBLEM STORES')
+     A                                      CA05(05 'REFRESH')
+     A                                      CA06(06 'MENU')
+     A                                      CA07(07 'STORE INQUIRY')
+     A                                      CA09(09 'DSPDEV AUTHORITY')
+     A                                      CA10(10 'WRKCFGSTS')
+     A                                      CA11(11 'CHGDEV AUTHORITY')
+     A                                      CA12(12 'PING NWS')
+     A          H                           HLPPNLGRP(STORE STRMONPNL)
+     A                                      HLPARA(04 002 04 010)
+     A          H                           HLPPNLGRP(NAME STRMONPNL)
+     A                                      HLPARA(04 012 04 029)
+     A          H                           HLPPNLGRP(STATUS STRMONPNL)
+     A                                      HLPARA(04 031 04 039)
+     A          H                           HLPPNLGRP(NET STRMONPNL)
+     A                                      HLPARA(04 041 04 043)
+     A          H                           HLPPNLGRP(NWS STRMONPNL)
+     A                                      HLPARA(04 045 04 047)
+     A          H                           HLPPNLGRP(ETH STRMONPNL)
+     A                                      HLPARA(04 049 04 051)
+     A          H                           HLPPNLGRP(PRT STRMONPNL)
+     A                                      HLPARA(04 053 04 055)
+     A          H                           HLPPNLGRP(PTF STRMONPNL)
+     A                                      HLPARA(04 057 04 059)
+     A          H                           HLPPNLGRP(DSK STRMONPNL)
+     A                                      HLPARA(04 061 04 063)
+     A          H                           HLPPNLGRP(ASP STRMONPNL)
+     A                                      HLPARA(04 065 04 067)
+     A          H                           HLPPNLGRP(JOB STRMONPNL)
+     A                                      HLPARA(04 069 04 071)
+     A          H                           HLPPNLGRP(MED STRMONPNL)
+     A                                      HLPARA(04 073 04 075)
+     A          H                           HLPPNLGRP(ISP STRMONPNL)
+     A                                      HLPARA(04 077 04 079)
+     A            RRN            4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A            PROG          10A  B  1  2DSPATR(PR)
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'NWSMON1C'
+     A                                  2 27' Network Station Monitor '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  2'F06=Menu'
+     A                                      COLOR(BLU)
+     A                                  3 29'Time'
+     A                                      COLOR(YLW)
+     A                                  3 57'Ping on Refresh:'
+     A                                      COLOR(WHT)
+     A            S1PING         3A  B  3 74VALUES('YES' 'NO')
+     A                                      COLOR(TRQ)
+     A                                  4  2'Store'
+     A  60                                  DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  9'Name              '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 28'Offset'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  4 35'Device    '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 46'Status    '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 57'Description         '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A          R NWSMON1T
+     A*%%TS  SD  20030820  154806  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 21  2'Total:'
+     A                                      DSPATR(UL)
+     A            S1TOTL         4Y 0O 21  9EDTCDE(3)
+     A                                      COLOR(WHT)
+     A                                 21 29'Active:'
+     A                                      DSPATR(UL)
+     A            S1ACT          4Y 0O 21 37EDTCDE(3)
+     A                                      COLOR(BLU)
+     A                                 21 42'V-on Pnd:'
+     A            S1VOP          4Y 0O 21 52EDTCDE(3)
+     A                                      COLOR(PNK)
+     A                                 21 57'V-off:'
+     A            S1VOFF         4  0O 21 64EDTCDE(3)
+     A                                      COLOR(YLW)
+     A                                 21 14'Rtr/Ping:'
+     A            S1RTR          4Y 0O 21 24EDTCDE(3)
+     A                                      COLOR(RED)
+     A            S1FAIL         3Y 0O 21 77EDTCDE(3)
+     A                                      COLOR(RED)
+     A                                 21 69'Failed:'
+     A          R NWSMON1K
+     A*%%TS  SD  20030826  162522  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 22  2'F1=HELP'
+     A                                      COLOR(BLU)
+     A                                 22 12'F2=2nd line'
+     A                                      COLOR(BLU)
+     A                                 22 26'F3=Exit'
+     A                                      COLOR(BLU)
+     A                                 22 36'F4=Problem Stores'
+     A                                      COLOR(BLU)
+     A                                 22 56'F5=Refresh'
+     A                                      COLOR(BLU)
+     A                                 22 68'F7=Store Inq'
+     A                                      COLOR(BLU)
+     A                                 23  2'F9=Device authority'
+     A                                      COLOR(BLU)
+     A                                 23 24'F10=Device status'
+     A                                      COLOR(BLU)
+     A                                 23 44'F11=Chg Dev authority'
+     A                                      COLOR(BLU)
+     A                                 23 68'F12=Ping NWS'
+     A                                      COLOR(BLU)
+     A            ERRMSG        80A  O 24  1COLOR(WHT)
+     A          R NWSMONPR
+     A*%%TS  SD  19980813  104855  RXC         REL-V3R7M0  5716-PW1
+     A                                      OVERLAY
+     A                                 11 30' R e t r i e v i n g '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A          R NWSMON0R
+     A*%%TS  SD  20010525  101601  JXF         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A                                 11 25' N o   S t o r e s   F o u n d '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                 14  9' A n d   Y o u   T h o u g h t   Y-
+     A                                       o u   W o u l d   N e v e r '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                 17 21' S e e   T h i s   S c r e e n ! !-
+     A                                       ! ! '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A          R NWSMON5S                  SFL
+     A*%%TS  SD  20010702  110632  RXC         REL-V4R4M0  5769-PW1
+     A            S5NAM          5Y 0O  5  2COLOR(WHT)
+     A            S5DSC         18A  O  5  9COLOR(RED)
+     A            S5OFF          1Y 0O  5 30EDTCDE(M)
+     A            S5NWS         10A  O  5 35
+     A            S5STD         10A  O  5 46
+     A  40                                  DSPATR(RI)
+     A  41                                  COLOR(RED)
+     A  42                                  COLOR(YLW)
+     A N40                                  COLOR(WHT)
+     A            S5NWSD        20A  O  5 57
+     A                                  6 11'Baud(KB):'
+     A                                      COLOR(BLU)
+     A            S5BAUD         4  1O  6 21EDTCDE(4)
+     A                                      COLOR(YLW)
+     A          R NWSMON5C                  SFLCTL(NWSMON5S)
+     A*%%TS  SD  20040909  134439  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(1500)
+     A                                      SFLPAG(0008)
+     A                                      CA04(04 'ALL STORES')
+     A                                      CA05(05 'REFRESH')
+     A                                      CA06(06 'MENU')
+     A                                      CA07(07 'STORE INQUIRY')
+     A                                      CA09(09 'DSPDEV AUTHORITY')
+     A                                      CA10(10 'WRKCFGSTS')
+     A                                      CA11(11 'DSPDEV AUTHORITY')
+     A                                      CA12(12 'PING NWS')
+     A N27                                  INVITE
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRR5)
+     A  26                                  SFLDSP
+     A  25                                  SFLDSPCTL
+     A  27                                  SFLCLR
+     A N27                                  SFLEND
+     A                                      SFLDROP(CA02)
+     A            RRN5           4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRR5         5S 0H
+     A            PROG          10A  B  1  2DSPATR(PR)
+     A                                      COLOR(WHT)
+     A                                  1 13' Problem Stores '
+     A                                      DSPATR(RI)
+     A                                      COLOR(RED)
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'NWSMON5C'
+     A                                  2 27' Network Station Monitor '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  2'F06=Menu'
+     A                                      COLOR(BLU)
+     A                                  3 29'Time'
+     A                                      COLOR(YLW)
+     A                                  3 57'Ping on Refresh:'
+     A                                      COLOR(WHT)
+     A            S1PING         3A  B  3 74VALUES('YES' 'NO')
+     A                                      COLOR(TRQ)
+     A                                  4  2'Store'
+     A  60                                  DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  9'Name              '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 28'Offset'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 35'Device    '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 46'Status    '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 57'Description         '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R NWSMON5K
+     A*%%TS  SD  20030826  162522  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 22  2'F1=HELP'
+     A                                      COLOR(BLU)
+     A                                 22 12'F2=2nd line'
+     A                                      COLOR(BLU)
+     A                                 22 26'F3=Exit'
+     A                                      COLOR(BLU)
+     A                                 22 37'F4=All Stores'
+     A                                      COLOR(BLU)
+     A                                 22 54'F5=Refresh'
+     A                                      COLOR(BLU)
+     A                                 22 68'F7=Store Inq'
+     A                                      COLOR(BLU)
+     A                                 23  2'F9=Device authority'
+     A                                      COLOR(BLU)
+     A                                 23 24'F10=Device status'
+     A                                      COLOR(BLU)
+     A                                 23 44'F11=Chg Dev authority'
+     A                                      COLOR(BLU)
+     A                                 23 68'F12=Ping NWS'
+     A                                      COLOR(BLU)
+     A            ERRMSG        80A  O 24  1COLOR(WHT)
+     A          R NWSMONES                  SFL
+     A*%%TS  SD  20010515  123554  RXC         REL-V4R2M0  5769-PW1
+     A            SENAM          5S 0O  5  2
+     A            SENWS         10A  O  5 39
+     A          R NWSMONEC                  SFLCTL(NWSMONES)
+     A*%%TS  SD  19961017  162623  RXC         REL-V3R6M0  5716-PW1
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0016)
+     A  26                                  SFLDSP
+     A  25                                  SFLDSPCTL
+     A  27                                  SFLCLR
+     A N27                                  SFLEND
+     A          R WINMEN
+     A*%%TS  SD  20030501  110345  RXC         REL-V5R2M0  5722-WDS
+     A                                      TEXT('WINDOW MENU')
+     A                                      OVERLAY
+     A                                      WINDOW(5 21 8 34)
+     A                                      WDWBORDER((*COLOR TRQ) (*DSPATR RI)-
+     A                                       (*CHAR '********'))
+     A                                  1  2' STATUS MONITOR MENU SELECTION '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  4'FUNCTION'
+     A                                      DSPATR(UL)
+     A                                  3 27'OPTION'
+     A                                      DSPATR(UL)
+     A                                  4  4'Create NWS Device......>'
+     A                                  4 29'C'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                  5  4'Maintain NWS Device....>'
+     A                                  5 29'M'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                  7  3'Option...>'
+     A            WINCHO         2A  B  7 14DSPATR(HI)
+     A                                      VALUES(' ' 'C' 'M')
+     A                                  7 26'F3 Exit'

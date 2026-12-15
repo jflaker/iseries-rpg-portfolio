@@ -1,0 +1,41 @@
+     A*%%TS  SD  20010402  154250  JXF         REL-V4R2M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CF03(03 'ENDJOB')
+     A          R TOD
+     A*%%TS  SD  20010402  154250  JXF         REL-V4R2M0  5769-PW1
+     A                                      LOCK
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 26' *COMPANY*                    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A                                  2  8USER
+     A                                  2 29' Tip of the Day and User'
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  3 33' Maintence Menu'
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  7  8'CHOOSE WHICH YOU WOULD LIKE TO DO:'
+     A            WHAT           1A  B  7 45
+     A                                  8 13'User Maintenance  ='
+     A                                  8 34'U'
+     A                                      COLOR(WHT)
+     A                                  9 13'Tip Maintenance   ='
+     A                                  9 34'T'
+     A                                      COLOR(WHT)
+     A                                 22 37'F3=EXIT'
+     A            MSGFLD        50A  O 23  5COLOR(WHT)

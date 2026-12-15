@@ -1,0 +1,259 @@
+     A*%%TS  SD  20020719  090241  JXF         REL-V4R4M0  5769-PW1
+     A*===============================================================*
+     A*                     MODIFICATION LOG                          *
+     A*===============================================================*
+     A* SR. NO#     DATE     AUTHOR    DESCRIPTION                    *
+     A* =======   ========   ======    ===============================*
+     A*  6149     10/17/96    AXG      -ADDED FIELD INUPC TO ENTER    *
+     A*                                 UPC# WHEN BOL SEARCH IS USED, *
+     A*                                 ALSO ADDED ASUPC TO SFL.      *
+     A*  6162     10/22/96    AXG      -CHANGED INUPC ERROR INDICATOR *
+     A*                                 TO *IN27.                     *
+     A*  -----    01/26/04    AXG      -UPC EXPANSION-RECOMPILE DUE TO*
+     A*  PROJECT: UPCCONVJDA            FILE ASNDETPF.                *
+     A*===============================================================*
+     A*  89/05/04  13:17:08    WARD        REL-R01M02  5728-PW1
+     A*            15:18:11    QPGMR       REL-R08M00  5714-UT1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A*  89/05/04  13:17:08    WARD        REL-R01M02  5728-PW1
+     A*            14:56:41    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN2                     SFL
+     A*%%TS  SD  20001218  125530  MXK         REL-V4R2M0  5769-PW1
+     A                                      KEEP
+     A            ASUPC     R        H      REFFLD(RASNDET/ASUPC *LIBL/ASNDETPF)
+     A            SEL            1A  B 10  2DSPATR(HI)
+     A                                      CHECK(ER)
+     A  31                                  DSPATR(CS)
+     A N31                                  DSPATR(PR)
+     A            ASNX1     R        O 10  4REFFLD(RASNDET/ASNNO *LIBL/ASNDETPF)
+     A                                      COLOR(WHT)
+     A            ASVBR     R        O 10 35REFFLD(RASNDET/ASVBR *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A            ASVNO     R        O 10 56REFFLD(RASNDET/ASVNO *LIBL/ASNDETPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(WHT)
+     A            ASSHD     R        O 10 65REFFLD(RASNHED/ASSHD *LIBL/ASNHEDPF)
+     A                                      EDTWRD('    /  /  ')
+     A                                      COLOR(PNK)
+     A            ASPRG     R        O 10 78REFFLD(RASNDET/ASPRG *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A            ASNX2     R        O 11  4REFFLD(RASNDET/ASBOL *LIBL/ASNDETPF)
+     A                                      COLOR(PNK)
+     A            ASLBR     R        O 11 35REFFLD(RASNDET/ASLBR *LIBL/ASNDETPF)
+     A                                      COLOR(WHT)
+     A                                 11 56'TYP/PO/STR'
+     A                                      COLOR(PNK)
+     A  42
+     AO 43                                  DSPATR(ND)
+     A            ASPOT     R        O 11 68REFFLD(RASNDET/ASPOT *LIBL/ASNDETPF)
+     A                                      COLOR(WHT)
+     A            ASPON     R        O 11 70REFFLD(RASNDET/ASPON *LIBL/ASNDETPF)
+     A                                      COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A            ASPOS     R        O 11 77REFFLD(RASNDET/ASPOS *LIBL/ASNDETPF)
+     A                                      COLOR(WHT)
+     A                                      EDTCDE(Z)
+     A*  89/05/04  13:17:08    WARD        REL-R01M02  5728-PW1
+     A*            15:18:11    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN1                     SFLCTL(SCRN2)
+     A*%%TS  SD  20020719  090241  JXF         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0013)
+     A                                      SFLPAG(0006)
+     A                                      CF03
+     A N55                                  ROLLUP(03)
+     A                                      CHANGE(02)
+     A                                      CF05
+     A                                      CF07
+     A                                      CF06
+     A                                      KEEP
+     A                                      BLINK
+     A                                      OVERLAY
+     A N50 51                               SFLDSP
+     A N50                                  SFLDSPCTL
+     A  50                                  SFLCLR
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A                                  1  3'ASN304R'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 65'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 71DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'               ASN Search         -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 65'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 71TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                  3  2'Search History:'
+     A                                      COLOR(RED)
+     A                                      DSPATR(RI)
+     A            SHIST          1A  B  3 18COLOR(RED)
+     A                                      VALUES('Y' 'N')
+     A                                      DSPATR(RI)
+     A                                  3 21'Now Searching on...'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A            SEARCH        30A  O  3 42DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                  4  2'Start at......'
+     A                                      DSPATR(HI)
+     A            ERROR         30A  O  4 42DSPATR(HI)
+     A                                      DSPATR(BL)
+     A                                  5  2'Vendor #:'
+     A                                      COLOR(WHT)
+     A            INVEND         6Y 0B  5 12EDTCDE(4)
+     A  41                                  DSPATR(CS)
+     A N41                                  DSPATR(UL)
+     A N41                                  DSPATR(PR)
+     A  21                                  DSPATR(RI)
+     A  21                                  DSPATR(PC)
+     A                                  5 19'PO#:'
+     A                                      COLOR(WHT)
+     A            INTYP     R        B  5 24REFFLD(RASNDET/ASPOT *LIBL/ASNDETPF)
+     A  44                                  DSPATR(CS)
+     A N44                                  DSPATR(UL)
+     A N44                                  DSPATR(PR)
+     A  24                                  DSPATR(RI)
+     A  24                                  DSPATR(PC)
+     A            INPO      R        B  5 26REFFLD(RASNDET/ASPON *LIBL/ASNDETPF)
+     A  44                                  DSPATR(CS)
+     A N44                                  DSPATR(UL)
+     A N44                                  DSPATR(PR)
+     A  24                                  DSPATR(RI)
+     A  24                                  DSPATR(PC)
+     A                                      EDTCDE(Z)
+     A                                  5 33'STR:'
+     A                                      COLOR(WHT)
+     A            INSTR          4D 0B  5 38
+     A  44                                  DSPATR(CS)
+     A N44                                  DSPATR(UL)
+     A N44                                  DSPATR(PR)
+     A  24                                  DSPATR(RI)
+     A  24                                  DSPATR(PC)
+     A                                  5 43'LNT Barcode:'
+     A                                      COLOR(WHT)
+     A            INLCA     R        B  5 56REFFLD(RASN856/UCSCAI *LIBL/ASN856P-
+     A                                      F)
+     A  45                                  DSPATR(CS)
+     A N45                                  DSPATR(UL)
+     A N45                                  DSPATR(PR)
+     A  26                                  DSPATR(RI)
+     A  26                                  DSPATR(PC)
+     A                                      EDTCDE(Z)
+     A            INLCT     R        B  5 59REFFLD(RASN856/UCSCT *LIBL/ASN856PF)
+     A                                      EDTCDE(Z)
+     A  45                                  DSPATR(CS)
+     A N45                                  DSPATR(UL)
+     A N45                                  DSPATR(PR)
+     A  26                                  DSPATR(RI)
+     A            INLID     R        B  5 61REFFLD(RASN856/UCMANI *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A  45                                  DSPATR(CS)
+     A N45                                  DSPATR(UL)
+     A N45                                  DSPATR(PR)
+     A  26                                  DSPATR(RI)
+     A            INLCS     R        B  5 69REFFLD(RASN856/UCSCS# *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A  45                                  DSPATR(CS)
+     A N45                                  DSPATR(UL)
+     A N45                                  DSPATR(PR)
+     A  26                                  DSPATR(RI)
+     A            INLMO     R        B  5 79REFFLD(RASN856/UCMOD# *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A  45                                  DSPATR(CS)
+     A N45                                  DSPATR(UL)
+     A N45                                  DSPATR(PR)
+     A  26                                  DSPATR(RI)
+     A                                  6  2'SHIP ID#:'
+     A                                      COLOR(WHT)
+     A            INASN     R        B  6 12REFFLD(RASNDET/ASNNO *LIBL/ASNDETPF)
+     A  42                                  DSPATR(CS)
+     A N42                                  DSPATR(UL)
+     A N42                                  DSPATR(PR)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A                                  6 43'VND Barcode:'
+     A                                      COLOR(WHT)
+     A            INVCA     R        B  6 56REFFLD(RASN856/UCSCAI *LIBL/ASN856P-
+     A                                      F)
+     A  46                                  DSPATR(CS)
+     A N46                                  DSPATR(UL)
+     A N46                                  DSPATR(PR)
+     A  25                                  DSPATR(RI)
+     A  25                                  DSPATR(PC)
+     A                                      EDTCDE(Z)
+     A            INVCT     R        B  6 59REFFLD(RASN856/UCSCT *LIBL/ASN856PF)
+     A                                      EDTCDE(Z)
+     A  46                                  DSPATR(CS)
+     A N46                                  DSPATR(UL)
+     A N46                                  DSPATR(PR)
+     A  25                                  DSPATR(RI)
+     A            INVID     R        B  6 61REFFLD(RASN856/UCMANI *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A  46                                  DSPATR(CS)
+     A N46                                  DSPATR(UL)
+     A N46                                  DSPATR(PR)
+     A  25                                  DSPATR(RI)
+     A            INVCS     R        B  6 69REFFLD(RASN856/UCSCS# *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A  46                                  DSPATR(CS)
+     A N46                                  DSPATR(UL)
+     A N46                                  DSPATR(PR)
+     A  25                                  DSPATR(RI)
+     A            INVMO     R        B  6 79REFFLD(RASN856/UCMOD# *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A  46                                  DSPATR(CS)
+     A N46                                  DSPATR(UL)
+     A N46                                  DSPATR(PR)
+     A  25                                  DSPATR(RI)
+     A                                  7  2'BOL#....:'
+     A                                      COLOR(WHT)
+     A            INBOL     R        B  7 12REFFLD(RASNDET/ASBOL *LIBL/ASNDETPF)
+     A  43                                  DSPATR(CS)
+     A N43                                  DSPATR(UL)
+     A N43                                  DSPATR(PR)
+     A  23                                  DSPATR(RI)
+     A  23                                  DSPATR(PC)
+     A  43                              7 43'UPC Number.:'
+     A                                      COLOR(WHT)
+     A  43        INUPC     R        B  7 56REFFLD(IUPC INVUPC)
+     A  43                                  DSPATR(CS)
+     A  27                                  DSPATR(RI)
+     A  27                                  DSPATR(PC)
+     A            HEADR1        78A  O  8  2COLOR(WHT)
+     A            HEADR2        78A  O  9  2DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRN3
+     A*%%TS  SD  19951116  091717  PXW         REL-V3R1M0  5763-PW1
+     A                                      KEEP
+     A            CTLSCR    R        O 22  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                 23  2'Cmd 03 = End'
+     A                                      COLOR(WHT)
+     A                                 23 25'Cmd 05 = Toggle Search Key'
+     A                                      COLOR(WHT)
+     A  31                             24  2'''X'' to Select'
+     A                                      COLOR(WHT)
+     A                                 23 60'Cmd 06 = Vendor Srch'
+     A                                      COLOR(WHT)
+     A                                 24 71'Roll Keys'
+     A                                      COLOR(WHT)

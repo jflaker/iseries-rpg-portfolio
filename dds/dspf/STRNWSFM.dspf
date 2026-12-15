@@ -1,0 +1,198 @@
+     A*%%TS  SD  20030306  134252  RXC         REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R STRNWS1
+     A*%%TS  SD  20030306  134252  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A  99                                  ALARM
+     A                                      CA03(03 'EXIT')
+     A                                  1  2'STRNWSR'
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRNWS1 '
+     A                                  2 26' Store Error Message Log '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 16'Store:'
+     A  41                                  DSPATR(RI)
+     A            S1STR#         5Y 0B  5 23CHECK(RZ)
+     A  41                                  DSPATR(PC)
+     A                                      COLOR(YLW)
+     A                                  5 29'System:'
+     A  42                                  DSPATR(RI)
+     A            S1SYSN        10A  B  5 37
+     A  42                                  DSPATR(PC)
+     A                                      COLOR(YLW)
+     A                                  5 48'or All:'
+     A  43                                  DSPATR(RI)
+     A            S1ALL          1A  B  5 56VALUES('Y' 'N')
+     A                                      COLOR(YLW)
+     A                                  5 58'(Y / N)'
+     A                                      COLOR(WHT)
+     A                                  8 16'Date ........>'
+     A  44                                  DSPATR(RI)
+     A                                      COLOR(WHT)
+     A            S1SDAT         8Y 0B  8 31COLOR(TRQ)
+     A  44                                  DSPATR(PC)
+     A                                  9 30'(MMddYYYY)'
+     A                                      COLOR(TRQ)
+     A                                 12 16'Message types:'
+     A                                      COLOR(BLU)
+     A                                 12 31'POS'
+     A                                      COLOR(WHT)
+     A            S1POS          1A  B 12 35COLOR(YLW)
+     A                                      VALUES(' ' 'X')
+     A                                 12 38'File transfers'
+     A                                 13 31'MSG'
+     A                                      COLOR(WHT)
+     A            S1MSG          1A  B 13 35COLOR(YLW)
+     A                                      VALUES(' ' 'X')
+     A                                 13 38'Misc messages'
+     A                                 14 31'DSK'
+     A                                      COLOR(WHT)
+     A            S1DSK          1A  B 14 35COLOR(YLW)
+     A                                      VALUES(' ' 'X')
+     A                                 14 38'Disk errors'
+     A                                 23  2'F3=Exit'
+     A                                      DSPATR(HI)
+     A          R STRNWS3S                  SFL
+     A*%%TS  SD  20000616  132058  JXF         REL-V4R2M0  5769-PW1
+     A                                      SFLNXTCHG
+     A            SHDATE         8Y 0H
+     A            S3SYSN         8A  O  5  2
+     A            S3DATE         8Y 0O  5 11EDTWRD(' 0/  /    ')
+     A                                      COLOR(PNK)
+     A            S3TIME         6Y 0O  5 22EDTWRD(' 0:  :  ')
+     A                                      COLOR(BLU)
+     A            S3DESC        49A  O  5 31COLOR(TRQ)
+     A            S3USER        10A  O  6 70
+     A                                  6  3'Comment:'
+     A                                      COLOR(BLU)
+     A            S3CMNT        50A  B  6 12
+     A            S3REFC         4A  O  7 12COLOR(BLU)
+     A            S3RSCN         5A  O  7 17COLOR(BLU)
+     A            S3DVTY         4A  O  7 23COLOR(BLU)
+     A                                  6 63'|User:'
+     A                                      COLOR(YLW)
+     A          R STRNWS3C                  SFLCTL(STRNWS3S)
+     A*%%TS  SD  20030306  134252  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0500)
+     A                                      SFLPAG(0006)
+     A                                      CA03(03 'EXIT')
+     A                                      CF06(06 'UPDATE')
+     A                                      CA12(12 'PREVIOUS')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A                                      SFLDROP(CA01)
+     A            RRN3           4S 0H      SFLRCDNBR
+     A            CSRRRN         5S 0H
+     A                                  1  2'STRNWSR'
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRNWS3C'
+     A                                  2 26' Store Error Message Log '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  4'POS'
+     A                                      COLOR(WHT)
+     A            S1POS          1A  B  3  8COLOR(YLW)
+     A                                  3 11'MSG'
+     A                                      COLOR(WHT)
+     A            S1MSG          1A  B  3 15COLOR(YLW)
+     A                                  3 18'DSK'
+     A                                      COLOR(WHT)
+     A            S1DSK          1A  B  3 22COLOR(YLW)
+     A                                  3 25'Date:'
+     A                                      COLOR(WHT)
+     A            S1SDAT         8Y 0B  3 31
+     A  44                                  DSPATR(PC)
+     A                                      COLOR(YLW)
+     A                                  4  2'System  '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4 11'Date      '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  4 22'Time    '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  4 31'Description                       -
+     A                                                     '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A          R STRNWS3K
+     A*%%TS  SD  19970904  093719  RXC         REL-V3R6M0  5716-PW1
+     A                                      OVERLAY
+     A                                 23  2'F1=Display Comment'
+     A                                      COLOR(BLU)
+     A                                 23 29'F3=Exit'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 23 48'F6=Update'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 23 68'F12=Previous'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A          R STRNWS0R
+     A*%%TS  SD  19970626  103434  RXC         REL-V3R6M0  5716-PW1
+     A                                      OVERLAY
+     A                                 11 23'No Messages found for this selecti-
+     A                                      on'
+     A                                      DSPATR(UL)
+     A                                      COLOR(RED)
+     A          R ERRSFL                    SFL
+     A                                      SFLMSGRCD(24)
+     A            MSGKEY                    SFLMSGKEY
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  ERRSFLC - Error Message Subfile Control    |
+     A*---------------------------------------------+
+     A          R ERRSFLC                   SFLCTL(ERRSFL)
+     A                                      LOCK
+     A                                      OVERLAY
+     A N25                                  SFLDSP
+     A N25                                  SFLDSPCTL
+     A N25                                  SFLINZ
+     A  25                                  SFLDLT
+     A N25                                  SFLEND
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0001)
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  DUMMY   - Blank out Error Line.            |
+     A*---------------------------------------------+
+     A          R DUMMY
+     A                                      OVERLAY
+     A                                 24  1'                                  '

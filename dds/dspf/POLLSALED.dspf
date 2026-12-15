@@ -1,0 +1,100 @@
+     A*%%TS  SD  20040907  095844  RXC         REL-V5R2M0  5722-WDS
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CF03(03)
+     A          R SCRNSFL                   SFL
+     A*%%TS  SD  20040903  095044  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            STORE          5Y 0O  5  2EDTCDE(Z)
+     A            STRNAME       20A  O  5  8COLOR(PNK)
+     A            MFLAG         11A  O  5 29
+     A  71                                  COLOR(RED)
+     A  72                                  COLOR(BLU)
+     A  73                                  COLOR(GRN)
+     A  74                                  COLOR(YLW)
+     A  75                                  COLOR(WHT)
+     A  76                                  COLOR(TRQ)
+     A          R SCRNCTL                   SFLCTL(SCRNSFL)
+     A*%%TS  SD  20040907  095844  RXC         REL-V5R2M0  5722-WDS
+     A  *DS3                                SFLLIN(0001)
+     A                                      SFLSIZ(0800)
+     A                                      SFLPAG(0032)
+     A                                      SFLCSRRRN(&CSRRRN)
+     A                                      CF05(05)
+     A N27                                  INVITE
+     A                                      OVERLAY
+     A  26                                  SFLDSP
+     A  25                                  SFLDSPCTL
+     A  27                                  SFLCLR
+     A N27                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2'POLLSALE'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  1 32' *COMPANY*         '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A            BLANK          1A  B  1 60DSPATR(PR)
+     A                                      DSPATR(ND)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2'SCRNCTL'
+     A                                  2 27' Store Polled Sales Status '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Store'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  4  8'Store Name          '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  4 29'Status     '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  4 41'Store'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  4 47'Store Name          '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  4 68'Status     '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRNKEY
+     A*%%TS  SD  20040903  135611  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  3'Total Retrieved:'
+     A            S1TOTAL        4Y 0O 22 20COLOR(TRQ)
+     A                                      EDTCDE(Z)
+     A                                 23  2'F3=End'
+     A                                      COLOR(BLU)
+     A                                 23 34'F5=Refresh'
+     A                                      COLOR(BLU)
+     A          R PROCESSING
+     A*%%TS  SD  20040903  133439  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 12 16' R E T R I E V I N G   P O L L E D-
+     A                                         S T O R E S '
+     A                                      COLOR(BLU)
+     A                                      DSPATR(RI)
+     A                                 14 29'Stores Checked:'
+     A            S1PROCESS      4Y 0O 14 45EDTCDE(Z)
+     A                                      COLOR(YLW)
+     A          R NONEHERE
+     A*%%TS  SD  20040902  092936  JFLAKER     REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 12 14' N o   S a l e s   W e r e   R e t-
+     A                                       r i e v e d  Y e t '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)

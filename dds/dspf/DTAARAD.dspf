@@ -1,0 +1,111 @@
+     A*%%TS  SD  20040817  092413  RXC         REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R DTAARA1S                  SFL
+     A*%%TS  SD  20040427  103545  RXC         REL-V5R2M0  5722-WDS
+     A            S1OPTION       1A  B  5  3VALUES(' ' 'C' 'D')
+     A                                      COLOR(WHT)
+     A            S1DTAARA      10A  O  5  6COLOR(GRN)
+     A            S1TYPE         5A  O  5 17COLOR(WHT)
+     A            S1LENGTH       4Y 0O  5 24
+     A            S1TEXT        50A  O  5 30COLOR(WHT)
+     A                                  6  5'Value:'
+     A                                      COLOR(WHT)
+     A            S1VALUE       68A  B  6 12
+     A          R DTAARA1C                  SFLCTL(DTAARA1S)
+     A*%%TS  SD  20040817  092413  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0008)
+     A                                      CA03(03 'EXIT')
+     A                                      CF05(05 'REFRESH')
+     A                                      CF06(06 'UPDATE')
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  22                                  SFLDSP
+     A  21                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR
+     A            CSRRRN         5S 0H
+     A            PGMNAME       10A  O  1  2
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A            PGMUSER       10A  O  2  2
+     A            SYSTEM         8A  O  2 17COLOR(YLW)
+     A                                  2 30' Data Area Maitenance '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  3  2'Option:'
+     A                                      COLOR(WHT)
+     A                                  3 10'C'
+     A                                      COLOR(RED)
+     A                                  3 12'hange;'
+     A                                  3 19'D'
+     A                                      COLOR(RED)
+     A                                  3 21'elete'
+     A                                  4  2'Opt'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4  6'Data Area '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 17'Type '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 23'Length'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  4 30'Text                              -
+     A                                                      '
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A          R DTAARA1K
+     A*%%TS  SD  20040427  103545  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 21  2'__________________________________-
+     A                                      ___________________________________-
+     A                                      _________'
+     A                                 22  2'ADD Data Area:'
+     A                                      COLOR(RED)
+     A            INDTAARA      10A  B 22 17COLOR(WHT)
+     A                                 23  2'F3=EXIT'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A                                 23 36'F5=REFRESH'
+     A                                      COLOR(BLU)
+     A                                 23 71'F6=UPDATE'
+     A                                      COLOR(BLU)
+     A            ERRMSG        77A  O 24  2COLOR(WHT)
+     A          R NOUSERS
+     A*%%TS  SD  20030422  140550  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                  8  7' Y o u r   P r o f i l e   H a s  -
+     A                                       N o t   B e e n   E n t e r e d '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                  9  8' I n t o   T h e   M a i l   N o t-
+     A                                       i f i c a t i o n   F i l e s '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 11  5' P l e a s e   S e e   Y o u r   S-
+     A                                       y s t e m   A d m i n i s t r a t -
+     A                                      o r '
+     A                                      DSPATR(RI)
+     A                                      COLOR(RED)

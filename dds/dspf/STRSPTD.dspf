@@ -1,0 +1,210 @@
+     A*%%TS  SD  20050321  103714  RCARNEY     REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03(03 'EXIT')
+     A          R STRSPT1S                  SFL
+     A*%%TS  SD  20040922  103726  JFLAKER     REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            S1SEL          1A  B  6  3
+     A            S1STRS         5Y 0O  6  6
+     A            S1DSC         30A  O  6 15COLOR(RED)
+     A            S1STD          7A  O  6 47
+     A  40                                  DSPATR(RI)
+     A  40                                  COLOR(RED)
+     A N40                                  COLOR(WHT)
+     A            S1JOB          3A  O  6 56
+     A  41                                  DSPATR(RI)
+     A          R STRSPT1C                  SFLCTL(STRSPT1S)
+     A*%%TS  SD  20030311  162113  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0010)
+     A                                      CA05(05 'REFRESH')
+     A                                      CF06(06 'PROCESS')
+     A                                      OVERLAY
+     A  26                                  SFLDSP
+     A  25                                  SFLDSPCTL
+     A  27                                  SFLCLR
+     A N27                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR
+     A                                  1  2'STRSPTR'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRSPT01'
+     A                                  2 24' Store Status System Maintenance '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5  2'(X)'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5  6'Store   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 15'Name                          '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 47'Status '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5 56'NEW'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R STRSPT1K
+     A*%%TS  SD  20030311  115331  RXC         REL-V5R2M0  5722-WDS
+     A                                 16  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                 17  3'Select from above or Enter'
+     A                                 17 30'Store Number:'
+     A                                      COLOR(WHT)
+     A            S1STR          5Y 0B 17 44CHECK(ER)
+     A                                      EDTCDE(4)
+     A                                      CHECK(RB)
+     A                                      DSPATR(HI)
+     A                                      TEXT('STORE NUMBER')
+     A                                      COLOR(TRQ)
+     A                                 23  3'Cmd 03 = Return'
+     A                                      COLOR(BLU)
+     A            ERRMSG        25A  O 24 28
+     A          R STRSPT03
+     A*%%TS  SD  20050321  103714  RCARNEY     REL-V5R2M0  5722-WDS
+     A N31
+     AON33                                  CF06(06 'UPDATE')
+     A                                      CA12(12 'PREVIOUS SCREEN')
+     A                                      OVERLAY
+     A            H3JOBM         3A  H
+     A            H3PROC         1A  H
+     A            PROG          10A  B  1  2DSPATR(PR)
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRSPT03'
+     A                                  2 24' Store AS/400 Support Utility '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  2'Store'
+     A            S3STOR         5S 0O  4 10COLOR(TRQ)
+     A            S3DSC         30A  O  4 18COLOR(WHT)
+     A                                  5  2'Re-Boot Schedule:'
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                  5 31'Status:'
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                  5 58'Date/Time/Offset'
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                  6  2'ReBoot:'
+     A            S3YN           3A  B  6 14COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                  6 31'Check Statuses..'
+     A            S3CHK          1A  B  6 48COLOR(YLW)
+     A                                      VALUES('Y' 'N')
+     A  31                                  DSPATR(PR)
+     A                                  6 58'EST offset...'
+     A            S3ESTO         1S 0B  6 72COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                  7  4'Needed:'
+     A            S3RBND         3A  B  7 14COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                  7 19'Sent:'
+     A            S3RBST         3A  O  7 25COLOR(YLW)
+     A                                  7 58'EDT offset...'
+     A            S3EDTO         1S 0B  7 72COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                  8 31'Printer.........'
+     A            S3PRT          3A  B  8 48COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                  9  2'Last Reboot:'
+     A            S3LSTRBT       6Y 0O  9 15COLOR(WHT)
+     A                                      EDTCDE(Y)
+     A                                  9 31'Disk usage......'
+     A            S3DSKU         3A  O  9 48COLOR(YLW)
+     A                                  9 58'Store Time...'
+     A            S3TIME         6Y 0O  9 72COLOR(WHT)
+     A                                      EDTWRD('  :  :  ')
+     A                                 10  2'Next Reboot:'
+     A            S3NXTRBT       6Y 0O 10 15COLOR(WHT)
+     A                                      EDTCDE(Y)
+     A                                 10 31'Jobs............'
+     A            S3JOBM         3A  B 10 48COLOR(YLW)
+     A  31
+     AO 32                                  DSPATR(PR)
+     A                                 10 58'Store Date...'
+     A            S3DATE         6Y 0O 10 72COLOR(WHT)
+     A                                      EDTWRD('  /  /  ')
+     A                                 11 31'PLU.............'
+     A            S3PLU          3A  B 11 48COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                 13  2'Misc Flags:                       -
+     A                                                     '
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                 14  2'Interim Sales ENABLED:'
+     A            S3INTSLS       1A  B 14 25COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                 14 31'POS System'
+     A                                 15  2'Process Sales'
+     A            S3SALES        1A  B 15 16COLOR(YLW)
+     A  33                                  DSPATR(PR)
+     A                                      VALUES('N' 'Y')
+     A                                 15 31'(C-CRS N-NCR):'
+     A            S3POSSYS       1A  B 15 46COLOR(YLW)
+     A  31                                  DSPATR(PR)
+     A                                      VALUES(' ' 'C' 'N')
+     A                                 23  2'F6=UPDATE'
+     A  31 33                               DSPATR(ND)
+     A                                      COLOR(BLU)
+     A                                 23 68'F12=PREVIOUS'
+     A                                      COLOR(BLU)
+     A          R ERRSFL                    SFL
+     A                                      SFLMSGRCD(24)
+     A            MSGKEY                    SFLMSGKEY
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  ERRSFLC - Error Message Subfile Control    |
+     A*---------------------------------------------+
+     A          R ERRSFLC                   SFLCTL(ERRSFL)
+     A                                      LOCK
+     A                                      OVERLAY
+     A N37                                  SFLDSP
+     A N37                                  SFLDSPCTL
+     A N37                                  SFLINZ
+     A  37                                  SFLDLT
+     A N37                                  SFLEND
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0001)
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  DUMMY   - Blank out Error Line.            |
+     A*---------------------------------------------+
+     A          R DUMMY
+     A                                      OVERLAY
+     A                                 24  1'                                  '

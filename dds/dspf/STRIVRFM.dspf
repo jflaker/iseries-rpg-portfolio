@@ -1,0 +1,123 @@
+     A*%%TS  SD  20050125  105336  RCARNEY     REL-V5R2M0  5722-WDS
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      PRINT
+     A                                      CF03(03 'Exit')
+     A          R STRIVR1S                  SFL
+     A*%%TS  SD  20040211  140936  JXF         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            S1SELECT       1A  B  6  3VALUES(' ' 'X')
+     A                                      COLOR(TRQ)
+     A            S1NAME        25A  O  6  6
+     A            S1STR          4Y 0O  6 33EDTCDE(Z)
+     A                                      COLOR(WHT)
+     A            S1CURPRT       1A  O  6 39
+     A            S1CHGPRT       1A  B  6 43VALUES('Y' 'N')
+     A                                      COLOR(TRQ)
+     A            S1CURSKIP      3Y 0O  6 48EDTCDE(3)
+     A            S1CHGSKIP      3Y 0B  6 56EDTCDE(3)
+     A                                      RANGE(0 999)
+     A                                      CHECK(RB)
+     A                                      COLOR(TRQ)
+     A            S1RESP         3Y 0O  6 62COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            S1MSG         12A  O  6 67COLOR(BLU)
+     A          R STRIVR1C                  SFLCTL(STRIVR1S)
+     A*%%TS  SD  20050125  105336  RCARNEY     REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0200)
+     A                                      SFLPAG(0017)
+     A                                      CF06(06 'UPDATE')
+     A                                      CF12(12 'SELECT/UNSELECT')
+     A                                      CF13(13 'STORE ORDER')
+     A                                      CF14(14 'STORE ORDER')
+     A  99                                  ALARM
+     A                                      OVERLAY
+     A  26                                  SFLDSP
+     A  27                                  SFLDSPCTL
+     A  25                                  SFLCLR
+     A N29                                  SFLEND
+     A            RRN            4S 0H      SFLRCDNBR
+     A                                  1  2'STRIVRR'
+     A                                      COLOR(WHT)
+     A                                  1 23'        *COMPANY*                 -
+     A                                       '
+     A                                      DSPATR(HI)
+     A                                      DSPATR(RI)
+     A                                      COLOR(YLW)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'STRIVR1C'
+     A                                      DSPATR(HI)
+     A                                  2 12' Maintain Store Register Message I-
+     A                                      nterval (IVR.CFG) '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  2'Fiscal'
+     A                                  3  9'days:'
+     A            #FISCALDAY     2S 0O  3 15DSPATR(HI)
+     A                                  3 18'S/B Responses:'
+     A            #SBRESP        3  0O  3 33COLOR(WHT)
+     A                                  3 38'Rate:'
+     A            #DESRATE      11Y 9O  3 44EDTCDE(3)
+     A                                      DSPATR(HI)
+     A                                  3 62'Total Resp:'
+     A            S1TTLRESP      5Y 0O  3 74EDTCDE(1)
+     A                                      COLOR(WHT)
+     A                                  4  2'Past:'
+     A            #EXPDAYS       2S 0O  4  8DSPATR(HI)
+     A                                  4 15'Target Responses:'
+     A            #TGTRESP       3  0O  4 33COLOR(WHT)
+     A                                  4 38'*Print*'
+     A                                  4 46'*--- Skip ---*'
+     A                                  4 63'Avg/Store:'
+     A            S1AVGRESP      4Y 1O  4 75COLOR(WHT)
+     A                                      EDTCDE(1)
+     A                                  5  2'(X)'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5  6'Name                     '
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5 32'Store'
+     A                                      DSPATR(HI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 38'Cur'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5 42'Chg'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5 46'Current'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5 54'Change'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  5 61'Resp.'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R STRIVR1K
+     A*%%TS  SD  20031201  122141  RXC         REL-V5R2M0  5722-WDS
+     A                                      BLINK
+     A                                      OVERLAY
+     A                                 23  2'F3= Exit'
+     A                                      DSPATR(HI)
+     A                                 23 13'F6= Update'
+     A                                      DSPATR(HI)
+     A                                 23 26'F12=Select/UnSelect'
+     A                                      DSPATR(HI)
+     A                                 23 48'F13=Store Order'
+     A                                      DSPATR(HI)
+     A                                 23 65'F14=Resp. Order'
+     A                                      DSPATR(HI)
+     A            MESSAGE       50A  O 24 15COLOR(WHT)

@@ -1,0 +1,233 @@
+     A*%%TS  SD  20040212  095918  JXF         REL-V5R2M0  5722-WDS
+     A* -------------------------------------------------------- */            |
+     A*        DATE WRITTEN        :  |05|11|2001|               */            |
+     A*        WRITTEN BY          :  JEFF FLAKER                */            |
+     A*        PROGRAM FUNCTION    :  REORGANIZE A FILE          */            |
+     A*                                                          */            |
+     A*        INTERFACE SECTION:                                */            |
+     A*    RGZINQR     - MAIN PROGRAM                            */            |
+     A*    RGZINQD     - DISPLAY FILE                            */
+     A*    RGZMONPF    - FILES WHICH MAY QUALIFY FOR REORG       */
+     A*************************************************************    ***     |
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CF03(03)
+     A                                      CF08(08)
+     A          R BYDELSFL                  SFL
+     A*%%TS  SD  20021220  085407  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            XDATE6         6Y 0H
+     A            OPTION         1A  B  5  3COLOR(BLU)
+     A                                      VALUES(' ' 'A' 'S' 'H')
+     A  78                                  DSPATR(PR)
+     A            LNAME         10A  O  5  6COLOR(PNK)
+     A            FNAME         10A  O  5 17COLOR(PNK)
+     A            MNAME         10A  O  5 28COLOR(PNK)
+     A            TOTRCD        10Y 0O  5 39EDTCDE(1)
+     A                                      COLOR(GRN)
+     A            DELETE        10Y 0O  5 53EDTCDE(1)
+     A                                      COLOR(RED)
+     A            PRCNT          5Y 2O  5 68EDTCDE(1)
+     A            REUSE          1A  O  5 77COLOR(YLW)
+     A                                  6  5'Mbr Size:'
+     A                                      COLOR(BLU)
+     A            MBRSZE        11Y 0O  6 15EDTCDE(1)
+     A                                  6 36'Deleted Rcd Size:'
+     A                                      COLOR(BLU)
+     A            DLTSZE        10Y 0O  6 54EDTCDE(1)
+     A          R BYDELCTL                  SFLCTL(BYDELSFL)
+     A*%%TS  SD  20020530  121648  RXC         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0500)
+     A                                      SFLPAG(0008)
+     A                                      CF17(17)
+     A                                      CF18(18)
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  42                                  SFLDSP
+     A  43                                  SFLDSPCTL
+     A  45                                  SFLCLR
+     A  98                                  SFLEND
+     A                                      SFLDROP(CA02)
+     A            RRNPCT         4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 17' File REORGANIZATION Inquiry by De-
+     A                                      leted Records '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Opt Library    File Name  Member  -
+     A                                             # Records # Del Records  Per-
+     A                                      cnt Reuse'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R BYMEMSFL                  SFL
+     A*%%TS  SD  20021220  085407  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            XDATE6         6Y 0H
+     A            OPTION         1A  B  5  3COLOR(BLU)
+     A                                      VALUES(' ' 'A' 'S' 'H')
+     A  78                                  DSPATR(PR)
+     A            LNAME         10A  O  5  6COLOR(PNK)
+     A            FNAME         10A  O  5 17COLOR(PNK)
+     A            MNAME         10A  O  5 28COLOR(PNK)
+     A            MBRSZE        11Y 0O  5 39EDTCDE(1)
+     A            DLTSZE        10Y 0O  5 54EDTCDE(1)
+     A            PRCNT          5Y 2O  5 68EDTCDE(1)
+     A                                      COLOR(RED)
+     A            REUSE          1A  O  5 77COLOR(YLW)
+     A                                  6  5'# Total Rcds:'
+     A                                      COLOR(BLU)
+     A            TOTRCD        10Y 0O  6 19EDTCDE(1)
+     A                                      COLOR(GRN)
+     A                                  6 34'# Deleted Records:'
+     A                                      COLOR(BLU)
+     A            DELETE        10Y 0O  6 53EDTCDE(1)
+     A                                      COLOR(RED)
+     A          R BYMEMCTL                  SFLCTL(BYMEMSFL)
+     A*%%TS  SD  20020530  102211  RXC         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0500)
+     A                                      SFLPAG(0008)
+     A                                      CF17(17)
+     A                                      CF18(18)
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&CSRRRN)
+     A  42                                  SFLDSP
+     A  43                                  SFLDSPCTL
+     A  45                                  SFLCLR
+     A  98                                  SFLEND
+     A                                      SFLDROP(CA02)
+     A            RRNMEM         4S 0H      SFLRCDNBR(CURSOR)
+     A            CSRRRN         5S 0H
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 30' *COMPANY*         '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 14' File REORGANIZATION Inquiry by LI-
+     A                                      B, FILE then MEMBER '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Opt Library    File Name  Member  -
+     A                                            Member Size  Del Rcd Size Per-
+     A                                      cnt Reuse'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R BYANYK
+     A*%%TS  SD  20011012  151904  RXC         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  2'Option:'
+     A                                      COLOR(WHT)
+     A                                 22 10'A'
+     A                                      COLOR(YLW)
+     A                                 22 12'ADDJOBSCDE'
+     A                                 22 24'H'
+     A                                      COLOR(YLW)
+     A                                 22 26'Submit-On Hold'
+     A                                 22 44'S'
+     A                                      COLOR(YLW)
+     A                                 22 46'Submit Immed'
+     A                                 23  3'F3=End'
+     A                                      COLOR(BLU)
+     A  26                             23 12'F8=Show by Mbr Size'
+     A                                      COLOR(BLU)
+     A                                 23 12'F8=Show by Del Rcds'
+     A                                      COLOR(BLU)
+     A                                 23 34'F17=REBUILD View'
+     A                                      COLOR(BLU)
+     A                                 23 52'F18=EDIT Reorg Library List'
+     A                                      COLOR(BLU)
+     A            ERRMSG        60A  O 24  2COLOR(WHT)
+     A          R NOREORG
+     A*%%TS  SD  20040212  093459  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 10 13' C u r r e n t l y   T h e r e   A-
+     A                                       r e   N o   F i l e s'
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 12 13' T h a t   N e e d   T o   B e   R-
+     A                                       e o r g a n i z e d '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A          R NEEDRBD
+     A*%%TS  SD  20010626  142303  JXF         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                 10 12' T h e   R e b u i l d   o f   t h-
+     A                                       e   F i l e   L i s t '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 12 25' N e e d s   t o   b e   R u n '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 14 15'H i t   F 1 7   t o   R u n   R e -
+     A                                      b u i l d   N o w '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                 16 38' o r '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(BLU)
+     A                                 18 18' H i t   F 3   t o   E x i t   P r-
+     A                                       o g r a m  '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                 23 11'F3=Exit'
+     A                                      COLOR(BLU)
+     A                                 23 46'F17=Run Rebuild Now'
+     A                                      COLOR(BLU)
+     A          R REBUILD
+     A*%%TS  SD  20040212  095918  JXF         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 10 12' T h e   R e b u i l d   o f   t h-
+     A                                       e   F i l e   L i s t '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 12 16' i s   C u r r e n t l y   i n   P-
+     A                                       r o g r e s s '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 14 14' '
+     A                                 14 16' '
+     A                                 14 21' C h e c k   B a c k   i n   a   F-
+     A                                       e w '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                 14 65' '
+     A                                 16 33' M i n u t e s '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                 23 37'F3=Exit'
+     A                                      COLOR(BLU)

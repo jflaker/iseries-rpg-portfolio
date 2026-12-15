@@ -1,0 +1,234 @@
+     A*%%TS  SD  20000328  132615  JXF         REL-V4R2M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03(03 'ENDJOB')
+     A          R IOPRESET1
+     A*%%TS  SD  20000328  132434  JXF         REL-V4R2M0  5769-PW1
+     A                                      KEEP
+     A N50                                  LOCK
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 24' *COMPANY*                       '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A            USER          10A  O  2  8
+     A                                  2 32'System:'
+     A                                      DSPATR(HI)
+     A            SYSNAM         8A  O  2 40
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  5 23'Master Server/TCP reset in progres-
+     A                                      s'
+     A                                      COLOR(YLW)
+     A  50                              7  3'You are about to execute a Master -
+     A                                      Server Reset Procedure. Press CF3 t-
+     A                                      o Exit.'
+     A                                      DSPATR(HI)
+     A  50                              8 28'Press ENTER to continue'
+     A                                      COLOR(RED)
+     A                                 10 28' * *  S T A T U S  * * '
+     A                                      DSPATR(RI)
+     A                                      COLOR(YLW)
+     A            S1STS1        40A  O 11 27
+     A N41                                  COLOR(BLU)
+     A  41                                  COLOR(RED)
+     A  41                                  DSPATR(BL)
+     A            S1STS2        40A  O 12 27
+     A N42                                  COLOR(BLU)
+     A  42                                  COLOR(RED)
+     A  42                                  DSPATR(BL)
+     A            S1STS3        40A  O 13 27
+     A N43                                  COLOR(BLU)
+     A  43                                  COLOR(RED)
+     A  43                                  DSPATR(BL)
+     A            S1STS4        40A  O 14 27
+     A N44                                  COLOR(BLU)
+     A  44                                  COLOR(RED)
+     A  44                                  DSPATR(BL)
+     A            S1STS5        40   O 15 27
+     A  45                                  DSPATR(BL)
+     A N45                                  COLOR(BLU)
+     A  45                                  COLOR(RED)
+     A          R RESET
+     A*%%TS  SD  19970714  160112  RXC         REL-V3R6M0  5716-PW1
+     A                                      LOCK
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 26' *COMPANY*                    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A                                  2  8USER
+     A                                  2 33'System:'
+     A                                      DSPATR(HI)
+     A                                  2 41SYSNAME
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  7 23'NOW PERFORMING A RESET TO SERVER M-
+     A                                      AS'
+     A                                  9 23'APPROXIMATE TIME IS ABOUT 10 MINUT-
+     A                                      ES'
+     A                                 11 20'PLEASE WAIT WHILE THIS PROCEDURE C-
+     A                                      OMPLETES'
+     A                                 13 19'TIME START'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                 13 51'CURRENT TIME'
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A            SSTIM          6Y 0O 14 20EDTWRD('  :  :  ')
+     A                                 14 53TIME
+     A                                 16 20'Processing:'
+     A                                      COLOR(WHT)
+     A            SPROC         40A  O 16 32COLOR(RED)
+     A          R DIRECTN
+     A*%%TS  SD  19970710  150528  RXC         REL-V3R6M0  5716-PW1
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 26' *COMPANY*                    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A                                  2  8USER
+     A                                  2 33'System:'
+     A                                      DSPATR(HI)
+     A                                  2 41SYSNAME
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  9 25'THE NETWORK SERVER IS NOW ACTIVE'
+     A                                 11 20'PLEASE REBOOT THE "IN STORE PROCES-
+     A                                      SOR" PC'
+     A                                 13 24'AND ALL THE REGISTERS AT THIS TIME'
+     A                                 19 29'PRESS ENTER TO CONTINUE'
+     A                                      COLOR(WHT)
+     A          R PROB
+     A*%%TS  SD  20000328  132615  JXF         REL-V4R2M0  5769-PW1
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 26' *COMPANY*                    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A                                  2  8USER
+     A                                  2 33'System:'
+     A                                      DSPATR(HI)
+     A                                  2 41SYSNAME
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  6 23'A PROBLEM WAS DETECTED STARTING TH-
+     A                                      E'
+     A                                      COLOR(RED)
+     A                                      DSPATR(BL)
+     A                                  8 21'MASTER SERVER, PLEASE CALL THE HEL-
+     A                                      P DESK'
+     A                                      COLOR(RED)
+     A                                      DSPATR(BL)
+     A                                 10 19'AND REQUEST TO BE PUT INTO ALTERNA-
+     A                                      TE SERVER.'
+     A                                      DSPATR(BL)
+     A                                      COLOR(RED)
+     A                                 12 23'*!*!*!*!*!*!*!*!*!*!*!*!*!*!*!*!*!-
+     A                                      *'
+     A                                      DSPATR(BL)
+     A                                      COLOR(BLU)
+     A                                 14 18'NETHELP SIGNON HAS BEEN DISABLED T-
+     A                                      EMPORARILY.'
+     A                                      DSPATR(BL)
+     A                                 16 19'YOU WILL BE LOGGED OFF WHEN YOU PR-
+     A                                      ESS ENTER'
+     A                                      DSPATR(BL)
+     A                                 19 29'PRESS ENTER TO CONTINUE'
+     A                                      COLOR(WHT)
+     A          R WNGTERM
+     A*%%TS  SD  19990115  141407  MXG         REL-V4R2M0  5769-PW1
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 26' *COMPANY*                    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A                                  2  8USER
+     A                                  2 33'System:'
+     A                                      DSPATR(HI)
+     A                                  2 41SYSNAME
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  9 25'THE RESET MASTER SERVER PROGRAM'
+     A                                 11 24'CANNOT BE RUN FROM THIS TERMINAL.'
+     A                                 13 24'PLEASE RUN THE RESET FROM TERMINAL'
+     A                                 19 29'PRESS ENTER TO CONTINUE'
+     A                                      COLOR(WHT)
+     A                                 19 53' '
+     A                                 15 28'DSP01 IN THE BACK OFFICE.'
+     A          R WNGUSER
+     A*%%TS  SD  19990115  141407  MXG         REL-V4R2M0  5769-PW1
+     A                                  1  2'Wkst:'
+     A                                      DSPATR(HI)
+     A            JOB           10A  O  1  8
+     A                                  1 26' *COMPANY*                    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A                                  1 66'Date:'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  2  2'User:'
+     A                                      DSPATR(HI)
+     A                                  2  8USER
+     A                                  2 33'System:'
+     A                                      DSPATR(HI)
+     A                                  2 41SYSNAME
+     A                                      COLOR(BLU)
+     A                                  2 66'Time:'
+     A                                      DSPATR(HI)
+     A                                  2 72TIME
+     A                                  9 25'THE RESET MASTER SERVER PROGRAM'
+     A                                 11 23'CANNOT BE RUN WITH THE FLOOR SIGNO-
+     A                                      N.'
+     A                                 13 17'PLEASE RUN THE RESET WITH THE STOR-
+     A                                      E SIGNON ONLY.'
+     A                                 19 29'PRESS ENTER TO CONTINUE'
+     A                                      COLOR(WHT)
+     A                                 19 53' '

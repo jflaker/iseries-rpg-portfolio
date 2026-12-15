@@ -1,0 +1,65 @@
+     A*%%TS  SD  20000403  155043  JXF         REL-V4R2M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03(03 'EXIT')
+     A          R ALTSLS01
+     A*%%TS  SD  20000403  155043  JXF         REL-V4R2M0  5769-PW1
+     A                                      CF06(06 'PROCESS')
+     A                                      OVERLAY
+     A                                  1  2'ALTSALESCL'
+     A                                  1 30' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'ALTSLS01'
+     A                                  2 14' Retrieve Missed Store Sales/ Elec-
+     A                                      tronic Journal '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  5 18'Enter Store# of sales............>'
+     A            S1STR          5Y 0B  5 53COLOR(YLW)
+     A                                      CHECK(RZ)
+     A                                  7 24'Store where sales reside...>'
+     A            S1SYS          5Y 0B  7 53COLOR(YLW)
+     A                                      CHECK(RZ)
+     A                                 23  2'F3=End'
+     A                                      COLOR(BLU)
+     A                                 23 31'F6=Process'
+     A                                      COLOR(BLU)
+     A          R ERRSFL                    SFL
+     A                                      SFLMSGRCD(24)
+     A            MSGKEY                    SFLMSGKEY
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  ERRSFLC - Error Message Subfile Control    |
+     A*---------------------------------------------+
+     A          R ERRSFLC                   SFLCTL(ERRSFL)
+     A                                      LOCK
+     A                                      OVERLAY
+     A N25                                  SFLDSP
+     A N25                                  SFLDSPCTL
+     A N25                                  SFLINZ
+     A  25                                  SFLDLT
+     A N25                                  SFLEND
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0001)
+     A            MSGQ                      SFLPGMQ
+     A*---------------------------------------------+
+     A*  DUMMY   - Blank out Error Line.            |
+     A*---------------------------------------------+
+     A          R DUMMY
+     A                                      OVERLAY
+     A                                 24  1'                                  '
