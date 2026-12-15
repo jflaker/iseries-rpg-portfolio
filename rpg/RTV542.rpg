@@ -1,0 +1,1171 @@
+     F*****************************************************************
+     F* PROGRAM NAME : RTV542                                         *
+     F* PROGRAM USE  : R.T.V. - PRINT FOR MAILING TO VENDOR           *
+     F* DATE WRITTEN : DECEMBER 10,1991                               *
+     F* WRITTEN BY   : *REDACTED*                                     *
+     F*****************************************************************
+     F*                 MODIFICATIONS LOG  RTV542                     *
+     F*    CTL#       DATE     BY            DESCRIPTION              *
+     F* ---------  ---------  ---  ---------------------------------  *
+     F*                                                               *
+A-FR F*  91-0262   09/23/91   FXR  Corrected bug that caused Detail   *
+     F*                            to print for different stores RTV's*
+     F*                            with same RTV numbers.             *
+A-KL F*  91-0581   10/23/91   KXL  Corrected bug that caused totals   *
+     F*                            to accumulate.                     *
+     F*                                                               *
+     F*   BEG. MODIFICATIONS LOG  FOR RTV542                          *
+     F*    CTL#       DATE     BY            DESCRIPTION              *
+     F* ---------  ---------  ---  ---------------------------------  *
+A-TP F*   92-0741   1/31/92   TXP  RTV interface to A/P               *
+     F*                            create credits                     *
+A-TP F*  92-0741   02/19/92   TXP  Do not create frt charge for       *
+     F*                            type E rtv's                       *
+     F*                            Don't pu retail on inv. & dist recs*
+     F*                            Don't use hast total from rtv qty  *
+     F*                            Don't use RA# in notes use tbldsc  *
+     F*                            Make RTV# unique                   *
+A-TP F*  92-0741   02/26/92   TXP  Add retail back to inv/dist files  *
+     F*                            If vendor is factored add factor   *
+     F*                            to invoice file                    *
+     F*                            If rtv is a void then put V in     *
+     F*                            beg. of invoice number             *
+C-LX F*  SRN 139   06/18/92   LXL  Change postion of address on form  *
+     F*                            to allow users to stuff form in a  *
+     F*                            window envelope.                   *
+A-EX F*  92-373    07/30/92   EXG  Add Damage Goods IF RTV TYPE = 'A' *
+     F*                            and IF DAMDEF  = Blank, "do not"   *
+     F*                            RTV to A. P. and "do not" Print    *
+     F*                            RTV Form.                          *
+     F*                            Put Invoice Number on RTV Form.    *
+A-EX F*  92-418    07/30/92   EXG  Re-Print Capabilities              *
+     F*                                                               *
+     F*            02/28/93   MBA  Emergency fix - sized arrays to    *
+     F*                            handle 30 elements since we now    *
+     F*                            have dept 30.                      *
+     F*            11/25/94   GXT  Modified to pass P.O. type/Number, *
+     F*             PJ#3746        (which is stored in RTVREF field)  *
+     F*                            into invoice.                      *
+     F*                                                               *
+     F* CHANGED 03/13/95..*REDACTED*                                 |*
+     F* #3827   ADDED FIELDS AND REVAMPED PRINT LAYOUT TO MATCH SCREEN*
+     F*                                                               *
+     F* CHANGED 03/27/95..*REDACTED*                                 |*
+     F* #4073   FIX DDE ON PO# NOT KEYED                              *
+     F*---------------------------------------------------------------*
+     F* 95-4932    10/05/95   AXG  CHANGED PO# FIELD LENGTH TO 8 LONG *
+     F*                            TO COMPLY WITH FIELD-AIPONO IN     *
+     F*                            FILES APHIST AND APIRTV.           *
+     F*                                                               *
+     F* 95-5022    10/27/95   AXY  ADD BILL OF LANDING NUMBER         *
+     F*                                                               *
+     F* 96-5399    03/01/96   PXW  ADD PRO NUMBER                     *
+     F*                                                               *
+     F* 96-5437    03/07/96   MAD  REMOVE DAMAGE ALLOWANCE LOGIC SO   *
+     F*                            EVERY RTV THAT PASSES THRU THIS    *
+     F*                            PROGRAM WILL GENENRATE A CREDIT    *
+     F*                            INVOICE IN ACCOUNTS PAYABLE        *
+     F*                            REGARTLESS OF IT'S TYPE.           *
+     F*                                                               *
+     F* 96-5611    05/02/96   AXG  ADDED CARRIER NAME AND CARTON QTY  *
+     F*                            ONTO REPORT FROM FILE-RTVSUP,PRINTS*
+     F*                            ONLY WHEN RTV IS A "RAD" RTV.      *
+     F*                                                               *
+     F* 6687  1997-03-31  *REDACTED*  ADDED FREIGHT COST FOR H TYPES     *
+     F* 6811  1997-05-01  EXG      ADDED FREIGHT COST FOR I TYPES     *
+     F*                                                               *
+     F* 5926  1997-09-16  AXG      MODIFIED PGM TO HANDLE HOME OFFICE *
+     F*                            GENERATED RTV'S.                   *
+     F*                                                               *
+     F* 7373  1997-12-02  *REDACTED*  MAKE SURE RECEIVER NUMBER IS       *
+     F*                            GREATER THAN ZERO                  *
+     F* 7311  1998-02/02  MXS      Y2K MODS.                          *
+     F*                                                               *
+     F* 10025  2000-03-14  *REDACTED*  ADD ADDITIONAL NOTES              *
+     F*                                                               *
+     F*                                                               *
+     F* 10159  2000-04-05  AXG....  CHANGED PGM TO DETERMINE COMPANY  *
+     F*                             FROM STORE NUMBER.                *
+     F*
+     F* STONE  2002-05-28  KXK      EXPAND STORE IN RTVNOT
+     F*
+     F*   DATE MODIFIED.: 2002-05-30
+     F*   S. R. NUMBER..: STONE
+     F*   CHANGED BY....: JEFF FLAKER
+     F*   DESCRIPTION...: STORE NUMBER EXPANSION
+     F*                   WHSRADPF
+     F*
+     F*   DATE MODIFIED.: 2002-06-10
+     F*   PROJECT NAME..: EXW032602
+     F*   CHANGED BY....: EXW
+     F*   DESCRIPTION...: Recompile due to changes in HORTVDPF and
+     F*                   HORTVHPF.
+     F*
+     F*   DATE MODIFIED.: 07/15/2002
+     F*   PROJECT NAME..: STON3
+     F*   CHANGED BY....: *REDACTED*
+     F*   DESCRIPTION...: STORE EXPANSION PROJECT - BIG BANG
+     F*
+     F*   DATE MODIFIED.: 09/04/2002
+     F*   PROJECT NAME..: FIX4
+     F*   CHANGED BY....: *REDACTED*
+     F*   DESCRIPTION...: FIX INVOICE NUMBER - DROP 1ST POSITION OF
+     F*                   RTV NUMBER SO THAT INVOICE NUMBERS WONT
+     F*                   GET DUPLICATED! INVOICE NUMBER IS ONLY
+     F*                   12 POSITIONS LONG.
+     F*
+     F*   DATE MODIFIED.: 10/03/2002
+     F*   PROJECT NAME..: RTVFREIGHT    SEARCH: 21003
+     F*   CHANGED BY....: *REDACTED*
+     F*   DESCRIPTION...: ADDED NEW FREIGHTS CODES FOR AP PROCESS
+     F*
+     F*****************************************************************
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 03/27/2003                                 |*
+      *   PROJECT NAME..: EXW030320                                  |*
+      *   MODIFIED BY...: EXW                                        |*
+      *   DESCRIPTION...: Add RTVTYP 'P' (Destroy/Do Not Return).    |*
+      *                   Will be treated the same as 'J'.           |*
+      *                                                               *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 08/06/2003                                 |*
+      *   PROJECT NAME..: MSG030806A                                 |*
+      *   MODIFIED BY...: MSG                                        |*
+      *   DESCRIPTION...: FIX BUG - RTV TYPES J K M O P are being    |*
+      *                   charged freight                           |*
+      *                                                               *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 01/26/2004                                 |*
+      *   PROJECT NAME..: UPCCONVJDA                                 |*
+      *   MODIFIED BY...: EXW                                        |*
+      *   DESCRIPTION...: Sunrise 2005 - UPC Expansion               |*
+      *                                                               *
+      *   DXM40729   08/20/2004  GXF   Recompile due to changes into
+      *                                INVPCD
+      *                                                               *
+      *   DATE MODIFIED.: 11/04/2004                                 |*
+      *   PROJECT NAME..: SXIFIX                                     |*
+      *   MODIFIED BY...: SXI                                        |*
+      *   DESCRIPTION...: FIX ZIP CODE PROBLEM(ALPHA/DATA DEC ERROR) |*
+      *                                                               *
+      *===============================================================*
+     FRTVHDR  IP  E        L  K        DISK
+     FRTVDTLL1IF  E           K        DISK
+     FINVPCDL1IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+6687 FWHSRADL7IF  E           K        DISK
+     FTBLFLD  IF  E           K        DISK
+     FRTVVEN  IF  E           K        DISK
+     FAPADDR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FGLCNTL  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+5399 FRADADDL2IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     FLIMITS  IRE F      24 12        EDISK                               GL001
+     FINVDAT  IF  E                    DISK                           UC
+     FOPTIONS IF  E           K        DISK                           UC
+A-LX FPOLLDATEIF  E                    DISK                           UC
+     F            RINVDAT                           KRENAMERPOLDAT
+     FRTVSUP  IF  E           K        DISK
+0025 FRTVNOT  IF  E           K        DISK
+5926 FHORTVHPFIF  E           K        DISK
+     FAPIRTV  O   E                    DISK
+     FAPARTV  O   E                    DISK
+     FREPORT  O   F     132     OV     PRINTER
+      *****************************************************************
+     E                    DC         99  8 2
+     E                    DR         99  8 2
+     E                    DT         21  8 2
+     E                    D#         21  2 0
+SXI  E                    ZIP        10  1
+     E    LIMITS  RTVHDR                                                  GL001
+      *****************************************************************
+     I**
+A-FR IRRTVDTL
+A-FR I              RTVFLC                          DTLFLC
+A-TP I              RTVVND                          DTLVND
+A-TP I              RTVNUM                          DTLNUM
+     IRRTVSUP
+     I              RTVCAR                          SUPCAR
+5611 I              RTVCTN                          SUPCTN
+SXI  I** ZIP CODE TEST
+     I            DS
+SXI  I                                        1  10 ZIPTST
+SXI  I                                        1   5 ZIPUS5
+SXI  I                                        6   6 ZIPDSH
+SXI  I                                        7  10 ZIPUS4
+SXI  I                                        1   7 ZIPCAN
+     I** MAJOR MINOR ACCT FOR AP INTERFACE
+     I            DS
+     I                                        1   60DEFPUR
+     I                                        1   30DEFMAJ
+     I                                        4   60DEFMIN
+     ISHPLDA      DS
+     I                                        1 233 SHPLD1
+     I                                      233 338 SHPLD2
+     I*
+     ISHPDT1      DS
+     I                                        1  10 RTVRA
+     I                                       11  20 RTVAUT
+     I                                       21  30 RTVWD
+     I                                       31  65 RTVNAM
+     I                                       66 100 RTVAD1
+     I                                      101 135 RTVAD2
+     I                                      136 170 RTVAD3
+     I                                      171 174 RTVSTA
+     I                                      175 183 RTVZIP
+     I                                      184 208 RTVSPD
+     I                                      209 233 RTVCAR
+     I*
+     I                                        1 233 RTVS1
+     I*
+     ISHPDT2      DS
+     I                                        1  35 RTVRSN
+     I                                       36  70 RTVCOM
+     I                                       71 105 RTVREQ
+     I                                        1 105 RTVS2
+     I            DS
+     I                                        1   1 POTYPE
+     I                                        2   7 PO#
+     I                                        8  16 RCVNO
+     I                                        1  30 RTVAPB
+5926 I                                        1   6 HRTV
+     I              '0123456789'          C         NMBRS
+     I            DS
+      *
+     I                                        1   8 RTVNUM
+     I                                        1   3 RTV3
+5399 I            DS
+      *
+     I                                        1  12 RTVBOL
+     I                                        1   70RTV7
+6687 I                                        1   7 RTV7A
+     I            DS
+      *
+     I                                        1  30 AINO30
+     I                                        1   7 AINO07
+     I                                        8  15 AINO08
+     I                                       16  30 AINO15
+      *
+5926 I            DS
+ ||  I                                        1   8 RTVREF
+ ||  I                                        5   80HRTV#
+ ||  I            DS
+ ||  I                                        1  50 HOHAD3
+ ||  I                                        1  35 STREET
+ ||  I                                       37  40 STATE
+5926 I                                       42  50 ZIPCOD
+      *
+     C*************************************************************
+     C           *ENTRY    PLIST
+     C                     PARM           RPRT    1
+     C*************************************************************
+     C* KEY LIST FOR VENDOR ADDRESS FILE *
+     C************* * * *** MD **9-25-91**
+     C           KADDR     KLIST
+     C                     KFLD           RTVVND
+     C                     KFLD           AATYPE
+     C************* * * ******************
+     C* KEY LIST FOR RTVTYP DESCRIPTION  *
+     C*
+     C           KRTVD     KLIST
+     C                     KFLD           FIELD
+     C                     KFLD           TYPE
+     C************* * * *** AXY *10-27-95
+     C* KEY LIST FOR RTVSUPP
+     C           SUPKEY    KLIST
+     C                     KFLD           RTVFLC
+     C                     KFLD           RTVNUM
+      *
+STONEC* KEY LIST FOR RTVNOT
+STONEC           NOTKEY    KLIST
+STONEC                     KFLD           NTFLC
+STONEC                     KFLD           RTVNUM
+     C************* * * ******************
+     C* SETUP DEFAULT VENDOR ADDRESS AS REMITTANCE (TYPE '2')
+     C**
+     C                     MOVE '2'       AATYPE
+     C                     MOVE RTVREF    AINO08
+     C                     MOVE RTVRA#    AINO15
+     C**
+     C           RTVFLC    CHAINTBLSTR               99
+     C*
+10159C* USE COMPANY# FROM TBLSTR, NOT GLCNTL
+10159C                     Z-ADDSAVCMP    GLCMP#
+10159C           STCOMP    IFNE *ZEROS
+10159C                     Z-ADDSTCOMP    GLCMP#
+10159C                     END
+     C*
+     C* IF VENDOR IS FACTORED ADD FACTOR TO INVOICE FILE
+     C           RTVVND    CHAINAPSUPP               99
+B001 C           *IN99     IFEQ '0'
+     C           ASVOTH    ANDGT0
+     C                     Z-ADDASVOTH    AIOTH
+E001 C                     END
+     C* GET BILL OF LANDING#
+     C                     MOVE *BLANKS   RTVBOL
+     C           SUPKEY    CHAINRTVSUP               99
+     C*
+0025 C                     CLEARNTNOT
+STONEC                     Z-ADDRTVFLC    NTFLC
+0025 C***        SUPKEY    CHAINRRTVNOT              99
+STONEC           NOTKEY    CHAINRRTVNOT              99
+     C*
+     C           KADDR     CHAINAPADDR               99
+     C*
+     C* IF VENDOR ADDRESS TYPE 2 EXISTS MOVE  (REMITTANCE ADDR)
+     C* IF NOT CHECK FOR VENDOR ADDRESS TYPE 1  (P.O. ADDR)
+     C*
+     C           KADDR     CHAINAPADDR               99
+B001 C           *IN99     IFEQ '0'
+     C                     MOVE AANAME    RTVNAM
+     C                     MOVE AAADD1    RTVAD1
+     C                     MOVE AAADD2    RTVAD2
+     C                     MOVE AAADD3    RTVAD3
+     C                     MOVE AASTAT    RTVSTA
+SXI  C***                  MOVELAAPSCD    #RTZIP  90
+SXI  C                     MOVELAAPSCD    ZIPTST
+     C                     EXSR TSTZIP
+SXI  C           ZIPFLG    IFEQ 'US'
+SXI  C                     MOVELAAPSCD    ZIPUS5
+SXI  C                     MOVE '-'       ZIPDSH
+SXI  C                     MOVE AAPSCD    ZIPUS4
+SXI  C                     ELSE
+SXI  C                     MOVELAAPSCD    ZIPCAN
+SXI  C                     ENDIF
+ |"   *
+X001 C                     ELSE
+     C                     MOVE '1'       AATYPE
+     C           KADDR     CHAINAPADDR               99
+     C                     MOVE AANAME    RTVNAM
+     C                     MOVE AAADD1    RTVAD1
+     C                     MOVE AAADD2    RTVAD2
+     C                     MOVE AAADD3    RTVAD3
+     C                     MOVE AASTAT    RTVSTA
+SXI  C***                  MOVELAAPSCD    #RTZIP  90
+SXI  C                     MOVELAAPSCD    ZIPTST
+     C                     EXSR TSTZIP
+SXI  C           ZIPFLG    IFEQ 'US'
+SXI  C                     MOVELAAPSCD    ZIPUS5
+SXI  C                     MOVE '-'       ZIPDSH
+SXI  C                     MOVE AAPSCD    ZIPUS4
+SXI  C                     ELSE
+SXI  C                     MOVELAAPSCD    ZIPCAN
+SXI  C                     ENDIF
+E001 C                     END
+     C**
+5926 C* GET VENDOR ADDRESS FOR HOME OFFICE RTV FROM HORTVHPF
+ ||  C**
+ ||  C           HRTV      IFEQ 'RTV700'
+ ||  C           HRTV#     CHAINRHORTVH             N99
+ ||  C           *IN99     IFEQ *OFF
+ ||  C                     MOVELHOHAD1    RTVAD1
+ ||  C                     MOVELHOHAD2    RTVAD2
+ ||  C                     MOVELHOHAD3    RTVAD3
+ ||  C                     MOVELSTATE     RTVSTA
+SXI  C***                  MOVELZIPCOD    #RTZIP  90
+SXI  C                     MOVELZIPCOD    ZIPTST
+     C                     EXSR TSTZIP
+SXI  C           ZIPFLG    IFEQ 'US'
+SXI  C                     MOVELZIPCOD    ZIPUS5
+SXI  C                     MOVE '-'       ZIPDSH
+SXI  C                     MOVE ZIPCOD    ZIPUS4
+SXI  C                     ELSE
+SXI  C                     MOVELZIPCOD    ZIPCAN
+SXI  C                     ENDIF
+ ||  C                     END
+5926 C                     END
+     C**
+     C* CHECK FOR DAMAGE/DEFECTIVE MERCHANDISE
+     C* AND IF LNT SHOULD RETURN THIS MERCHANDISE
+     C* TO VENDOR BY CREATE RTV'S.
+     C*
+B001 C           RTVTYP    IFEQ 'A'                         A = DAMAGED/DEFECTI
+21003C           RTVTYP    OREQ 'J'                         A = DAMAGED/DEFECTI
+EXW  C           RTVTYP    OREQ 'P'                         A = DAMAGED/DEFECTI
+     C                     MOVE *BLANK    DAMDEF  1
+     C           RTVVND    CHAINRTVVEN               99
+     C  N99                MOVE ASRTDM    DAMDEF
+     C**         DAMDEF    CABNE'Y'       RTVEND
+E001 C                     END
+     C**
+     C*
+     C** IF A VOID RTV THEN MAKE RTVCST NEGATIVE WHEN DETAIL IS READ
+     C*
+     C                     SETOF                     2526
+B001 C           RTVSTS    IFEQ 'V'
+     C                     SETON                     25
+E001 C                     END
+     C*
+     C* IF TYPE C 0R E DO NOT CHARGE FRT
+21003C* ADDED J, K, M, OR O
+     C*
+B001 C           RTVTYP    IFEQ 'C'
+     C           RTVTYP    OREQ 'E'
+21003C           RTVTYP    OREQ 'J'
+21003C           RTVTYP    OREQ 'K'
+21003C           RTVTYP    OREQ 'M'
+21003C           RTVTYP    OREQ 'O'
+EXW  C           RTVTYP    OREQ 'P'
+     C                     SETON                     26
+E001 C                     END
+     C*
+     C* CHAIN TO TBLFLD BY RTV TYPE TO GET REASON FOR RETURN
+     C*
+     C                     MOVE 'RTVTYP'  FIELD   6
+     C                     MOVELRTVTYP    TYPE    6
+     C           KRTVD     CHAINTBLFLD               99
+     C*
+     C* CREATE INVOICE NUMBER TO PRINT ON RTV FORM
+     C*
+     C*FIX4                MOVE *BLANKS   INV#    9
+FIX4 C                     MOVE *BLANKS   INV#    8
+     C                     MOVE *BLANKS   APINVX 12
+B001 C           *IN25     IFEQ '0'
+     C                     MOVEL'R'       INV#
+X001 C                     ELSE
+     C                     MOVEL'V'       INV#
+E001 C                     END
+FIX4 C                     MOVE RTVNUM    RTVNM7  7
+     C*FIX4                MOVE RTVNUM    INV#
+FIX4 C                     MOVE RTVNM7    INV#
+     C                     MOVELINV#      APINVX
+     C                     MOVE RTVFLC    APINVX
+     C*
+     C* FLIP DATE FOR PRINT
+     C*
+     C                     CALL 'DATCHG'
+     C                     PARM           RTVSDT
+     C                     PARM 'YMD'     INFORM  3
+     C                     PARM 'MDY'     OTFORM  3
+     C                     PARM           XXXSDT  80
+     C*                    PARM           OTCENT  10
+     C*
+5399 C           RTV3      IFEQ 'RAD'
+     C                     SETON                     70
+     C                     MOVE *BLANKS   PRO#
+     C*
+6842 C                     TESTN          RTV7A      49
+6842 C           *IN49     IFEQ '1'
+     C*
+5399 C           RTV7      CHAINRADADDL2             69
+5399 C           *IN69     IFEQ '0'
+5399 C                     MOVELRAPRO#    PRO#   15
+5399 C                     END
+5399 C                     END
+     C*
+6842 C                     END
+     C*
+6687 C* "H" TYPES
+6687 C           RTVTYP    CASEQ'H'       HTYPE
+6687 C                     END
+     C*
+     C*  PRINT FORM HEADING
+     C*
+5926 C           HRTV      IFEQ 'RTV700'
+ ||  C                     MOVE *BLANKS   POTYPE
+ ||  C                     MOVE *BLANKS   PO#
+ ||  C                     MOVE *BLANKS   RCVNO
+5926 C                     END
+     C*
+     C                     EXCPTHEAD
+     C                     SETOF                     70
+     C*************************************************************************
+     C*
+     C*  GET DETAIL INFO (MAIN LOGIC)
+     C*
+     C*************************************************************************
+     C** GET ALL NON-ZERO SKU'S FIRST
+     C*************************************************************************
+     C*
+     C           RTVNUM    SETLLRTVDTLL1
+     C           RDDTL1    TAG
+     C                     SETOF                     99
+     C           RTVNUM    READERTVDTLL1                 99
+B001 C           *IN99     IFEQ '0'
+     C**
+     C           INUMBR    CABEQ0         RDDTL1
+     C           RTVFLC    CABNEDTLFLC    RDDTL1
+     C**
+     C*  GET SKU DESC, SIZE AND CALC COST
+     C**
+     C                     MOVEL*BLANKS   IDESCR
+     C           INUMBR    CHAININVMST               99
+     C                     MOVELIDESCR    #DESCR 18
+     C           INUMBR    CHAININVPCDL1             99
+     C                     MOVELIMLAB1    #IMLAB 10
+     C*
+B002 C           *IN25     IFEQ '1'
+     C           RTVCST    MULT -1        RTVCST
+     C           RTVROU    MULT -1        RTVROU
+E002 C                     END
+     C*
+     C* GET EXTENDED COST AND RETAIL
+     C*
+     C           RTVQTY    MULT RTVCST    #ECST   82H
+     C                     Z-ADDRTVCST    #RTCST  82
+     C           RTVQTY    MULT RTVROU    #ERTL   82H
+     C**
+     C* ACCUM COST AND RETAIL TOTALS BY DEPT
+     C*
+     C           IDEPT     IFEQ 0
+     C                     Z-ADD1         X
+     C                     ELSE
+     C                     Z-ADDIDEPT     X       20
+     C                     END
+     C                     ADD  #ECST     DC,X
+     C                     ADD  #ERTL     DR,X
+      *****************************************************************
+      **Modified 8/31/94 Pj# 3447 Change percentages on B,D,F records**
+      *****************************************************************
+B002 C           RTVTYP    IFEQ 'A'
+21002C***        RTVTYP    OREQ 'J'
+21002C           RTVTYP    OREQ 'L'
+21002C           RTVTYP    OREQ 'N'
+EXW  C***        RTVTYP    OREQ 'P'
+     C           #ECST     MULT .05       #FRT    72H
+     C                     ADD  #FRT      #FRTOT  92
+E002 C                     END                              END DO
+     C*
+B002 C           RTVTYP    IFEQ 'B'
+     C           RTVTYP    OREQ 'D'
+     C           RTVTYP    OREQ 'F'
+6811 C           RTVTYP    OREQ 'I'
+21002C***        RTVTYP    OREQ 'K'
+21002C***        RTVTYP    OREQ 'M'
+21002C***        RTVTYP    OREQ 'O'
+     C           #ECST     MULT .10       #FRT    72H
+     C                     ADD  #FRT      #FRTOT  92
+E002 C                     END                              END DO
+      *****************************************************************
+      *******************End of modification 3447**********************
+      *****************************************************************
+      *
+B002 C   OV                DO
+     C                     EXCPTHEAD
+     C                     SETOF                     OV
+E002 C                     END                              END DO
+     C*
+     C                     EXCPTDETAIL
+     C**
+     C                     GOTO RDDTL1
+E001 C                     END
+     C*
+     C*************************************************************************
+     C** THEN GET ALL ZERO SKU'S
+     C*************************************************************************
+     C*
+     C           RTVNUM    SETLLRTVDTLL1
+     C           RDDTL2    TAG
+     C                     SETOF                     99
+     C           RTVNUM    READERTVDTLL1                 99
+B001 C           *IN99     IFEQ '0'
+     C*
+     C           INUMBR    CABNE0         RDDTL2
+     C           RTVFLC    CABNEDTLFLC    RDDTL2
+     C*
+     C                     MOVEL*BLANKS   IDESCR
+     C           INUMBR    CHAININVMST               99
+     C                     MOVELIDESCR    #DESCR
+     C           INUMBR    CHAININVPCDL1             99
+     C                     MOVELIMLAB1    #IMLAB
+     C*
+B002 C           *IN25     IFEQ '1'
+     C           RTVCST    MULT -1        RTVCST
+     C           RTVROU    MULT -1        RTVROU
+E002 C                     END
+     C***  GET EXTENDED COST AND RETAIL
+     C*
+     C           RTVQTY    MULT RTVCST    #ECST   82H
+     C                     Z-ADDRTVCST    #RTCST  82
+     C           RTVQTY    MULT RTVROU    #ERTL   82H
+     C*
+     C* ACCUM COST AND RETAIL TOTALS BY DEPT
+     C*
+     C                     Z-ADDIDEPT     X       20
+     C                     ADD  #ECST     DC,X
+     C                     ADD  #ERTL     DR,X
+      *****************************************************************
+      **Modified 8/31/94 Pj# 3447 Change percentages on B,D,F records**
+      *****************************************************************
+B002 C           RTVTYP    IFEQ 'A'
+21002C           RTVTYP    OREQ 'J'
+21002C           RTVTYP    OREQ 'L'
+21002C           RTVTYP    OREQ 'N'
+EXW  C           RTVTYP    OREQ 'P'
+     C           #ECST     MULT .05       #FRT    72H
+     C                     ADD  #FRT      #FRTOT  92
+E002 C                     END                              END DO
+     C*
+B002 C           RTVTYP    IFEQ 'B'
+     C           RTVTYP    OREQ 'D'
+     C           RTVTYP    OREQ 'F'
+21002C           RTVTYP    OREQ 'K'
+21002C           RTVTYP    OREQ 'M'
+21002C           RTVTYP    OREQ 'O'
+     C           #ECST     MULT .10       #FRT    72H
+     C                     ADD  #FRT      #FRTOT  92
+E002 C                     END                              END DO
+      *****************************************************************
+      *******************End of modification 3447**********************
+      *****************************************************************
+     C*
+B002 C   OV                DO
+     C                     EXCPTHEAD
+     C                     SETOF                     OV
+E002 C                     END                              END DO
+     C*
+     C                     EXCPTDETAIL
+     C**
+     C                     GOTO RDDTL2
+E001 C                     END
+     C*************************************************************************
+B001 C   OV                DO
+     C                     EXCPTHEAD
+     C   OV                SETOF                     OV
+E001 C                     END                              END DO
+     C*
+     C*  GET TOTALS FOR PRINTING
+     C*
+     C                     Z-ADD1         Y       20
+     C                     Z-ADD1         Z       20
+     C                     Z-ADD0         I       20
+     C*
+B001 C           Y         DOUEQ99
+B002 C           DC,Y      IFNE 0
+     C                     Z-ADDDC,Y      DT,Z
+     C                     Z-ADDY         D#,Z
+     C           30        ADD  Z         I
+     C                     MOVEA'1'       *IN,I
+     C                     ADD  1         Z
+     C*
+B003 C           Z         IFGT 20
+     C                     Z-ADD21        Z
+E003 C                     END
+     C*
+E002 C                     END
+     C*
+     C                     ADD  1         Y
+E001 C                     END
+     C*
+     C                     XFOOTDC        #SBTOT  92
+     C                     XFOOTDR        #RTOT   92
+     C*
+B001 C           #FRTOT    IFLT 5.00
+B002 C           *IN26     IFEQ '0'
+     C                     Z-ADD5.00      #FRTOT  92
+E002 C                     END
+E001 C                     END
+     C*
+     C*  MAKE TOTAL NEG FOR VOID RTV'S FOR REPORT
+     C*
+B001 C           *IN25     IFEQ '1'
+     C           #FRTOT    MULT -1        #FRTOT
+E001 C                     END
+     C*
+     C           #RTOT     MULT -1        #RTOT
+     C*
+     C           #SBTOT    ADD  #FRTOT    #FTOT   92
+     C*
+     C*  PRINT TOTALS
+     C*
+     C                     EXCPTTOTAL
+     C*************************************************************************
+     C*  GET INFO TO CREATE APIRTV REC FOR A/P INTERFACE (CREATE CREDITS)
+     C*  BEG A-TP1
+     C           #FTOT     MULT -1        #FTOT
+     C                     MOVE '1'       AITYPE
+     C                     Z-ADDRTVVND    AINUM
+     C*
+B001 C           *IN25     IFEQ '0'
+     C*FIX4                MOVEL'R'       INVNO   9
+FIX4 C                     MOVEL'R'       INVNO   8
+X001 C                     ELSE
+     C                     MOVEL'V'       INVNO
+E001 C                     END
+     C*
+     C*FIX4                MOVE RTVNUM    INVNO
+FIX4 C                     MOVE RTVNUM    RTVNM7  7
+FIX4 C                     MOVE RTVNM7    INVNO
+     C                     MOVELINVNO     AIINV
+     C                     MOVE RTVFLC    AIINV
+     C                     MOVE '1'       AITRMS
+     C                     MOVELTBLDSC    AINOTE
+B001 C           RTV3      IFEQ 'RAD'
+     C                     MOVE AINO30    AINOTE
+E001 C                     END
+     C                     Z-ADDRTVSDT    AIDTIV
+     C                     Z-ADDSYSDAT    AIDTRC
+     C                     Z-ADDSYSDAT    AIDTWH
+     C                     Z-ADDSYSDAT    AIDTPY
+     C                     Z-ADD#FTOT     AIORIG
+     C                     Z-ADD#FTOT     AICOST
+     C                     Z-ADD#RTOT     AIRETL
+     C                     Z-ADD#FTOT     AIAMT
+     C                     Z-ADDGLCMP#    AICMP
+     C*
+B001 C           ASSTR     IFNE 0
+     C                     Z-ADDASSTR     GLMAC1
+X001 C                     ELSE
+     C                     Z-ADDDEFMAJ    GLMAC1
+E001 C                     END
+     C                     Z-ADDDEFMIN    GLMAC2
+B001 C           RTVFLC    IFNE 0
+     C                     Z-ADDRTVFLC    GLMAC3
+X001 C                     ELSE
+     C                     Z-ADDDEFSTR    GLMAC3
+E001 C                     END
+     C*
+     C                     Z-ADDRTVFLC    AISTR
+     C                     MOVE 'M'       APIMCH
+     C                     Z-ADD#RTOT     AITORT
+     C                     Z-ADD#FTOT     AITONT
+     C                     Z-ADDASVOTH    AIOTH
+     C                     Z-ADD#FTOT     AIHSHA
+     C                     Z-ADD#PER      AIPER#
+     C                     Z-ADD#YR       AIFYR#
+     C                     MOVE POTYPE    AIPOTP
+     C                     Z-ADD0         RESLT   40
+     C           NMBRS     CHECKPO#       RESLT        77
+     C*
+B001 C           RESLT     IFEQ 0
+     C*                                                     A-AXG
+     C                     MOVE '00'      HPONO   2          ||
+     C                     MOVELPO#       PONUM   8          ||
+     C           PONUM     CAT  HPONO:0   ZPONO   8          ||
+     C                     MOVE ZPONO     AIPONO             ||
+     C*                                                     A-AXG
+     C*******************  MOVE PO#       AIPONO
+E001 C                     END
+     C*
+B001 C           RPRT      IFEQ ' '
+     C                     WRITERAPUMCH
+E001 C                     END
+     C*  END A-TP1
+     C*************************************************************************
+     C*  GET INFO TO CREATE APADST RECS FOR A/P INTERFACE (CREATE DISTRIBUTION)
+     C*  BEG A-TP1
+     C*************************************************************************
+     C                     Z-ADDRTVVND    APVNUM
+     C                     MOVELAIINV     APXINV
+     C                     Z-ADDGLCMP#    APACMP
+     C                     Z-ADDDEFMIN    APAMIN
+     C                     Z-ADDRTVFLC    APASTR
+     C                     Z-ADD1         Y       20
+     C* WRITE DIST RECS - SUM BY DEPT
+B001 C           Y         DOUEQ99
+B002 C           DC,Y      IFNE 0
+     C           DC,Y      MULT -1        APAAMT
+     C           DR,Y      MULT -1        APRAMT
+     C                     MOVEL1         #MAJ    3
+     C                     MOVE Y         #MAJ
+     C                     MOVE #MAJ      APAMAJ
+     C                     Z-ADD203       APAMAJ
+     C                     Z-ADD201       APAMIN
+B003 C           RPRT      IFEQ ' '
+     C                     WRITERAPADST
+E003 C                     END
+E002 C                     END
+     C                     ADD  1         Y
+E001 C                     END
+     C*  WRITE FRT DIST
+B001 C           #FRTOT    IFNE 0
+MSG  C***                  MOVE #MAJ      APAMAJ
+MSG  C****                 Z-ADD430       APAMIN
+MSG  C                     Z-ADDFRTMAJ    APAMAJ
+MSG  C                     Z-ADDFRTMIN    APAMIN
+     C           #FRTOT    MULT -1        APAAMT
+     C                     Z-ADD0         APRAMT
+     C*
+B002 C           RPRT      IFEQ ' '
+     C                     WRITERAPADST
+E002 C                     END
+     C*
+E001 C                     END
+     C*
+     C*************************************************************************
+     C           RTVEND    TAG
+     C*************************************************************************
+     C*
+     C                     Z-ADD0         PAGE
+     C                     Z-ADD*ZEROS    #SBTOT
+     C                     Z-ADD*ZEROS    #FRTOT
+     C                     Z-ADD*ZEROS    #FTOT
+     C                     Z-ADD*ZEROS    #RTOT
+     C                     Z-ADD*ZEROS    DC
+     C                     Z-ADD*ZEROS    DR
+     C                     Z-ADD*ZEROS    DT
+     C                     Z-ADD*ZEROS    D#
+     C                     MOVEA'00000000'*IN,31
+     C                     MOVEA'00000000'*IN,39
+     C                     MOVEA'0000'    *IN,47
+SXI   *****************************************************************
+SXI   * TSTZIP
+SXI   *****************************************************************
+SXI  C           TSTZIP    BEGSR
+ |"   *
+`SXI C                     MOVEAZIPTST    ZIP
+SXI  C                     Z-ADD0         X       20
+SXI  C                     MOVE 'US'      ZIPFLG
+ SXI C           X         DOWLT10
+ SXI C                     ADD  1         X
+SXI  C           ZIP,X     IFNE ' '
+SXI  C           ZIP,X     IFGE '0'
+SXI  C           ZIP,X     ANDLE'9'
+SXI  C                     MOVE 'US'      ZIPFLG  2
+SXI  C                     ELSE
+SXI  C                     MOVE 'CA'      ZIPFLG  2
+SXI  C                     LEAVE
+SXI  C                     ENDIF
+SXI  C                     ENDIF
+     C                     ENDDO
+ |"   *
+SXI  C                     ENDSR
+6687  *****************************************************************
+ ""   * "H" TYPE RECORDS
+ ""   *****************************************************************
+ ""  C           HTYPE     BEGSR
+ ""   *
+6687 C           RADKEY    KLIST
+STONEC                     KFLD           RTVFLC
+6687 C                     KFLD           RCVR#
+ ""   *
+ ""  C                     CLEARHVBR
+ ""  C                     CLEARCARTNS
+ ""   *
+ ""  C                     TESTN          RCVNO      49
+ ""  C           *IN49     IFEQ *ON
+ ""   *
+ ""  C                     MOVE RCVNO     RCVR#   90
+7373 C           RCVR#     IFGT 0
+ ""   *
+ ""  C           RADKEY    CHAINRWHSRAD              21
+ ""  C           *IN21     DOWEQ*OFF
+ ""   *
+ ""  C           ASVBR     IFNE HVBR
+ ""  C                     ADD  1         CARTNS  70
+ ""  C                     MOVE ASVBR     HVBR   20
+ ""  C                     END
+ ""   *
+ ""  C           RADKEY    READERWHSRAD                  21
+ ""  C                     END
+ ""   *
+ ""  C           CARTNS    MULT AVGWT     TTLWT   92H
+ ""  C           TTLWT     MULT AVGCS     #FRT    72H
+ ""  C                     ADD  #FRT      #FRTOT  92
+ ""   *
+7373 C                     END
+ ""   *
+ ""  C                     END
+ ""   *
+ ""  C                     ENDSR
+      *****************************************************************
+      * One Time Processing                                           *
+      *****************************************************************
+     C           *INZSR    BEGSR
+      *
+     C           *NAMVAR   DEFN *LDA      SHPLDA
+      *
+     C                     IN   SHPLDA
+      *
+     C                     MOVE 'WHS-RTV' AINO07
+      *
+     C                     MOVE SHPLD1    SHPDT1
+     C                     MOVE SHPLD2    SHPDT2
+      *
+      *  Get Company name from MENUCTL...
+     C                     OPEN MENUCTL
+     C           1         CHAINMENUCTL              99
+     C                     CLOSEMENUCTL
+      *
+      *  Get Current Polling Date...
+     C                     OPEN POLLDATE
+     C                     READ POLLDATE                 99
+     C                     CLOSEPOLLDATE
+      *
+      *  Get OPTIONS File Date...
+      * Get Home Office Address Information...
+      *
+     C                     OPEN OPTIONS
+      *
+     C           1441      CHAINOPTIONS              99
+     C                     MOVELCTLQDS    CNAME  30
+      *
+     C           1442      CHAINOPTIONS              99
+     C                     MOVELCTLQDS    CADD1  30
+      *
+     C           1443      CHAINOPTIONS              99
+     C                     MOVELCTLQDS    CADD2  30
+      *
+     C           1444      CHAINOPTIONS              99
+     C                     MOVELCTLQDS    CADD3  30
+     C*
+6687 C           1446      CHAINOPTIONS              99
+6687 C                     Z-ADDCTLQNV    AVGWT   52
+     C*
+6687 C           1447      CHAINOPTIONS              99
+6687 C                     Z-ADDCTLQNV    AVGCS   52
+     C*
+     C* DEFAULT PURCHASES ACCOUNT
+     C*
+     C                     Z-ADD0         DEFPUR
+     C           2007      CHAINOPTIONS              99
+     C                     MOVE CTLQNV    DEFPUR
+     C*
+     C* DEFAULT STORE
+     C*
+     C                     Z-ADD999       DEFSTR
+     C           1009      CHAINOPTIONS              99
+     C                     MOVE CTLQNV    DEFSTR  40
+MSG  C*
+MSG  C* DEFAULT MAJOR FOR FREIGHT
+MSG  C           9015      CHAINOPTIONS              99
+MSG  C                     Z-ADDCTLQNV    FRTMAJ  30
+     C*
+MSG  C*
+MSG  C* DEFAULT MINOR FOR FREIGHT
+MSG  C           9016      CHAINOPTIONS              99
+MSG  C                     Z-ADDCTLQNV    FRTMIN  30
+      *
+     C                     CLOSEOPTIONS
+      *
+     C                     OPEN INVDAT
+     C           1         CHAININVDAT               99
+     C                     CLOSEINVDAT
+     C                     SETOF                     30
+      *
+     C                     TIME           TIMSTP 140
+     C                     MOVE TIMSTP    SYSDAT  80
+     C           SYSDAT    MULT 10000.0001SYSDAT
+      *
+     C           001       CHAINGLCNTL               99
+     C                     Z-ADDGLPER#    #PER    20
+     C                     Z-ADDGLFYR#    #YR     40
+      *
+10159C           *LIKE     DEFN GLCMP#    SAVCMP
+10159C                     Z-ADDGLCMP#    SAVCMP
+      *
+     C                     ENDSR
+      *****************************************************************
+     OREPORT  E  104           HEAD
+     O                                    6 'RTV542'
+     O                         CNAME     61
+     O                                   70 'Page:'
+     O                         PAGE  Z   74
+     O        E  1             HEAD
+     O                         CADD1     61
+     O        E  2             HEAD
+     O                         CADD2     61
+     O                         CADD3     81
+     O        E  1             HEAD
+     O                                   45 'RTV CREDIT'
+C-LX O        E  1             HEAD
+C-LX O                                   67 'Store Number:     '
+C-LX O                         RTVFLC    72
+C-LX O                                    9 'From:'
+C-LX O                         STRNAM    40
+C-LX O        E  1             HEAD
+C-LX O                                   72 '---'
+C-LX O                         STADD1    40
+C-LX O        E  1             HEAD
+C-LX O                         STADD2    40
+C-LX O        E  2             HEAD
+C-LX O                         STADD3    40
+     O        E  1             HEAD
+C-LX O                                   63 'Vendor Number:'
+C-LX O                         RTVVNDZ   72
+C-LX O                                    9 'To:'
+C-LX O                         RTVNAM    45
+     O        E  1             HEAD
+C-LX O                                   72 '------'
+C-LX O                         RTVAD1    45
+     O        E  1             HEAD
+C-LX O                         RTVAD2    45
+     O        E  1             HEAD
+C-LX O                         RTVAD3    45
+     O        E  3             HEAD
+C-LX O                         RTVSTA    14
+C-LX O*                        #RTZIP    25 '     -    '
+C-LX O                         ZIPTST    25
+     O        E  1             HEAD
+     O                                   11 'RTV Number:'
+     O                         RTVNUM    20
+A-EX O                                   37 'Invoice Number:'
+A-EX O                         APINVX    50
+C-EX O                                   65 'Date Shipped:'
+C-EX O                         XXXSDT    80 '  /  /    '
+     O*       E  1             HEAD
+     O*                                  20 '--------'
+     O*                                  50 '------------'
+     O*                                  74 '--------'
+     O        E  1             HEAD
+     O                                   12 'R.A. Number:'
+     O                         RTVRA#    28
+     O                                   42 'P.O. TYPE/#:'
+     O                         POTYPE    44
+     O                         PO#       51
+     O                                   64 'RECEIVER #:'
+     O                         RCVNO     74
+5611 O        E  1             HEAD
+     O                                   12 'Reason Code:'
+     O                         RTVTYP    15
+     O                         TBLDSC    52
+5399 O                N70                59 'BOL# :'
+5399 O                N70      RTVBOL    77
+5399 O                 70                59 'PRO# :'
+5399 O                 70      PRO#      75
+     O*
+     O        E  1             HEAD
+     O                                   17 'Special Instr...:'
+     O                         RTVINS    48
+     O        E  1             HEAD
+     O                                   17 'Additional Instr:'
+     O                         NTNOT     78
+     O*
+     O*
+     O*
+     O*
+     O*
+     O*
+     O*
+     O*
+     O*
+     O*
+5611 O        E  1             HEAD
+ ||  O                 70                12 'Carrier....:'
+ ||  O                 70      SUPCAR    32
+ ||  O                 70                59 'Cartons.:'
+5611 O                 70      SUPCTNZ   67
+     O*
+     O        E  1             HEAD
+     O                                   63 'UNIT'
+     O                                   78 'EXTENDED'
+     O        E  1             HEAD
+     O                                    8 'UPC'
+     O                                   28 'DESCRIPTION'
+     O                                   41 'SIZE'
+     O                                   53 'QTY'
+     O                                   63 'COST'
+     O                                   76 'COST'
+     O        E  1             HEAD
+     O                                    8 '---'
+     O                                   28 '-----------'
+     O                                   41 '----'
+     O                                   53 '---'
+     O                                   63 '----'
+     O                                   76 '----'
+     O        E  1             DETAIL
+     O                         IUPC      15
+     O                         #DESCR    35
+     O                         #IMLAB    47
+     O                         RTVQTYZ   55
+     O                         #RTCSTJ   67
+     O                         #ECST J   79
+     O        E 11             TOTAL
+     O                                    5 'DEPT:'
+     O                 31      D#,1       8
+     O                 31      DT,1  J   20
+     O                 32      D#,2      25
+     O                 32      DT,2  J   37
+     O                 33      D#,3      42
+     O                 33      DT,3  J   54
+     O                 34      D#,4      59
+     O                 34      DT,4  J   70
+     O        E  1             TOTAL
+     O                 31                 8 '--'
+     O                 31                20 '---------'
+     O                 32                25 '--'
+     O                 32                37 '---------'
+     O                 33                42 '--'
+     O                 33                54 '---------'
+     O                 34                59 '--'
+     O                 34                70 '---------'
+     O        E  1             TOTAL
+     O                 35      D#,5       8
+     O                 35      DT,5  J   20
+     O                 36      D#,6      25
+     O                 36      DT,6  J   37
+     O                 37      D#,7      42
+     O                 37      DT,7  J   54
+     O                 38      D#,8      59
+     O                 38      DT,8  J   70
+     O        E  1             TOTAL
+     O                 35                 8 '--'
+     O                 35                20 '---------'
+     O                 36                25 '--'
+     O                 36                37 '---------'
+     O                 37                42 '--'
+     O                 37                54 '---------'
+     O                 38                59 '--'
+     O                 38                70 '---------'
+     O        E  1             TOTAL
+     O                 39      D#,09      8
+     O                 39      DT,09 J   20
+     O                 40      D#,10     25
+     O                 40      DT,10 J   37
+     O                 41      D#,11     42
+     O                 41      DT,11 J   54
+     O                 42      D#,12     59
+     O                 42      DT,12 J   70
+     O        E  1             TOTAL
+     O                 39                 8 '--'
+     O                 39                20 '---------'
+     O                 40                25 '--'
+     O                 40                37 '---------'
+     O                 41                42 '--'
+     O                 41                54 '---------'
+     O                 42                59 '--'
+     O                 42                70 '---------'
+     O        E  1             TOTAL
+     O                 43      D#,13      8
+     O                 43      DT,13 J   20
+     O                 44      D#,14     25
+     O                 44      DT,14 J   37
+     O                 45      D#,15     42
+     O                 45      DT,15 J   54
+     O                 46      D#,16     59
+     O                 46      DT,16 J   70
+     O        E  1             TOTAL
+     O                 43                 8 '--'
+     O                 43                20 '---------'
+     O                 44                25 '--'
+     O                 44                37 '---------'
+     O                 45                42 '--'
+     O                 45                54 '---------'
+     O                 46                59 '--'
+     O                 46                70 '---------'
+     O        E  1             TOTAL
+     O                 47      D#,17      8
+     O                 47      DT,17 J   20
+     O                 48      D#,18     25
+     O                 48      DT,18 J   37
+     O                 49      D#,19     42
+     O                 49      DT,19 J   54
+     O                 50      D#,20     59
+     O                 50      DT,20 J   70
+     O        E  1             TOTAL
+     O                 47                 8 '--'
+     O                 47                20 '---------'
+     O                 48                25 '--'
+     O                 48                37 '---------'
+     O                 49                42 '--'
+     O                 49                54 '---------'
+     O                 50                59 '--'
+     O                 50                70 '---------'
+     O        E 11             TOTAL
+     O                                    8 'SUBTOTAL'
+     O                         #SBTOTJ   70
+     O        E  1             TOTAL
+     O                                    7 'FREIGHT'
+     O                         #FRTOTJ   70
+     O        E  1             TOTAL
+     O                                   70 '--------'
+     O        E  1             TOTAL
+     O                                    5 'TOTAL'
+     O                         #FTOT J   70
+     O        E  1             TOTAL
+     O                                   70 '--------'

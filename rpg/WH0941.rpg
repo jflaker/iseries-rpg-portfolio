@@ -1,0 +1,501 @@
+      *****************************************************************
+      *               |*COMPANY*                                     |*
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0941                                    |*
+      *   DATE CREATED..:  1998-09-21                                |*
+      *   S. R. NUMBER..:  7893                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  AGED INVENTORY BY SLOT                    |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-07-26                                 |*
+      *   S. R. NUMBER..: 8926                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: DONT PRINT LSK RECORD IF NO MVD RECORDS     *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-07-26                                 |*
+      *   S. R. NUMBER..: 8933                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: UNDO #8926                                  *
+      *                                                               *
+      *   DATE MODIFIED.: 2000-01-04                                 |*
+      *   S. R. NUMBER..: 9687                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: ADD WORKFILES SO REPORT WILL PRINT BY DEPT  *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-01                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                      *
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPCCONV                                    |*
+      *   CHANGED BY....: KXH                                        |*
+      *   DESCRIPTION...: COMPILE                                     *
+      *                                                               *
+      *   DATE MODIFIED.: 02/10/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: IM01                                       |*
+      *   DESCRIPTION...: BATCH/TRF NUMBER EXPANSION. Recompile only |*
+      *****************************************************************
+     FWHSLSKX1IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FWHSUPC  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK                           UC
+     FTBLZON  IF  E           K        DISK                           UC
+     FWH0941PFIF  E           K        DISK                           UC
+     FWHSDFT  IF  E           K        DISK                           UC
+     FWHSMVDX7IF  E           K        DISK
+     F            RWHSMVD                           KRENAMESLOTFR
+     FWHSMVDX8IF  E           K        DISK
+     F            RWHSMVD                           KRENAMESLOTTO
+     FTRFDTLZ1IF  E           K        DISK
+     FWH0942PFO   E                    DISK                      A
+     FWH0943PFO   E                    DISK
+      *****************************************************************
+     E                    STR      9999  4 0
+      *****************************************************************
+     IRWHSLSK
+     I              WHCRDT                          CRTDAT
+     I              WHRCDT                          RCVDAT
+     I            DS
+     I                                        1  30 IDESCR
+     I                                        1  22 DESC22
+     I            DS
+     I                                        1  15 IMLAB1
+     I                                        1   8 SIZE
+     I            DS
+     I                                        1  15 IMLAB2
+     I                                        1   8 COLR
+     IFLLOC       DS
+     I                                        1   40STRNUM
+     I                                        5   6 WHZONE
+     I                                        7  14 WHSLOT
+     ITOLOC       DS
+     I                                        1   40WHS
+     I                                        5   6 TOZONE
+     I                                        7  14 TOSLOT
+     I           UDS
+     I                                        2   50WHSLDA
+     I                                        6   7 FZNLDA
+     I                                        8  15 FSLLDA
+     I                                       16  17 TZNLDA
+     I                                       18  25 TSLLDA
+      *****************************************************************
+     C           KEYLSK    SETLLRWHSLSK
+     C           WHS       READERWHSLSK                  21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           FLLOC     IFGT TOLOC
+     C                     LEAVE
+     C                     ENDIF
+     C*
+     C                     MOVE '0'       *IN17
+     C                     EXSR FROM
+     C                     EXSR TO
+      *
+8926 C           *IN17     IFEQ '0'
+     C                     Z-ADD0         LSKDAT  80
+     C           RCVDAT    IFEQ 0
+     C                     Z-ADDCRTDAT    LSKDAT
+     C                     ELSE
+     C                     Z-ADDRCVDAT    LSKDAT
+     C                     ENDIF
+8926 C           LSKDAT    IFLE INDATE
+8926 C                     EXSR LSKDTA
+8926 C                     END
+8926 C                     END
+     C*
+     C           WHS       READERWHSLSK                  21
+     C                     ENDDO
+     C*
+     C                     EXCPTLSKTOT
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*****************************************************************
+     C* PRINT WHSLSK DATA
+     C*****************************************************************
+     C           LSKDTA    BEGSR
+     C*
+     C                     Z-ADD0         LSKDAT  80
+     C           RCVDAT    IFEQ 0
+     C                     Z-ADDCRTDAT    LSKDAT
+     C                     ELSE
+     C                     Z-ADDRCVDAT    LSKDAT
+     C                     ENDIF
+     C           LSKDAT    IFLE INDATE
+     C*
+     C                     Z-ADDWHS       WHS40   40
+     C*
+     C                     CALL 'GETCST'
+     C                     PARM           INUMBR
+     C                     PARM           WHS40
+     C                     PARM 0         CSTFLD 114
+     C*
+     C                     CALL 'PRC003'
+     C                     PARM           INUMBR
+     C                     PARM           WHS40
+     C                     PARM 0         POSOUT  72
+     C                     PARM 0         REGOUT  72
+     C*
+     C                     CLEARIDESCR
+     C                     CLEARIMLAB1
+     C                     CLEARIMLAB2
+     C                     CLEARISTDPK
+     C           INUMBR    CHAINRINVMST              49
+     C                     Z-ADDISTDPK    CASPAK  50
+     C                     Z-ADDISTDPK    CASMST  50
+     C*
+     C           KEYUPC    CHAINRWHSUPC              49
+     C                     Z-ADDISTDPK    CASPAK
+     C                     Z-ADDISTDPK    CASUPC  50
+     C*
+     C           CASPAK    IFNE 0
+     C           WHHAND    DIV  CASPAK    HCTN    50
+     C           WHCOMM    DIV  CASPAK    CCTN    50
+     C           WHPEND    DIV  CASPAK    PCTN    50
+     C                     ENDIF
+     C*
+     C           WHHAND    MULT CSTFLD    HCST    92
+     C           WHCOMM    MULT CSTFLD    CCST    92
+     C           WHPEND    MULT CSTFLD    PCST    92
+     C*
+     C           WHHAND    MULT REGOUT    HRTL    92
+     C           WHCOMM    MULT REGOUT    CRTL    92
+     C           WHPEND    MULT REGOUT    PRTL    92
+     C*
+     C                     ADD  WHHAND    THUNT  110
+     C                     ADD  WHCOMM    TCUNT  110
+     C                     ADD  WHPEND    TPUNT  110
+     C*
+     C                     ADD  HCTN      THCTN   90
+     C                     ADD  CCTN      TCCTN   90
+     C                     ADD  PCTN      TPCTN   90
+     C*
+     C                     ADD  HCST      THCST  132
+     C                     ADD  CCST      TCCST  132
+     C                     ADD  PCST      TPCST  132
+     C*
+     C                     ADD  HRTL      THRTL  132
+     C                     ADD  CRTL      TCRTL  132
+     C                     ADD  PRTL      TPRTL  132
+     C*
+     C           WHHAND    SUB  WHCOMM    DIFF    50
+     C           DIFF      IFNE 0
+     C                     MOVE '*'       SPLAT   1
+     C                     ELSE
+     C                     CLEARSPLAT
+     C                     ENDIF
+     C*
+     C                     MOVE 'A'       SORTAB
+     C                     EXCPTLSKOUT
+     C*
+     C                     MOVE '1'       *IN17
+     C*
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C*****************************************************************
+     C* FROM SLOT FOR ALL COMMITS AND ONHAND
+     C*****************************************************************
+     C           FROM      BEGSR
+     C*
+     C           MVDKEY    CHAINSLOTFR               22
+     C           *IN22     DOWEQ'0'
+     C*
+     C           WHMTLC    LOKUPSTR                      49
+     C           *IN49     IFEQ '0'
+     C*
+     C           WHCRDT    IFLE INDATE
+     C*
+     C           WHPRYN    IFEQ 'N'
+     C           WHPRYN    OREQ 'A'
+     C           WHPRYN    OREQ 'B'
+     C*
+     C                     SETOF                     555657
+     C           WHPRYN    IFEQ 'N'
+     C                     SETON                     56    COMMITTED
+     C                     ELSE
+     C                     SETON                     55    ON-HAND A/B
+     C                     END
+     C*
+     C                     MOVEL'P'       STATUS  1
+     C                     EXSR TRFDTA
+     C           WHSLOT    IFEQ WHEACH
+     C                     MOVEL'A'       STATUS
+     C                     EXSR TRFDTA
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C           MVDKEY    READESLOTFR                   22
+     C                     ENDDO
+     C                     ENDSR
+     C*****************************************************************
+     C* TO SLOT FOR ALL PENDINGS AN ON HAND
+     C*****************************************************************
+     C           TO        BEGSR
+     C*
+     C           MVDKEY    CHAINSLOTTO               22
+     C           *IN22     DOWEQ'0'
+     C*
+     C           WHMTLC    LOKUPSTR                      49
+     C           *IN49     IFEQ '0'
+     C*
+     C           WHCRDT    IFLE INDATE
+     C*
+     C           WHPRYN    IFEQ 'N'
+     C           WHPRYN    OREQ 'A'
+     C           WHPRYN    OREQ 'B'
+     C*
+     C                     SETOF                     555657
+     C           WHPRYN    IFEQ 'N'
+     C                     SETON                     57    PENDING
+     C                     ELSE
+     C                     SETON                     55    ON-HAND A/B
+     C                     END
+     C*
+     C                     MOVEL'P'       STATUS  1
+     C                     EXSR TRFDTA
+     C           WHSLOT    IFEQ WHEACH
+     C                     MOVEL'A'       STATUS
+     C                     EXSR TRFDTA
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C           MVDKEY    READESLOTTO                   22
+     C                     ENDDO
+     C                     ENDSR
+     C*****************************************************************
+     C* GET TRFDTL DATA
+     C*****************************************************************
+     C           TRFDTA    BEGSR
+     C*
+     C           TRFKEY    SETLLRTRFDTL                  23
+     C           *IN23     IFEQ *ON
+     C*
+     C           *IN17     CASEQ'0'       LSKDTA
+     C                     ENDCS
+     C*
+     C                     EXSR MVDDTA
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C*****************************************************************
+     C* PRINT WHSMVD DATA
+     C*****************************************************************
+     C           MVDDTA    BEGSR
+     C*
+     C                     Z-ADDCASUPC    CASEPK  50
+     C           WHMVQM    IFEQ CASMST
+     C                     Z-ADDCASMST    CASEPK  50
+     C                     ENDIF
+     C*
+     C           CASEPK    IFNE 0
+     C   55      WHMVQM    DIV  CASEPK    MCTNH   50
+     C   56      WHMVQM    DIV  CASEPK    MCTNC   50
+     C   57      WHMVQM    DIV  CASEPK    MCTNP   50
+     C                     ENDIF
+     C*
+     C   55      WHMVQM    MULT CSTFLD    MCSTH   92
+     C   55      WHMVQM    MULT REGOUT    MRTLH   92
+     C   56      WHMVQM    MULT CSTFLD    MCSTC   92
+     C   56      WHMVQM    MULT REGOUT    MRTLC   92
+     C   57      WHMVQM    MULT CSTFLD    MCSTP   92
+     C   57      WHMVQM    MULT REGOUT    MRTLP   92
+     C*
+     C   55                ADD  WHMVQM    TMUNTH 110
+     C   55                ADD  MCTNH     TMCTNH  90
+     C   55                ADD  MCSTH     TMCSTH 132
+     C   55                ADD  MRTLH     TMRTLH 132
+     C*
+     C   56                ADD  WHMVQM    TMUNTC 110
+     C   56                ADD  MCTNC     TMCTNC  90
+     C   56                ADD  MCSTC     TMCSTC 132
+     C   56                ADD  MRTLC     TMRTLC 132
+     C*
+     C   57                ADD  WHMVQM    TMUNTP 110
+     C   57                ADD  MCTNP     TMCTNP  90
+     C   57                ADD  MCSTP     TMCSTP 132
+     C   57                ADD  MRTLP     TMRTLP 132
+     C*
+     C                     CLEARLSKDAT
+     C                     CLEARCASPAK
+     C                     CLEARHCTN
+     C                     CLEARCCTN
+     C                     CLEARPCTN
+     C                     CLEARHCST
+     C                     CLEARCCST
+     C                     CLEARPCST
+     C                     CLEARHRTL
+     C                     CLEARCRTL
+     C                     CLEARPRTL
+     C                     CLEARWHHAND
+     C                     CLEARWHPEND
+     C                     CLEARWHCOMM
+     C                     CLEARSPLAT
+     C                     CLEARDESC22
+     C                     CLEARSIZE
+     C                     CLEARCOLR
+     C                     MOVE 'B'       SORTAB  1
+     C                     EXCPTMVDOUT
+     C*
+     C                     ENDSR
+     C*****************************************************************
+     C* ONE TIME ROUTINE
+     C*****************************************************************
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           INDAT   8
+     C*
+     C           KEYLSK    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           FRZONE
+     C                     KFLD           FRSLOT
+     C*
+     C           MVDKEY    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           WHSLOT
+     C                     KFLD           IUPC
+     C*
+     C           KEYUPC    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           IUPC
+     C*
+     C           KEYFRZ    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           FRZONE
+     C*
+     C           KEYTOZ    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           TOZONE
+     C*
+     C           TRFKEY    KLIST
+     C                     KFLD           WHS
+     C                     KFLD           WHMTLC
+     C                     KFLD           WHCART
+     C                     KFLD           IUPC
+     C                     KFLD           STATUS
+     C*
+     C                     Z-ADDWHSLDA    WHS
+     C*
+     C                     MOVE FZNLDA    FRZONE  2
+     C                     MOVE FSLLDA    FRSLOT  8
+     C*
+     C                     MOVE TZNLDA    TOZONE  2
+     C                     MOVE TSLLDA    TOSLOT  8
+     C*
+     C                     MOVE INDAT     INDATE  80
+     C*
+     C                     OPEN TBLSTR
+     C           WHS       CHAINRTBLSTR              49
+     C                     CLOSETBLSTR
+     C*
+     C                     OPEN WH0941PF
+     C                     READ RWH0941                  21
+     C           *IN21     DOWEQ'0'
+     C                     ADD  1         X       40
+     C                     Z-ADDWHSTOR    STR,X
+     C                     READ RWH0941                  21
+     C                     ENDDO
+     C                     CLOSEWH0941PF
+     C*
+     C                     OPEN TBLZON
+     C           KEYFRZ    CHAINRTBLZON              49
+     C                     MOVE WHZNAM    FZON   20
+     C           KEYTOZ    CHAINRTBLZON              49
+     C                     MOVE WHZNAM    TZON   20
+     C                     CLOSETBLZON
+     C*
+     C                     OPEN WHSDFT
+     C           WHS       CHAINRWHSDFT              49
+     C                     CLOSEWHSDFT
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C                     ENDSR
+     ORWH0942 EADD             LSKOUT
+     O                         WHSLOT
+     O                         IUPC
+     O                         INUMBR
+     O                         IDEPT
+     O                         DESC22
+     O                         SIZE
+     O                         COLR
+     O                         LSKDAT
+     O                         CASPAK
+     O                         HCTN
+     O                         CCTN
+     O                         PCTN
+     O                         HCST
+     O                         CCST
+     O                         PCST
+     O                         HRTL
+     O                         CRTL
+     O                         PRTL
+     O                         WHHAND
+     O                         WHCOMM
+     O                         WHPEND
+     O                         SPLAT
+     O                         SORTAB
+     ORWH0942 EADD             MVDOUT
+     O                         WHSLOT
+     O                         IUPC
+     O                         INUMBR
+     O                         IDEPT
+     O                         SORTAB
+     O                         WHMTLC
+     O                         WHCART
+     O                         WHPRYN
+     O                         WHCRDT
+     O                         WHMVQM
+     O                         MCTNH
+     O                         MCSTH
+     O                         MRTLH
+     O                         MCTNC
+     O                         MCSTC
+     O                         MRTLC
+     O                         MCTNP
+     O                         MCSTP
+     O                         MRTLP
+     ORWH0943 E                LSKTOT
+     O                         THUNT
+     O                         THCST
+     O                         TCUNT
+     O                         TCCST
+     O                         TPUNT
+     O                         TPCST
+     O                         THCTN
+     O                         THRTL
+     O                         TCCTN
+     O                         TCRTL
+     O                         TPCTN
+     O                         TPRTL
+     O                         TMUNTH
+     O                         TMCSTH
+     O                         TMUNTC
+     O                         TMCSTC
+     O                         TMUNTP
+     O                         TMCSTP
+     O                         TMCTNH
+     O                         TMRTLH
+     O                         TMCTNC
+     O                         TMRTLC
+     O                         TMCTNP
+     O                         TMRTLP

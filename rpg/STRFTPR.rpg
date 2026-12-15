@@ -1,0 +1,359 @@
+     F********************************************************************
+     F*  Program:      STRFTPR                                           |
+     F*  Name:         STORE FTP LOG DISPLAY                             |
+     F*  Application:                                                    |
+     F*  Written By:   JEFF FLAKER                                       |
+     F*  Date Written: |01|08|2001|                                      |
+     F*  Program Type: INTERACTIVE                                       |
+     F*  Frequency:    AS REQUIRED                                       |
+     F********************************************************************
+     FSTRFTPD CF  E                    WORKSTN      KNUM        1
+     F                                        RRN2  KSFILE STRFTP2S
+     FTBLSTR  IF  E           K        DISK
+     FFTPLOG  IF  F      80            DISK                           UC
+     F                                              KINFDS INFO
+     FFTPFILPFIF  E           K        DISK
+     F********************************************************************
+     E                    ERR     1   1 70
+     E                    ARA     1   3 62
+     E                    A1         12  1
+     E                    A2         12  1
+     E*
+     E                    CMD        62  1
+     E********************************************************************
+     IFTPLOG  NS
+     I                                        1  80 SPEC
+     I*
+     ICRTUS     EIDSQUSCRTUS
+     I I            'STRFTP    '              1  10 CSSNAM
+     I I            'QTEMP     '             11  20 CSSLIB
+     I*
+     IRTVUS     EIDSQUSRTVUS
+     I*
+     IMB0200    E DSMBRL0200
+     I*
+     IMLQUAL     IDS
+     I I            'FTPLOG'                  1  10 MLFILE
+     I I            'FTPLOG'                 11  20 MLLIB
+     I*
+     I            DS
+     I I            1004                  B   1   40LEN
+     I I            0                     B   5   80ERROR
+     I I            0                     B   9  120MLERR
+     I*
+     I            DS
+     I                                        1  13 CTDTTM
+     I I                                      2   70CTDATE
+     I                                        8  13 CTTIME
+     I*
+     I           IDS
+     I                                    B   1   40RTSTRT
+     I                                    B   5   80RTLEN
+     I* INFO DATA STRUCTURE FOR DUMMY INPUT FILE                       E
+     IINFO        DS
+     I                                       83  92 FILNM
+     I                                       93 102 LIBNM
+     I                                    B 125 1260RECDL
+     I                                      129 138 MBRNM
+     I                                    B 156 1590#RCDS
+     I*
+     I           SDS
+     I                                     *PROGRAM PGMNAM
+     I********************************************************************
+     I              'USER SPACE FOR LIST- C         TEXT
+     I              'ING DIAL JOB INFO  -
+     I              'FOR QDCLCFGD API'
+     C********************************************************************
+     C* FIRST TIME ROUTINE
+     C********************************************************************
+     C                     CALL 'TODDISPR'
+     C                     PARM           PGMNAM
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C           *INLR     DOWEQ*OFF
+     C                     EXFMTSTRFTP01
+     C*
+     C                     CLEARERRFLG
+     C                     CLEARERRMSG
+     C*
+     C           *IN03     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ENDIF
+     C*
+     C                     Z-ADDS1STOR    STR40   40
+     C                     EXSR VFM01
+     C*
+     C           ERRFLG    IFNE 'Y'
+     C                     EXSR DSPMBL
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C********************************************************************
+     C* DSPMBL - DISPLAY MEMBER LIST SUBFILE
+     C********************************************************************
+     C           DSPMBL    BEGSR
+     C*
+     C                     MOVELSTRNAM    S2NAM
+     C                     EXSR RTVMBL
+     C*
+     C                     DO   *HIVAL
+     C                     Z-ADD1         RRN2
+     C                     SETON                     21
+     C                     WRITESTRFTP2K
+     C                     EXFMTSTRFTP2C
+     C                     SETOF                     21
+     C*
+     C           *IN03     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ENDIF
+     C*
+     C           *IN12     IFEQ *ON
+     C                     GOTO ENDDSP
+     C                     ENDIF
+     C*
+     C           *IN06     IFEQ *ON
+     C                     EXSR PROCES
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C*
+     C           ENDDSP    ENDSR
+     C********************************************************************
+     C* VFM01  - VALIDATE STORE NUMBER                                   |
+     C********************************************************************
+     C           VFM01     BEGSR
+     C*
+     C           STR40     CHAINTBLSTR               90
+     C           *IN90     IFEQ *ON
+     C                     MOVELERR,1     ERRMSG
+     C                     MOVE 'Y'       ERRFLG  1
+     C                     ELSE
+     C           STRHDO    IFNE 'S'
+     C           STEDAT    ORNE 0
+     C                     MOVELERR,1     ERRMSG
+     C                     MOVE 'Y'       ERRFLG  1
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           ENDV01    ENDSR
+     C********************************************************************
+     C* PROCES - PROCESS SUBFILE                                         |
+     C********************************************************************
+     C           PROCES    BEGSR
+     C*
+     C           *IN22     CABEQ*OFF      ENDPRO
+     C*
+     C                     Z-ADD1         RRN2
+     C*
+     C                     SETOF                     97
+     C                     READCSTRFTP2S                 97
+     C           *IN97     DOWEQ*OFF
+     C*
+     C           S2SEL     IFEQ 'X'
+     C*
+     C                     CLEARS2SEL
+     C                     CLEARCMD
+     C                     MOVEAARA,3     CMD
+     C                     MOVEAS2MBR     CMD,32           DSPPFM
+     C                     MOVEACMD       CMD62  62 P      MEMBER
+     C                     CALL 'QCMDEXC'
+     C                     PARM           CMD62
+     C                     PARM 62        LENGTH 155
+     C                     UPDATSTRFTP2S
+     C                     ENDIF
+     C*
+     C                     READCSTRFTP2S                 97
+     C                     ENDDO
+     C*
+     C           ENDPRO    ENDSR
+     C********************************************************************
+     C* RTVMBL - RETRIEVE FTP MEMBER LIST
+     C********************************************************************
+     C           RTVMBL    BEGSR
+     C*--------------------
+     C                     CLEARRRN2
+     C                     SETON                     23
+     C                     WRITESTRFTP2C
+     C                     SETOF                     2322
+     C*--------------------
+     C*
+     C           *LOVAL    SETLLFTPFILPF
+     C                     READ FTPFILPF                 50
+     C*
+     C           *IN50     DOWEQ*OFF
+     C                     MOVE FTCODE    CODE    1
+     C*--------------------
+     C* CREATE USER SPACE
+     C                     CALL 'QUSCRTUS'             99
+     C                     PARM           CSQLSN
+     C                     PARM 'USRSPC'  CSEXTA
+     C                     PARM 100000    CSINSZ
+     C                     PARM *BLANKS   CSINVL
+     C                     PARM '*ALL'    CSPAUT
+     C                     PARM TEXT      CSTEXT
+     C                     SETOF                     99
+     C*
+     C                     CLEARMLMBRN
+     C                     MOVE S1STOR    STR5A   5
+     C           CODE      CAT  STR5A:0   MLMBRN
+     C                     CAT  '*':0     MLMBRN
+     C*         ***********************************
+     C                     CALL 'QUSLMBR'              99
+     C                     PARM CSQLSN    MLQLSN 20
+     C                     PARM 'MBRL0200'MLFMT   8
+     C                     PARM           MLQUAL 20
+     C                     PARM           MLMBRN 10
+     C                     PARM '0'       MLOVRD  1
+     C                     PARM           MLERR
+     C*         --------------------------
+     C                     CALL 'QUSRTVUS'
+     C                     PARM CSQLSN    RTQLSN 20
+     C                     PARM 1         RTSTRT
+     C                     PARM 186       RTLEN
+     C                     PARM           RTVUS
+     C*         --------------------------
+     C           RSOFLS    ADD  1         RTSTRT
+     C*
+     C                     DO   RSCTLS
+     C                     CALL 'QUSRTVUS'
+     C                     PARM CSQLSN    RTQLSN 20
+     C                     PARM           RTSTRT
+     C                     PARM RSSZEN    RTLEN
+     C                     PARM           MB0200
+     C*          -------------------------
+     C                     CLEARS2SEL
+     C                     MOVELMB2MBR    S2MBR
+     C                     MOVE MB2DTM    CTDTTM
+     C           CTDATE    MULT 100.0001  S2CTDT
+     C                     MOVE MB2DTM    S2CTTM
+     C*          -------------------------
+     C                     CLOSEFTPLOG
+     C                     CLEARCMD
+     C                     MOVEAARA,2     CMD
+     C                     MOVEAMB2MBR    CMD,47           OVERIDE
+     C                     MOVEACMD       CMD62  62 P      MEMBER
+     C                     CALL 'QCMDEXC'
+     C                     PARM           CMD62
+     C                     PARM 62        LENGTH 155
+     C                     OPEN FTPLOG
+     C*
+     C                     EXSR BYTES
+     C*
+     C                     CLOSEFTPLOG
+     C                     MOVEAARA,1     CMD62     P      MEMBER
+     C                     CALL 'QCMDEXC'
+     C                     PARM           CMD62
+     C                     PARM 62        LENGTH 155
+     C*
+     C           FTSIZE    IFNE 0
+     C           BYTES#    DIV  FTSIZE    S2RCDS
+     C                     ELSE
+     C                     Z-ADD#RCDS     S2RCDS
+     C                     ENDIF
+     C*
+     C                     SETON                     22
+     C                     ADD  1         RRN2
+     C                     WRITESTRFTP2S
+     C*
+     C                     ADD  RSSZEN    RTSTRT
+     C                     ENDDO
+     C*         ***********************************
+     C                     READ FTPFILPF                 50
+     C                     ENDDO
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* DUMMY ROUTINE FOR COMPILE PURPOSE
+     C********************************************************************
+     C           DUMMY     BEGSR
+     C           1         CHAINFTPLOG               90
+     C                     ENDSR
+     C********************************************************************
+     C* FIND BYTES TRANSFERRED
+     C********************************************************************
+     C           BYTES     BEGSR
+     C                     CLEARTEMPA
+     C                     CLEARTEMP#
+     C                     CLEARBYTES#
+     C                     CLEARS2MBTX
+     C           'bytes tr'CAT  'ansferr' SCNCHR 15
+     C*
+     C                     READ FTPLOG                   85
+     C*
+     C           *IN85     DOWEQ*OFF
+     C*
+     C                     CLEARRESULT
+     C                     CLEARTEMP#
+     C*
+     C                     CALL 'QCLSCAN'
+     C                     PARM           SPEC   80
+     C                     PARM 80        STRLEN  30
+     C                     PARM 1         STRPOS  30
+     C                     PARM SCNCHR    PATTRN 15
+     C                     PARM 15        PATLEN  30
+     C                     PARM '0'       TRNLAT  1
+     C                     PARM '1'       TRIM    1
+     C                     PARM '*'       WILD    1
+     C                     PARM           RESULT  30
+     C*
+     C           RESULT    IFGT 0
+     C                     CLEARTEMPA
+     C                     CLEARA1
+     C                     CLEARA2
+     C                     CLEARTEMP#
+     C           RESULT    SUB  2         POSI    30
+     C           POSI      SUBSTSPEC      BYTES@ 12
+     C*
+     C                     MOVEABYTES@    A1
+     C                     Z-ADDPOSI      X       20
+     C                     Z-ADD12        Y       20
+     C*
+     C                     DO   POSI
+     C                     MOVE A1,X      A2,Y
+     C                     SUB  1         X
+     C                     SUB  1         Y
+     C                     ENDDO
+     C*
+     C                     MOVEAA2        TEMPA  12
+     C                     MOVE TEMPA     TEMP#  120
+     C                     ADD  TEMP#     BYTES#
+     C                     ENDIF
+     C           BYTES#    IFEQ 0
+     C                     CLEARS2MBTX
+     C                     CLEARTXT
+     C           'TRANSFER'CAT  ' ERROR!!'TXT    16
+     C                     SETOF                     71
+     C                     SETON                     70
+     C                     MOVELTXT       S2MBTX
+     C                     ELSE
+     C                     CLEARS2MBTX
+     C                     CLEARTXT
+     C           'SUCCESS' CAT  'FUL'     TXT
+     C                     SETOF                     70
+     C                     SETON                     71
+     C                     MOVELTXT       S2MBTX
+     C                     ENDIF
+     C*
+     C*
+     C                     READ FTPLOG                   85
+     C*
+     C                     ENDDO
+     C*
+     C                     CLEARBYTES@
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR
+     C********************************************************************
+** ERR
+INVALID STORE NUMBER
+**
+DLTOVR FILE(*ALL)
+OVRDBF FILE(FTPLOG) TOFILE(FTPLOG/FTPLOG) MBR(          )
+DSPPFM FILE(FTPLOG/FTPLOG) MBR(          )

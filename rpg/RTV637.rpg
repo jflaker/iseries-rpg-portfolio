@@ -1,0 +1,560 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..: RTV637                                     |*
+      *   DATE CREATED..: 09-26-97                                   |*
+      *   S. R. NUMBER..: 7204                                       |*
+      *   WRITTEN BY....: AXG                                        |*
+      *   DESCRIPTION...: HOME OFFICE RTV - CREATE PICK RECORDS FOR  |*
+      *                   EACH ITEM SELECTED ON RTV BATCH WHEN STORE |*
+      *                   IS A WAREHOUSE.                            |*
+      *                                                               *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 02/02/98                                   |*
+      *   S. R. NUMBER..: 7327                                       |*
+      *   CHANGED BY....: AXG                                        |*
+      *   DESCRIPTION...: YEAR 2000 CHANGES.                         |*
+      *                                                               *
+      *   DATE MODIFIED.: 1998-08-25                                 |*
+      *   S. R. NUMBER..: 7705                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: CYCLE COUNT MODS                           |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-03-20                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-07-09                                 |*
+      *   S. R. NUMBER..: GXF031402                                  |*
+      *   CHANGED BY....: GXF                                        |*
+      *   DESCRIPTION...: RECOMPILE DUE TO CHANGES IN HORTVHPF       |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-02-12                                 |*
+      *   S. R. NUMBER..: WXS040212A                                 |*
+      *   CHANGED BY....: WXS                                        |*
+      *   DESCRIPTION...: FIX 3 DIGIT STORE BUG                      |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPCCONVJDA                                 |*
+      *   CHANGED BY....: DXM                                        |*
+      *   DESCRIPTION...: UPC CODE EXPANSION                         |*
+      *                                                              |*
+      *   DATE MODIFIED.: 02/23/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: IM01                                       |*
+      *   DESCRIPTION...: BATCH/TRF NUMBER EXPANSION. RECOMPILE ONLY.|*
+      *===============================================================*
+     FHORTVSPFIF  E           K        DISK
+     FHORTVDPFIF  E           K        DISK
+     FWHSLSK  IF  E           K        DISK
+     FWHSLOCL1IF  E           K        DISK
+     FWHSUPC  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FINVMST2 IF  E           K        DISK
+     FWHSCTHL1IF  E           K        DISK                      A
+     FWHSCTDL1IF  E           K        DISK                      A
+     FTBLSTR  IF  E           K        DISK
+     FOPTIONS IF  E           K        DISK                           UC
+     FMENUCTL IF  E                    DISK                           UC
+     FRFRTVPF O   E           K        DISK
+STONEF*****HORWRKPF WAS OUTPUT********
+STONEFHORWRKPFUF  E                    DISK                      A
+     FWHSERR  O   E                    DISK                      A    UC
+     FREPORT  O   F     132     OA     PRINTER                        UC
+     I*===============================================================*
+     I*
+     IRWHSLSK
+     I              WHSLOT                          LSKSLT
+     I              IUPC                            LSKUPC
+     I              INUMBR                          LSKSKU
+     I*===============================================================*
+     I           IDS
+     I                                        1   8 WHSLOT
+     I                                        3   4 AISLE
+     I*===============================================================*
+     IP099DS    E DSWHS099ED
+     IUCC128      DS                                                           |
+     I I            004000                    1   60FRST7                      |
+     I                                        7  100TSTOR                      |
+     I                                       11  190CART#                      |
+     I*===============================================================*
+     I           SDS
+     I                                     *PROGRAM PROG
+     I                                      254 263 USER
+     I                                      244 253 JOBN
+     C*===============================================================*
+     C* PROGRAM MAINLINE
+     C*===============================================================*
+     C           INCTL     CHAINRHORTVS              55
+     C           *IN55     DOWEQ*OFF
+     C*
+     C* STORE MUST BE WAREHOUSE
+     C*
+     C           HOSSTR    CHAINRTBLSTR              60
+     C           *IN60     IFEQ *OFF
+     C           STRHDO    ANDEQ'W'
+     C                     EXSR GETDTL
+     C                     END
+     C*
+     C           INCTL     READERHORTVS                  55
+     C                     ENDDO
+     C*
+     C                     MOVE 'Y'       CANSL
+     C                     EXSR GETCTN
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*===============================================================*
+     C* GETDTL - GET SELECTED ITEMS FOR RTV BATCH
+     C*===============================================================*
+     CSR         GETDTL    BEGSR
+     C           HODKEY    CHAINRHORTVD              65
+     C           *IN65     DOWEQ*OFF
+     C*
+     C           HODPRT    IFNE 'P'
+     C                     EXSR CHKLOC
+     C                     ENDIF
+     C*
+     C           HODKEY    READERHORTVD                  65
+     C                     ENDDO
+     CSR                   ENDSR
+     C*===============================================================*
+     C* CHKLOC - CHECK WAREHOUSE ON-HAND QTY & GET WAREHOUSE SLOT LOC
+     C*===============================================================*
+     CSR         CHKLOC    BEGSR
+     C           LSKKEY    CHAINRWHSLSK              70
+     C           *IN70     DOWEQ*OFF
+     C*
+     C* SKU MUST BE IN ZONE 10 OR 11
+     C*
+     C           WHZONE    IFEQ '10'
+     C           WHZONE    OREQ '11'
+     C*
+     C* CHECK ON-HAND...
+     C*
+     C           WHHAND    SUB  WHCOMM    ONHAND
+     C           ONHAND    ADD  WHPEND    ONHAND
+     C*
+     C* ..THEN ADD PICK RECORD
+     C*
+7705 C           WHPIPR    IFEQ 0
+     C           ONHAND    IFGT *ZEROS
+     C                     EXSR ADDPIK
+     C                     END
+7705 C                     END
+     C*
+     C                     END
+     C*
+     C           LSKKEY    READERWHSLSK                  70
+     C                     ENDDO
+     CSR                   ENDSR
+     C*===============================================================*
+     C* ADDPIK - WRITE RFRTVPF RECORD FOR WAREHOUSE
+     C*===============================================================*
+     CSR         ADDPIK    BEGSR
+     C                     EXSR GETCTN
+     C*
+     C                     Z-ADDHODSTR    PKLOC            LOCATION
+     C                     MOVE '1'       PKPRI            PK PRIORITY
+     C                     MOVELWHZONE    PKZON            ZONE
+     C*
+     C* GET AISLE FROM WHSLOC
+     C*
+     C           LOCKEY    CHAINRWHSLOC              72
+     C  N72                MOVELAISLE     PKAIS            AISLE
+     C*
+     C                     MOVELLSKSLT    PKSLT            SLOT
+     C                     Z-ADDLSKUPC    PKUPC            UPC
+     C                     MOVE *BLANKS   PKNON            NON-CONVEY
+     C*
+     C* GET CASE PACK FROM WHSUPC OR INVMST
+     C*
+     C           UPCKEY    CHAINRWHSUPC              74
+     C   74      LSKSKU    CHAINRINVMST              74
+     C  N74                Z-ADDISTDPK    PKCPK            CASE PACK
+     C*
+     C* CALCULATE CARTONS AND PLACE INTO PICK QUANTITY FIELD
+     C*
+     C           ONHAND    DIV  ISTDPK    NUMCTN
+     C                     MVR            REMAIN 153
+     C                     Z-ADDNUMCTN    PKQTY            PICK QTY
+     C*
+     C                     Z-ADD*ZEROS    PKPIK            PICKED QTY
+     C                     Z-ADDCARTON    PKPID            PALLET ID
+     C*
+     C                     MOVE *BLANKS   PKSTS            STATUS
+     C                     Z-ADD*ZEROS    PKORD            LABEL PRT ORDER
+     C                     MOVE 'Y'       PKFUL            FULL PICK YN
+     C                     Z-ADDHODCTL    PKCTL            CONTROL#
+     C*
+     C                     MOVE *BLANKS   PKPUS            PICK USER
+     C                     Z-ADD*ZEROS    PKPDT            PICK DATE   DER
+     C                     Z-ADD*ZEROS    PKPTM            PICK TIME   DER
+     C                     MOVE *BLANKS   PKSUS            PALLET USER
+     C                     Z-ADD*ZEROS    PKSDT            PALLET DATE DER
+     C                     Z-ADD*ZEROS    PKSTM            PALLET TIME DER
+     C*
+     C                     WRITERRFRTV
+     C*
+     C*
+7572 C                     Z-ADDPKUPC     HODUPC
+7572 C                     Z-ADDONHAND    HODQTY
+7572 C                     WRITERHORWRK
+     C*
+     C                     EXSR CTNFLS
+     C*
+     C                     EXSR WHS099
+     C                     CLEARRRFRTV
+     CSR                   ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE CARTON FILES
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CTNFLS    BEGSR
+     C*
+     C                     Z-ADDPKLOC     TSTOR
+     C                     Z-ADDCARTON    CART#
+     C                     CALL 'MOD10BCR'                                     |
+     C                     PARM           UCC128                               |
+     C                     PARM *ZEROS    UCCCHK 20                            |
+     C*
+     C           LSKSKU    CHAININMSTC               49                        |
+     C           *IN49     IFEQ '0'                                            |
+     C           IMLGTH    MULT IMWDTH    TCUBE  154                           |
+     C                     MULT IMHGHT    TCUBE                                |
+     C                     ELSE
+     C                     CLEARTCUBE
+     C                     ENDIF
+     C*
+     C                     MOVE 'C'       CHTYPE
+     C*
+     C           CTHKEY    SETLLRWHSCTH                  49
+     C           *IN49     IFEQ '0'
+     C*
+     C                     MOVE UCCCHK    CHCTID
+     C                     MOVE 'H'       CHATTR
+     C                     Z-ADDCARTON    CHCTN
+     C                     CLEARCHVDID
+     C                     CLEARCHCFLG
+     C                     Z-ADDPKLOC     CHTOLO
+     C                     MOVE 'M'       CHNMIN
+     C                     Z-ADD1         CHITTO
+     C                     Z-ADDTCUBE     CHCUTO
+     C                     Z-ADDIWGTPK    CHWTTO
+     C                     Z-ADDTODAY     CHCDAT
+     C                     TIME           CHCTIM
+     C                     MOVEL'RTV637'  CHCPGM
+     C                     CLEARCHCDTY
+     C                     CLEARCHCDST
+     C*
+     C                     WRITERWHSCTH
+     C                     ENDIF
+     C*
+     C           CTDKEY    SETLLRWHSCTD                  49
+     C           *IN49     IFEQ '0'
+     C*
+     C                     MOVE CHTYPE    CDTYPE
+     C                     MOVE UCCCHK    CDCTID
+     C                     CLEARCDCFLG
+     C                     Z-ADDPKLOC     CDTOLO
+     C                     Z-ADDLSKSKU    CDSKU
+     C                     Z-ADDPKUPC     CDUPC
+     C                     Z-ADDPKCPK     CDPACK
+     C                     Z-ADDIMINPK    CDIPAK
+     C                     Z-ADDPKCPK     CDQTY
+     C                     Z-ADDTCUBE     CDCUTO
+     C                     Z-ADDIWGTPK    CDWTTO
+     C*
+     C                     WRITERWHSCTD
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C*===============================================================*
+     C* GETCTN - GET CARTON NUMBER
+     C*===============================================================*
+     CSR         GETCTN    BEGSR
+     C*
+     C                     CALL 'RF0905'
+     C                     PARM           CANSL   1
+     C                     PARM 'C'       COP     1
+     C                     PARM '6'       TYP     1
+     C                     PARM *ZEROS    CARTON
+     C*
+     CSR                   ENDSR
+     C*===============================================================*
+     C* WHS099 - CREATE WHSMVH/WHSMVD RECORDS
+     C*===============================================================*
+     CSR         WHS099    BEGSR
+     C*
+     C           PKLOC     IFNE HWHS
+     C                     CLEARB9MOVE                     MOVE DOC #
+     C                     CLEARB9MVSQ                     MOVE SEQ #
+40212C**                   Z-ADDPKLOC     HWHS    30
+40212C                     Z-ADDPKLOC     HWHS    40
+     C                     ELSE
+     C                     ADD  1         B9MVSQ           MOVE SEQ #
+     C                     END
+     C*
+     C                     MOVE '5'       I9MVTP           MOVE TYPE
+     C                     MOVE '37000000'I9MTSL           RTV
+     C*
+     C                     CLEARCAN099                     CANCEL CODE
+     C                     CLEARI9ACTN                     ACTION CODE
+     C*
+     C                     Z-ADDPKLOC     I9WHSE           WAREHOUSE
+     C                     CLEARI9INPR                     IN PROCESS
+     C                     Z-ADDHODSKU    I9SKU            SKU
+     C                     Z-ADDPKUPC     I9UPC            UPC
+     C*
+     C* PLACE ON HAND QTY FROM WHSLSK INTO REQUESTED QTY FLD
+     C                     Z-ADDONHAND    I9MVQR           REQ QUANTITY
+     C*
+     C* PLACE CASE PACK QTY FROM WHSLSK INTO CARTON QTY FLD
+     C                     Z-ADDISTDPK    I9PQTY           CARTON QTY
+     C*
+     C                     MOVELPKSLT     I9MFSL           FROM SLOT
+     C*
+     C                     MOVE INCTL     I9MVSR           SOURCE DOC #
+     C*
+     C                     CLEARI9MCST                     UNIT COST
+     C                     CLEARI9MRET                     UNIT RETAIL
+     C                     Z-ADDPKLOC     I9MTLC           TO LOCATION
+     C                     CLEARI9CUBE                     SKU CUBE
+     C                     CLEARI9DENZ                     SKU DENSITY
+     C                     CLEARI9HGBX                     BOX/HANGING
+     C                     CLEARI9DSQ                      PRE-DISTRO
+     C                     CLEARI9PMAD                     MECH. ADDR
+     C                     CLEARI9CLRK                     CLERK
+     C                     CLEARI9PONO                     PO
+     C                     CLEARI9POBO                     BACK ORDER
+     C                     CLEARI9RCVR                     RECEIVER
+     C                     CLEARI9SCNM                     SCHEDULE
+     C                     CLEARI9SCSQ                     SCHED. SEQ
+     C                     CLEARI9CYCL                     CYCLE
+     C                     CLEARI9WAVE                     WAVE
+     C*
+7327 C** OLD               Z-ADDOTCENT    I9RCCN           RECEIPT CENT
+7327 C** OLD               Z-ADDUDATE     I9RCDT           RECEIPT DATE
+7327 C           *DATE     MULT 10000.0001I9RCDT           RECEIPT DATE
+     C                     MOVELOPEN      I9MVST           MOVE STATUS
+     C                     CLEARI9PWGT                     WEIGHT
+     C                     Z-ADDPKQTY     I9CTNQ           CARTON QTY
+     C                     Z-ADDPKQTY     I9PLTQ           PALLET QTY
+     C                     CLEARI9CTCU                     CARTON CUBE
+     C                     CLEARI9PLCU                     PALLET CUBE
+     C                     MOVEL'P'       I9RCTP           P-PO/T-TRANS
+     C                     MOVEL'M'       I9MVWK           MOVE OR WORK
+     C                     CLEARI9SORT                     LIST SORT
+     C                     MOVE 'U'       I9UPAD           UPD/ADD
+     C                     CLEARO9ERYN                     ERROR Y/N
+     C                     CLEARO9ERRM                     ERROR MSG
+     C* CALL WHS099
+     C                     CALL 'WHS099'
+     C           P099DS    PARM P099DS    P099  256
+     C                     PARM           LSKUPC
+     C                     PARM           CARTON
+     C                     PARM           INPID
+     C* PROCESS WHS099 ERROR
+     C           O9ERYN    IFEQ '1'
+     C                     MOVELP099DS    WE256
+     C                     MOVEL'WHS099ED'WEEDS
+     C                     EXSR PRTERR
+     C                     EXSR LOGERR
+     C                     END
+     C*
+     CSR                   ENDSR
+     C*===============================================================*
+     C* PRTERR - PRINT WHS099 ERROR REPORT
+     C*===============================================================*
+     CSR         PRTERR    BEGSR
+     C*
+     C* OPEN REPORT FILE ONCE
+     C           XINOA     IFNE '1'
+     C                     OPEN REPORT
+     C                     MOVE '1'       XINOA   1
+     C                     SETON                     OA
+     C                     END
+     C* CHECK OVERFLOW
+     C           *INOA     IFEQ *ON
+     C                     EXCPTQ1HDR
+     C                     SETOF                     OA
+     C                     END
+     C* PRINT EXCEPTION
+     C           PKCPK     IFNE I9MVQR
+     C                     MOVELO9ERRM    O9ER67 67
+     C                     EXCPTQ1ERR1                     SOME MOVED
+     C                     ELSE
+     C                     EXCPTQ1ERR2                     NONE MOVED
+     C                     END
+     CSR                   ENDSR
+     C*===============================================================*
+     C* LOGERR - LOG WHS099 ERRORS
+     C*===============================================================*
+     CSR         LOGERR    BEGSR
+     C           WHSER     IFNE '1'
+     C                     MOVE '1'       WHSER   1
+     C                     TIME           QTIME
+     C*
+7327 C** OLD     UYEAR     IFLT 50
+7327 C** OLD               Z-ADD1000000   WEDATE
+7327 C** OLD               END
+     C*
+7327 C** OLD               ADD  UDATE     WEDATE
+7327 C           *DATE     MULT 10000.0001WEDATE
+     C                     Z-ADDQTIME     WETIME
+     C                     MOVELJOBN      WEJOBN
+     C                     MOVELPROG      WEPROG
+     C                     MOVELUSER      WEUSER
+     C                     OPEN WHSERR
+     C                     END
+     C*
+     C                     EXCPTADWERR
+     C*
+     C                     CLEARWE256
+     C                     CLEARWEEDS
+     C*
+     CSR                   ENDSR
+     C*===============================================================*
+     CSR         *INZSR    BEGSR
+     C*===============================================================*
+     C           *ENTRY    PLIST
+     C                     PARM           CTL     4
+     C*
+     C                     MOVE CTL       INCTL
+     C*
+     C           CTHKEY    KLIST                                               |
+     C                     KFLD           CHTYPE                               |
+     C                     KFLD           UCCCHK                               |
+      *
+     C           CTDKEY    KLIST                                               |
+     C                     KFLD           CHTYPE                               |
+     C                     KFLD           UCCCHK                               |
+     C                     KFLD           PKUPC
+     C*
+7572 C           WRKKEY    KLIST
+7572 C                     KFLD           INCTL
+7572 C                     KFLD           HOSSTR
+7572 C                     KFLD           LSKUPC
+     C*
+     C           HODKEY    KLIST
+     C                     KFLD           INCTL
+     C                     KFLD           HOSSTR
+     C*
+     C           LSKKEY    KLIST
+     C                     KFLD           HOSSTR
+     C                     KFLD           HODSKU
+     C*
+     C           LOCKEY    KLIST
+     C                     KFLD           HOSSTR
+     C                     KFLD           WHZONE
+     C                     KFLD           LSKSLT
+     C*
+     C           UPCKEY    KLIST
+     C                     KFLD           HOSSTR
+     C                     KFLD           LSKUPC
+     C*
+     C           *LIKE     DEFN HODUPC    I9UPC
+     C           *LIKE     DEFN HODCTL    INCTL
+     C           *LIKE     DEFN WHHAND    ONHAND
+     C           *LIKE     DEFN WHHAND    NUMCTN
+     C           *LIKE     DEFN PKSTS     STAT
+     C           *LIKE     DEFN UDATE     INDATE
+     C           *LIKE     DEFN UDATE     OTDATE
+     C           *LIKE     DEFN UDATE     QTIME
+     C           *LIKE     DEFN PKPID     CARTON
+     C           *LIKE     DEFN UDATE     HHMMSS
+     C           *LIKE     DEFN PKSTS     OPEN
+     C           *LIKE     DEFN PKPID     INPID
+     C*
+     C                     OPEN MENUCTL
+     C                     READ RMENUCTL                 49
+     C                     CLOSEMENUCTL
+     C*
+     C                     OPEN OPTIONS
+     C           1380      CHAINOPTIONS              49
+     C                     MOVELCTLQAL    OPEN
+     C                     CLOSEOPTIONS
+     C*
+7327 C** OLD **************CALL 'DATCHG'
+7327 C** OLD **************PARM UDATE     INDATE
+7327 C** OLD **************PARM 'SYS'     INFORM  3
+7327 C** OLD **************PARM 'YMD'     OTFORM  3
+7327 C** OLD **************PARM           OTDATE
+7327 C** OLD **************PARM           OTCENT  10
+     C*
+     C           *DATE     MULT 10000.0001TODAY   80
+     C                     MOVE 'N'       CANSL
+     C                     TIME           HHMMSS
+     CSR                   ENDSR
+     C*===============================================================*
+     C           DUMMY     BEGSR
+     C           1         SETLLHORWRKPF
+     C                     ENDSR
+     O*===============================================================*
+     OREPORT  E  1 2           Q1HDR
+     O                         PROG      10
+     O                         CTLCTR    86
+     O                                  105 'Date-'
+     O                         *DATE Y  115
+     O        E  2             Q1HDR
+     O                                   68 'Warehouse RTV Pick -'
+     O                                   85 'Exception Report'
+     O                                  105 'Time-'
+     O                         HHMMSS   115 '  :  :  '
+     O                                  127 'Page'
+     O                         PAGE  Z  132
+     O        E  2             Q1HDR
+     O                                   15 'Warehouse-'
+     O                         PKLOC     21
+     O        E  2             Q1ERR1
+UPCCOO******                   PKUPC     13
+  |  O******                   PKZON     16
+  |  O******                             17 '/'
+  |  O******                   PKSLT     25
+  |  O******                   PKCPK L   34
+  |  O******                   I9MFSL    37
+  |  O******                   I9MTSL    46
+  |  O******                   I9MVQRL   55
+  |  O******                             59 ' '
+  |  O******                             60 '/'
+  |  O******                             63 ' '
+  |  O                         PKUPC     15
+  |  O                         PKZON     18
+  |  O                                   19 '/'
+  |  O                         PKSLT     27
+  |  O                         PKCPK L   36
+  |  O                         I9MFSL    39
+  |  O                         I9MTSL    48
+  |  O                         I9MVQRL   57
+  |  O                                   61 ' '
+  |  O                                   62 '/'
+UPCCOO                                   65 ' '
+     O                         O9ER67   132
+     O        E  2             Q1ERR2
+UPCCOO*******                  PKUPC     13
+  |  O*******                  PKZON     16
+  |  O*******                            17 '/'
+  |  O*******                  PKSLT     25
+  |  O                         PKUPC     15
+  |  O                         PKZON     18
+  |  O                                   19 '/'
+UPCCOO                         PKSLT     27
+     O                         O9ERRM   132
+     O*===============================================================*
+     ORWHSERR EADD             ADWERR
+     O                         WE256
+     O                         WEJOBN
+     O                         WEPROG
+     O                         WEUSER
+     O                         WEDATE
+     O                         WETIME
+     O                         WEEDS
+     O*===============================================================*

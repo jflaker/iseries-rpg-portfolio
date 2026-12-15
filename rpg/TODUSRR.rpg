@@ -1,0 +1,160 @@
+     F********************************************************************
+     F*
+     F*  Program:       TODUSRR                                          |
+     F*  Application:   POLLING                                          |
+     F*  Written By:    JEFF FLAKER                                      |
+     F*  Date Written:  |08|21|2001|                                     |
+     F*  Frequency:     AS NEEDED                                        |
+     F*
+     F********************************************************************
+     FTODUSRPFUF  E           K        DISK
+     F*
+     FTODUSRD CF  E                    WORKSTN      KNUM        1
+     F                                        RRN   KSFILE TODSFL
+     F********************************************************************
+     I           SDS
+     I*                     PROGRAM NAME
+     I                                        1  10 PROG
+     I*                     USER PROFILE
+     I                                      254 263 USER
+     C********************************************************************
+     C           DELKEY    KLIST
+     C                     KFLD           USR
+     C                     KFLD           PRG
+     C*
+     C           CHGKEY    KLIST
+     C                     KFLD           USRFLD
+     C                     KFLD           PGMFLD
+     C********************************************************************
+     C* MAIN LINE
+     C********************************************************************
+     C                     EXSR CHKUSR
+     C                     EXSR FILSFL
+     C*
+     C           *IN03     DOWEQ*OFF
+     C*
+     C                     WRITETODKEY
+     C           RRN       IFEQ 0
+     C                     WRITENOUSER
+     C                     ELSE
+     C                     Z-ADD1         RRN
+     C                     ENDIF
+     C                     SETON                     22
+     C                     EXFMTTODCTL
+     C                     SETOF                     22
+     C*
+     C           *IN03     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ENDIF
+     C*
+     C           *IN05     IFEQ *ON
+     C                     EXSR FILSFL
+     C                     ENDIF
+     C*
+     C           *IN06     IFEQ *ON
+     C                     EXSR SELSR
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C********************************************************************
+     C* FILL SUBFILE
+     C********************************************************************
+     C           FILSFL    BEGSR
+     C*
+     C                     CLEARRRN
+     C                     SETOF                     2122
+     C                     SETON                     23
+     C                     WRITETODCTL
+     C                     SETOF                     23
+     C*
+     C           *LOVAL    SETLLTODUSRPF
+     C                     READ TODUSRPF                 95
+     C           *IN95     DOWEQ*OFF
+     C                     ADD  1         RRN
+     C                     MOVELUSER      USR       P
+     C                     MOVELPRGM      PRG       P
+     C                     Z-ADDTIPNUM    TIP#
+     C                     WRITETODSFL
+     C                     SETON                     21
+     C                     READ TODUSRPF                 95
+     C                     ENDDO
+     C*
+     C           RRN       IFGE 1
+     C                     Z-ADD1         RRN
+     C                     ENDIF
+     C           ENDFIL    ENDSR
+     C********************************************************************
+     C* CHKUSER AUTHORIZATION
+     C********************************************************************
+     C           CHKUSR    BEGSR
+     C*
+     C                     CALL 'CHKAUTHR'
+     C                     PARM           PROG
+     C                     PARM           USER
+     C                     PARM           ALLOW   1
+     C                     PARM 'G'       APPL    1
+     C*
+     C           ALLOW     IFEQ 'N'
+     C                     SETON                     78
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C*****************************************************************-----
+     C* check for option selection
+     C*****************************************************************-----
+     C           SELSR     BEGSR
+     C                     SETOF                     97
+     C                     Z-ADD1         RRN
+     C                     READCTODSFL                   97                7
+     C           *IN97     DOWEQ*OFF
+     C*
+     C           OPTION    IFEQ 'D'
+     C           DELKEY    CHAINTODUSRPF             50
+     C           *IN50     IFEQ *OFF
+     C                     DELETTODUSRPF
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           OPTION    IFEQ 'U'
+     C                     EXSR TIPWIN
+     C                     ENDIF
+     C*
+     C                     CLEAROPTION
+     C                     UPDATTODSFL
+     C*
+     C                     READCTODSFL                   97                7
+     C                     ENDDO
+     C*
+     C                     EXSR FILSFL
+     C           ENDSEL    ENDSR
+     C********************************************************************
+     C* CHANGE TIP ROUTINE
+     C********************************************************************
+     C           TIPWIN    BEGSR
+     C*
+     C                     MOVELUSR       USRFLD    P
+     C                     MOVELPRG       PGMFLD    P
+     C                     Z-ADDTIP#      TIPFLD
+     C                     EXFMTCHGTIPW
+     C*                                                                ***
+     C           *IN03     IFEQ *ON
+     C                     SETOF                     03
+     C                     GOTO GETOUT
+     C                     ENDIF
+     C*                                                                ***
+     C           *IN06     IFEQ *ON
+     C                     SETOF                     06
+     C           CHGKEY    CHAINTODUSRPF             80
+     C           *IN80     IFEQ *OFF
+     C                     Z-ADDTIPFLD    TIPNUM
+     C                     UPDATTODUSR
+     C                     ENDIF
+     C                     ENDIF
+     C           GETOUT    ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR

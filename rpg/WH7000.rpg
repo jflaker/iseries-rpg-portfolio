@@ -1,0 +1,658 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7000                                    |*
+      *   DATE CREATED..:  06-09-95                                  |*
+      *   S. R. NUMBER..:  4444                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  LOAD ASNUPLPF FROM BOYSON RECEIVED        |*
+      *                    GOODS FLAT FILE                           |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 10-31-95  (HALLOWEEN)                      |*
+      *   S. R. NUMBER..: 5004                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: MAJOR RE-WRITE                             |*
+      *                                                               *
+      *   DATE MODIFIED.: 03-05-96                                   |*
+      *   S. R. NUMBER..: 5423                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: TAKE OUT ANYTHING PERTAINING TO WH7000PF   |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-03-06                                 |*
+      *   S. R. NUMBER..: 8305                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: MULTIPLE WAREHOUSE PROCESSING              |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-05-19                                 |*
+      *   S. R. NUMBER..: 8638                                       |*
+      *   CHANGED BY....: *REDACTED*                                  |*
+      *   DESCRIPTION...: MAINTAIN VENDOR NUMBER                     |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-23                                 |*
+      *   S. R. NUMBER..: 8798                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: CHECK FOR TRFSTS IN TRFDTL                 |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-25                                 |*
+      *   S. R. NUMBER..: 8824                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: MAKE ASWHS IN WHSRADPF SAME AS RCVWHS      |*
+      *                                                               *
+      *   DATE MODIFIED.: 2000-01-13                                 |*
+      *   S. R. NUMBER..: 9382                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: UPDATE TRFHEXPF                            |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-03-25                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *   DESCRIPTION...: RECOMPILE                                  |*
+      *
+      *   DATE MODIFIED.: 2002-07-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-10-29                                 |*
+      *   S. R. NUMBER..: SPOKE                                      |*
+      *   CHANGED BY....: EXG                                        |*
+      *   DESCRIPTION...: ADD SPKDETPF TO PROCESS                    |*
+      *                                                               *
+      *   DATE MODIFIED.: 2005-02-17                                 |*
+      *   S. R. NUMBER..: SPOKEPART1                                 |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: PUTAWAY CORRECTION                         |*
+      *                                                               *
+      *   DATE MODIFIED.: 02/15/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: IM01                                       |*
+      *   DESCRIPTION...: BCH/TRF NUMBER EXPANSION. RECOMPILE ONLY.  |*
+      *                                                               *
+      *****************************************************************
+     FRDYFILE IP  F     256            DISK
+     FASNDETLCUF  E           K        DISK
+SPOKEFSPKDETLCUF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FWHSUPC  IF  E           K        DISK
+     FBNDMSTPFIF  E           K        DISK
+     F            RBNDMST                           KRENAMEBYBND
+     FBNDMSTL1IF  E           K        DISK
+     F            RBNDMST                           KRENAMEBYWHS
+     FINVUPC  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FPOMHDR  IF  E           K        DISK
+     FPOMHST  IF  E           K        DISK
+     FSPKBARPFUF  E           K        DISK
+     FTRFHEXL2UF  E           K        DISK
+     FASNUPLL1IF  E           K        DISK                      A
+     FRCVWRKPFO   E                    DISK
+     FWHSRADPFO   E                    DISK
+      *****************************************************************
+     IRDYFILE NS
+     I                                        1   1 SPLAT
+     I                                        2   7 RECNO
+     I                                        8   8 RTYPE
+     I                                        9  38 ASNNO
+     I                                       39  68 BOLNO
+     I                                       39  43 BULGE
+     I                                       69  74 VENDR
+     I                                       75  79 WRHSE
+8305 I                                       76  79 RCVWHS
+      *LNT BARCODE
+     I                                       80  99 LBARC
+      *PUTAWAY
+EG217I                                       80  86 PTACTN
+EG217I                                       87  90 PTASTR
+EG217I                                       91  99 PTAMSN
+      *SHIP CARTON
+EG217I                                       80  82 X004
+EG217I                                       83  85 X000
+     I                                       86  89 LBLSTR
+     I                                       90  98 LINCTN
+EG217I                                       99  99 CHKDGT
+      *
+     I                                       80  85 CARID
+     I                                       86  95 TRALR
+     I                                       96 103 CDATE
+     I                                      104 109 CTIME
+     I                                      100 100 STSCD
+     I                                      101 120 VBARC
+8305 I                                      101 103 VFOUR
+8305 I                                      111 119 BCARTN
+     I                                      110 111 RECLN
+     I                                      121 128 DDATE
+     I                                      129 134 DTIME
+     I                                      132 136 HDEST
+     I                                      135 135 POTYP
+     I                                      136 141 PONUM
+     I                                      142 146 POSTR
+     I                                      152 156 DDEST
+      *****************************************************************
+     C           RTYPE     CASEQ'H'       HDR
+     C           RTYPE     CASEQ'D'       CHKDTL
+     C*                    CAS            EXCPTN
+     C                     ENDCS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS HEADER TYPE RECORD
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           HDR       BEGSR
+     C*
+STONE *                    MOVE RCVWHS    INWHS
+STONEC                     MOVE WRHSE     INWHS
+     C*
+     C*                    TESTN          CDATE      49
+     C*          *IN49     IFEQ '0'
+     C*                    MOVE TODAY     CDATE
+     C*                    END
+     C*
+     C*                    TESTN          CTIME      49
+     C*          *IN49     IFEQ '0'
+     C*                    TIME           HHMMSS  60
+     C*                    MOVE HHMMSS    CTIME
+     C*                    END
+     C*
+     C                     MOVE CARID     HCARID  6
+     C                     MOVE TRALR     HTRALR 10
+     C                     MOVE RECLN     HRECLN  2
+     C*                    MOVE CDATE     HDATE   8
+     C*                    MOVE CTIME     HTIME   6
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS DETAIL TYPE RECORD
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CHKDTL    BEGSR
+     C*
+     C                     DO
+     C*
+     C           HRECLN    IFEQ '3|'
+     C                     EXSR SPKDTL
+     C                     LEAVE
+     C                     ENDIF
+     C*
+     C           VBARC     CHAINRSPKBAR              49
+     C           *IN49     IFEQ '0'
+     C           SBSTS     IFEQ 'BB'
+     C                     EXSR SPKUPD
+     C                     LEAVE
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C                     EXSR DTL
+     C*
+     C                     ENDDO
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS DETAIL TYPE RECORD
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           DTL       BEGSR
+     C*
+     C                     TESTN          DDATE      49
+     C           *IN49     IFEQ '0'
+     C                     MOVE TODAY     DDATE
+     C                     END
+     C*
+     C                     TESTN          DTIME      49
+     C           *IN49     IFEQ '0'
+     C                     TIME           HHMMSS  60
+     C                     MOVE HHMMSS    DTIME
+     C                     END
+     C*
+     C                     MOVE WRHSE     PHWHS
+     C                     MOVE PONUM     PON
+     C                     MOVE POSTR     POS
+     C*
+     C           STSCD     IFNE 'C'
+     C           STSCD     ANDNE'E'
+     C           STSCD     ANDNE'M'
+     C           STSCD     ANDNE'S'
+     C                     EXSR REJECT
+     C                     GOTO ENDDTL
+     C                     END
+     C*
+     C*
+     C           VBARC     CHAINRASNDET              49
+     C           *IN49     IFEQ '0'
+     C                     MOVE PONUM     X60     60
+     C           X60       IFNE ASPON
+     C                     MOVE ASPON     PONUM
+     C                     MOVE ASPON     PON
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C*
+     C           BULGE     IFNE 'BULGE'
+     C           POHKEY    SETLLRPOMHDR                  49
+     C           *IN49     IFEQ '0'
+     C           POHKEY    SETLLRPOMHST                  49
+     C           *IN49     IFEQ '0'
+     C                     GOTO ENDDTL
+     C                     END
+     C                     END
+8305 C                     END
+     C*
+EG217C           X004      IFEQ '004'
+     C                     MOVE LBLSTR    LSTOR   40
+     C                     ELSE
+     C                     MOVE PTASTR    LSTOR   40
+EG217C                     ENDIF
+     C*
+8305 C           LSTOR     CHAINRTBLSTR              49
+8799 C           *IN49     IFEQ '1'
+8305 C           POS       CHAINRTBLSTR              49
+8799 C                     ENDIF
+     C*
+8799 C           *IN49     CABEQ'1'       ENDDTL
+     C*
+     C                     MOVE '0'       *IN17
+     C           VBARC     CHAINRASNDET              21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           ASRDT     IFEQ 0
+     C*
+     C           *IN17     IFEQ '0'
+     C*
+     C           BOLNO     CHAINRTRFHEX              47
+     C           *IN47     IFEQ '0'
+     C           HTRALR    IFNE *BLANKS
+     C                     MOVE HTRALR    HETRL
+     C                     ENDIF
+     C           HCARID    IFNE *BLANKS
+     C                     MOVELHCARID    HECAR
+     C                     ENDIF
+     C                     EXCPTHEXOUT
+     C                     ENDIF
+     C*
+     C                     Z-ADDPHWHS     UPWHS
+     C           STRWHS    CHAINBYBND                49
+     C           *IN49     IFEQ '0'
+     C           BNDKEY    CHAINBYWHS                49
+     C           *IN49     IFEQ '0'
+     C                     Z-ADDBMBND     UPWHS
+     C                     END
+     C                     END
+      *
+      *
+     C           BULGE     IFEQ 'BULGE'
+     C                     MOVE BCARTN    UPCTN
+      *
+     C                     ELSE
+      *
+EG217C           X004      IFEQ '004'
+EG217C                     MOVE LBLSTR    UPSTR
+EG217C                     MOVE LINCTN    UPCTN
+EG217C                     ELSE
+EG217C                     MOVE PTASTR    UPSTR
+     C                     MOVE PTACTN    CTN70   70
+     C                     Z-ADDCTN70     UPCTN
+EG217C                     ENDIF
+     C                     ENDIF
+      *
+     C           UPCTN     IFGT 0
+     C           UPCTN     SETLLRASNUPL                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE ASNNO     UPASN
+     C                     MOVE BOLNO     UPBOL
+     C                     MOVE HRECLN    UPLIN
+     C                     MOVE HTRALR    UPTRL
+     C                     MOVE HCARID    UPCAR
+     C                     MOVE *ZEROS    UPPID
+     C                     MOVE POTYP     UPPOT
+     C                     MOVE PONUM     UPPON
+     C                     MOVE POSTR     UPPOS
+     C                     MOVE 'A'       UPDOA
+     C                     MOVE DDATE     UPDAT
+     C                     MOVE DTIME     UPTIM
+     C                     CLEARUPVBR
+     C                     WRITERASNUPL
+     C                     MOVE RCVWHS    RWWHS
+     C                     MOVE ASNNO     RWASN
+     C                     MOVE BOLNO     RWBOL
+     C                     MOVE VENDR     RWVNO
+     C                     MOVE VBARC     RWVBR
+     C                     WRITERRCVWRK
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C                     MOVE '1'       *IN17
+     C                     ENDIF
+     C*
+     C           UPCTN     IFGT 0
+     C           HTRALR    IFNE *BLANKS
+     C                     MOVE HTRALR    ASTRL
+     C                     ENDIF
+     C                     MOVE HRECLN    ASLIN
+     C                     MOVELRDYFIL    ASSCH
+     C                     MOVE STSCD     ASUPF
+     C                     Z-ADDPHWHS     ASRWH
+     C                     MOVE DDATE     ASRDT
+     C                     MOVE DTIME     ASRTM
+     C                     EXCPTASNOUT
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C           VBARC     READERASNDET                  21
+     C                     ENDDO
+     C*
+     C           ENDDTL    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS DETAIL TYPE RECORD FOR SPOKE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           SPKUPD    BEGSR
+     C*
+     C                     MOVE 'CC'      SBSTS
+     C                     EXCPTSPKO
+     C*
+     C                     TESTN          DDATE      49
+     C           *IN49     IFEQ '0'
+     C                     MOVE TODAY     DDATE
+     C                     ENDIF
+     C*
+     C                     TESTN          DTIME      49
+     C           *IN49     IFEQ '0'
+     C                     TIME           HHMMSS  60
+     C                     MOVE HHMMSS    DTIME
+     C                     ENDIF
+     C*
+     C           VBARC     CHAINRASNDET              99
+     C           *IN99     DOWEQ'0'
+     C*
+     C           HTRALR    IFNE *BLANKS
+     C                     MOVE HTRALR    ASTRL
+     C                     ENDIF
+     C                     MOVE HRECLN    ASLIN
+     C                     MOVELRDYFIL    ASSCH
+     C                     MOVE STSCD     ASUPF
+     C                     MOVE WRHSE     ASRWH
+     C                     MOVE DDATE     ASRDT
+     C                     MOVE DTIME     ASRTM
+     C                     EXCPTASNOUT
+     C*
+     C           VBARC     READERASNDET                  99
+     C                     ENDDO
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+SPOKEC*--- PROCESS DETAIL TYPE RECORD FOR SPOKE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           SPKDTL    BEGSR
+     C*
+     C* CHECK ASNDETPF TO SEE IF VBAR EXIST IF SO DO NOT PROCESS.
+     C*
+     C*          VBARC     SETLLRASNDET                  44
+     C*          *IN44     IFEQ '0'
+     C*
+     C                     TESTN          DDATE      49
+     C           *IN49     IFEQ '0'
+     C                     MOVE TODAY     DDATE
+     C                     END
+     C*
+     C                     TESTN          DTIME      49
+     C           *IN49     IFEQ '0'
+     C                     TIME           HHMMSS  60
+     C                     MOVE HHMMSS    DTIME
+     C                     END
+     C*
+     C                     MOVE WRHSE     PHWHS
+     C                     MOVE PONUM     PON
+     C                     MOVE POSTR     POS
+     C*
+     C           VBARC     CHAINRSPKDET              49
+     C           *IN49     IFEQ '0'
+     C                     MOVE PONUM     X60     60
+     C           X60       IFNE ASPON
+     C                     MOVE ASPON     PONUM
+     C                     MOVE ASPON     PON
+     C                     ENDIF
+     C                     ENDIF
+     C*
+EG217C           X004      IFEQ '004'
+     C                     MOVE LBLSTR    LSTOR   40
+     C                     ELSE
+     C                     MOVE PTASTR    LSTOR   40
+     C                     ENDIF
+     C*
+8305 C           LSTOR     CHAINRTBLSTR              49
+8799 C           *IN49     IFEQ '1'
+8305 C           POS       CHAINRTBLSTR              49
+8799 C                     ENDIF
+     C*
+8799 C           *IN49     CABEQ'1'       ENDSPK
+     C*
+     C                     MOVE '0'       *IN17
+     C           VBARC     CHAINRSPKDET              21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           ASRDT     IFEQ 0
+     C*
+     C           *IN17     IFEQ '0'
+     C*
+     C           BOLNO     CHAINRTRFHEX              47
+     C           *IN47     IFEQ '0'
+     C           HTRALR    IFNE *BLANKS
+     C                     MOVE HTRALR    HETRL
+     C                     ENDIF
+     C           HCARID    IFNE *BLANKS
+     C                     MOVELHCARID    HECAR
+     C                     ENDIF
+     C                     EXCPTHEXOUT
+     C                     ENDIF
+     C*
+     C                     Z-ADDPHWHS     UPWHS
+     C           STRWHS    CHAINBYBND                49
+     C           *IN49     IFEQ '0'
+     C           BNDKEY    CHAINBYWHS                49
+     C           *IN49     IFEQ '0'
+     C                     Z-ADDBMBND     UPWHS
+     C                     END
+     C                     END
+      *
+      *
+     C           BULGE     IFEQ 'BULGE'
+     C                     MOVE BCARTN    UPCTN
+      *
+     C                     ELSE
+      *
+EG217C           X004      IFEQ '004'
+EG217C                     MOVE LBLSTR    UPSTR
+EG217C                     MOVE LINCTN    UPCTN
+EG217C                     ELSE
+EG217C                     MOVE PTASTR    UPCTN
+     C                     MOVE PTACTN    CTN70   70
+     C                     Z-ADDCTN70     UPCTN
+     C                     ENDIF
+     C                     ENDIF
+      *
+     C           UPCTN     IFGT 0
+     C           UPCTN     SETLLRASNUPL                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE ASNNO     UPASN
+     C                     MOVE BOLNO     UPBOL
+     C                     MOVE HRECLN    UPLIN
+     C                     MOVE HTRALR    UPTRL
+     C                     MOVE HCARID    UPCAR
+     C                     MOVE *ZEROS    UPPID
+     C                     MOVE POTYP     UPPOT
+     C                     MOVE PONUM     UPPON
+     C                     MOVE POSTR     UPPOS
+     C                     MOVE 'A'       UPDOA
+     C                     MOVE DDATE     UPDAT
+     C                     MOVE DTIME     UPTIM
+     C                     MOVE VBARC     UPVBR
+     C                     WRITERASNUPL
+     C                     MOVE RCVWHS    RWWHS
+     C                     MOVE ASNNO     RWASN
+     C                     MOVE BOLNO     RWBOL
+     C                     MOVE VENDR     RWVNO
+     C                     MOVE VBARC     RWVBR
+     C                     WRITERRCVWRK
+     C                     ENDIF
+     C                     ENDIF
+      *
+     C                     MOVE '1'       *IN17
+     C                     ENDIF
+      *
+     C           UPCTN     IFGT 0
+     C           HTRALR    IFNE *BLANKS
+     C                     MOVE HTRALR    ASTRL
+     C                     ENDIF
+     C                     MOVE HRECLN    ASLIN
+     C                     MOVELRDYFIL    ASSCH
+     C                     MOVE STSCD     ASUPF
+     C                     Z-ADDPHWHS     ASRWH
+     C                     MOVE DDATE     ASRDT
+     C                     MOVE DTIME     ASRTM
+     C                     EXCPTSPKOUT
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C           VBARC     READERSPKDET                  21
+     C                     ENDDO
+     C*
+     C*                    ENDIF
+     C*
+     C           ENDSPK    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS RAD REJECTS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           REJECT    BEGSR
+     C*
+     C           POTYP     CABEQ'B'       ENDRJ
+     C           STSCD     CABEQ'U'       ENDRJ
+     C*
+     C                     MOVE '0'       *IN17
+     C           VBARC     CHAINRASNDET              21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           ASRDT     IFEQ 0
+     C*
+     C           *IN17     IFEQ '0'
+     C           BOLNO     CHAINRTRFHEX              47
+     C           *IN47     IFEQ '0'
+9382 C           HTRALR    IFNE *BLANKS
+     C                     MOVE HTRALR    HETRL
+9382 C                     ENDIF
+9382 C           HCARID    IFNE *BLANKS
+     C                     MOVELHCARID    HECAR
+9382 C                     ENDIF
+     C                     EXCPTHEXOUT
+     C                     ENDIF
+     C                     MOVE '1'       *IN17
+     C                     ENDIF
+     C*
+9382 C           HTRALR    IFNE *BLANKS
+9382 C                     MOVE HTRALR    ASTRL
+9382 C                     ENDIF
+     C                     MOVE HRECLN    ASLIN
+     C                     MOVELRDYFIL    ASSCH
+     C                     MOVE STSCD     ASUPF
+     C                     Z-ADDPHWHS     ASRWH
+     C                     MOVE DDATE     ASRDT
+     C                     MOVE DTIME     ASRTM
+     C                     EXCPTASNOUT
+     C*
+     C           STSCD     IFEQ 'R'
+      *
+     C                     CLEARINUMBR
+     C           UPCKEY    CHAINRWHSUPC              49
+     C           *IN49     IFEQ '1'
+     C           ASUPC     CHAINRINVUPC              49
+     C                     ENDIF
+     C                     CLEARASNUM
+     C           INUMBR    CHAINRINVMST              49
+8638 C           ASNUM     IFNE *ZEROS
+     C                     Z-ADDASNUM     ASVNO
+     C                     ENDIF
+      *
+     C                     MOVE RDYFIL    ASRAD
+     C                     MOVE 'N'       ASPRT
+     C                     MOVE TODAY     ASCDT
+     C*
+8824 C                     Z-ADDPHWHS     ASWHS
+     C           POS       CHAINRTBLSTR              49
+     C           STRWHS    CHAINBYBND                49
+     C           *IN49     IFEQ '0'
+     C           BNDKEY    CHAINBYWHS                49
+     C           *IN49     IFEQ '0'
+     C                     Z-ADDBMBND     ASWHS
+     C                     END
+     C                     END
+     C*
+     C                     WRITERWHSRAD
+     C                     END
+     C*
+     C                     END
+     C*
+     C           VBARC     READERASNDET                  21
+     C                     ENDDO
+     C*
+     C           ENDRJ     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           RDYFIL 10
+     C                     PARM           INWHS   4
+     C*
+     C           UPCKEY    KLIST
+     C                     KFLD           PHWHS
+     C                     KFLD           ASUPC
+     C*
+     C           BNDKEY    KLIST
+     C                     KFLD           PHWHS
+     C                     KFLD           BMCMP
+     C*
+     C           POHKEY    KLIST
+     C                     KFLD           POTYP
+     C                     KFLD           PON
+     C                     KFLD           POS     40
+     C*
+     C           *LIKE     DEFN UPWHS     PHWHS
+     C           *LIKE     DEFN UPPON     PON
+STONE *          *LIKE     DEFN UPPOS     POS
+     C*
+     C           *DATE     MULT 10000.0001TODAY   80
+     C*
+     C                     ENDSR
+      *****************************************************************
+     ORASNDET E                ASNOUT
+     O                         ASTRL
+     O                         ASLIN
+     O                         ASSCH
+     O                         ASUPF
+     O                         ASRWH
+     O                         ASRDT
+     O                         ASRTM
+     ORSPKBAR E                SPKO
+     O                         SBSTS
+     ORSPKDET E                SPKOUT
+     O                         ASTRL
+     O                         ASLIN
+     O                         ASSCH
+     O                         ASUPF
+     O                         ASRWH
+     O                         ASRDT
+     O                         ASRTM
+     ORTRFHEX E                HEXOUT
+     O                         HETRL
+     O                         HECAR

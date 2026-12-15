@@ -1,0 +1,190 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0553                                    |*
+      *   DATE CREATED..:  2000-02-10                                |*
+      *   S. R. NUMBER..:  9840                                      |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  AD CODE AUDIT REPORT                      |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2000-04-10                                 |*
+      *   S. R. NUMBER..: 10179                                      |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: CHANGE FRONT END TO SELECT A DATE RANGE    |*
+      *                   AND A AD CODE                              |*
+      *                                                               *
+      *   DATE MODIFIED.: 2000-05-12                                 |*
+      *   S. R. NUMBER..: 10334                                      |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: CHANGE REPORT TO A SUMMARY LEVEL BY PO     |*
+      *
+      *   DATE MODIFIED.: 2002-04-15
+      *   S. R. NUMBER..:
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *   DATE MODIFIED.: 2005-01-27                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: IM01                                       |*
+      *   DESCRIPTION...: BATCH NUMBR EXPANSION. RECOMPILE ONLY       *
+      *****************************************************************
+     FWH0553FMCF  E                    WORKSTN
+     FADUPLDL1IF  E           K        DISK
+     FINVCAL  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     FWHSDFT  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+      *****************************************************************
+     E                    ERR     1   5 60
+      *****************************************************************
+     C*
+     C           START     TAG
+     C                     EXFMTSCRN0
+     C*                                                                        |
+     C           *INKC     IFEQ '1'
+     C                     MOVE 'Y'       KILL    1
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*                                                                        |
+     C                     CLEARERROR
+     C*                                                                        |
+     C           INFROM    IFEQ 0
+     C           INTO      ANDEQ0
+     C           EVENT     ANDEQ*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDNE0
+     C           EVENT     ANDNE*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INFROM    IFNE 0
+     C           INTO      ANDEQ0
+     C           EVENT     ANDNE*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDEQ0
+     C           EVENT     ANDNE*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    IFNE 0
+     C           INTO      ANDEQ0
+     C           EVENT     ANDEQ*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDNE0
+     C           EVENT     ANDEQ*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    IFNE 0
+     C           INTO      ANDNE0
+     C           EVENT     ANDEQ*BLANKS
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    CHAINDATECL               49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INTO      CHAINDATECL               49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,2     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    IFGT INTO
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           EVNTKY    CHAINRADUPLD              49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,5     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C                     MOVE INFROM    FDATE
+     C                     MOVE INTO      TDATE
+     C                     SETON                         LR
+     C                     RETRN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           FDATE   8
+     C                     PARM           TDATE   8
+     C                     PARM           EVENT   3
+     C                     PARM           KILL    1
+     C                     PARM           WHSE    4
+     C*
+     C           EVNTKY    KLIST
+     C                     KFLD           INWHS   40
+     C                     KFLD           EVENT
+     C*
+     C                     OPEN MENUCTL
+     C                     READ MENUCTL                  49
+     C                     CLOSEMENUCTL
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           INWHS
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+7947 C           INWHS     IFNE *HIVAL
+ ""  C           INWHS     SETLLRWHSDFT                  49
+ ""  C           *IN49     IFEQ '0'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""   *
+ ""  C                     ELSE
+ ""   *
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+ ""  C                     CALL 'GETWHS'
+ ""  C                     PARM           INWHS
+ ""  C                     PARM           KILL    1
+     C*
+ ""  C           KILL      IFEQ 'Y'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""  C                     ENDIF
+     C*
+     C           INWHS     CHAINRTBLSTR              49
+     C*
+     C                     MOVE INWHS     WHSE    4
+     C                     ENDSR
+**   ERR
+Invalid From date entered. Try again.                        01
+Invalid To date entered. Try again.                          02
+From date cannot be greater than To date. Try again.         03
+Enter a Date Range and a Event Code. Try again.              04
+Event Code not yet processed by warehouse.                   05

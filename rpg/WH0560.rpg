@@ -1,0 +1,563 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0560                                    |*
+      *   DATE CREATED..:  2000-04-11                                |*
+      *   S. R. NUMBER..:  10175                                     |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  PICK EXCEPTION INQUIRY                    |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-23                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     FWH0560FMCF  E                    WORKSTN
+     F                                        RRN   KSFILE SCRN1
+     F                                        RRN1  KSFILE SCRN4
+     FTBLSTR  IF  E           K        DISK
+     FINVCAL  IF  E           K        DISK
+     FMENUCTL IF  E                    DISK                           UC
+     FWHSDFT  IF  E           K        DISK
+     FWHSPEXL2IF  E           K        DISK
+     FPIKEXCPFO   E                    DISK                           UC
+     FREPORT  O   F     132     OV     PRINTER                        UC
+     FREPORT1 O   F     132     OF     PRINTER                        UC
+     E                    ERR     1   9 60                                     |
+     I           SDS
+     I                                      254 263 USER
+     I            DS
+     I                                        1  60 DSCMD
+     I                                       27  36 MBR
+     C                     CLEARINSTR
+     C                     CLEARINFROM
+     C                     CLEARINTO
+     C                     CLEARCARTON
+     C                     CLEARTOTRTL
+     C                     CLEARTOTCST
+     C           START     TAG
+     C                     MOVE '0'       *IN17
+     C                     EXFMTSCRN0
+     C*
+     C                     MOVE '0'       *IN50
+     C                     CLEARERROR
+     C*
+     C           *INKC     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDEQ0
+     C           INSTR     ANDEQ0
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDNE0
+     C           INSTR     ANDNE0
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INFROM    IFNE 0
+     C           INTO      ANDEQ0
+     C           INSTR     ANDNE0
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INFROM    IFNE 0
+     C           INTO      ANDEQ0
+     C           INSTR     ANDEQ0
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDNE0
+     C           INSTR     ANDEQ0
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    IFEQ 0
+     C           INTO      ANDEQ0
+     C           INSTR     ANDNE0
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INFROM    CHAINDATECL               49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,1     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INTO      CHAINDATECL               49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,2     ERROR
+     C                     MOVE '1'       *IN50
+     C                     END
+     C*
+     C           INFROM    IFGT INTO
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C           INSTR     IFNE 0
+     C           STRKEY    CHAINRWHSPEX              49
+     C           *IN49     IFEQ '1'
+     C                     MOVE ERR,5     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           INSTR     IFNE 0
+     C           INSTR     CHAINRTBLSTR              47
+     C           *IN47     IFEQ '0'
+     C                     MOVELSTRNAM    SHORT  25
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           INSTR     IFEQ 0
+     C                     EXSR LODCMP
+     C                     ELSE
+     C                     EXSR LODSFL
+     C                     ENDIF
+     C*
+     C*****************************************************************
+     C* LOAD STORE SUBFILE
+     C*****************************************************************
+     C           LODSFL    BEGSR
+     C*
+     C           RELOAD    TAG
+     C*
+     C                     CLEARRRN
+     C                     CLEARCARTON
+     C                     CLEARTOTRTL
+     C                     CLEARTOTCST
+     C                     MOVE '0'       *IN42
+     C                     WRITESCRN2
+     C*
+     C/EXEC SQL
+     C+ DECLARE C1 CURSOR FOR SELECT PECTN, PEDAT, PESHP, PERTL, PECST
+     C+                              PEUPL
+     C+ FROM WHSPEXL3 WHERE PEWHS = :INWHS AND PESTR = :INSTR AND PESHP
+     C+ >= :INFROM AND PESHP <= :INTO
+     C/END-EXEC
+     C*
+     C/EXEC SQL
+     C+ OPEN C1
+     C/END-EXEC
+     C*
+     C/EXEC SQL
+     C+ FETCH C1 INTO :PECTN, :PEDAT, :PESHP, :PERTL, :PECST, :PEUPL
+     C/END-EXEC
+      *
+     C           SQLCOD    DOWEQ0
+      *
+     C                     ADD  1         CARTON  70
+     C                     ADD  PERTL     TOTRTL 112
+     C                     ADD  PECST     TOTCST 112
+     C*
+     C                     ADD  1         RRN     50
+     C                     WRITESCRN1
+     C*
+     C/EXEC SQL
+     C+ FETCH C1 INTO :PECTN, :PEDAT, :PESHP, :PERTL, :PECST, :PEUPL
+     C/END-EXEC
+     C                     ENDDO
+      *
+     C*
+      * CLOSE CURSOR                                                           |
+     C/EXEC SQL CLOSE C1                                                       |
+     C/END-EXEC                                                                |
+     C*
+     C                     Z-ADDRRN       HLDREL  40
+     C*
+     C           RRN       IFGT 0
+     C                     MOVE '1'       *IN42
+     C                     WRITESCRN3
+     C                     EXFMTSCRN2
+     C*
+     C                     SELEC
+     C           *INKE     WHEQ '1'
+     C                     OPEN REPORT1
+     C                     EXCPTHEAD1
+     C                     DO   HLDREL    X
+     C           X         CHAINSCRN1                49
+     C           *IN49     IFEQ '0'
+     C                     EXCPTDET1
+     C                     ENDIF
+     C           *INOF     IFEQ '1'
+     C                     EXCPTHEAD1
+     C                     ENDIF
+     C                     ENDDO
+     C                     EXCPTFINAL1
+     C                     CLOSEREPORT1
+     C                     GOTO RELOAD
+     C           *INKC     WHEQ '1'
+     C                     GOTO ENDLOD
+     C                     OTHER
+     C                     GOTO RELOAD
+     C                     ENDSL
+     C                     ELSE
+     C                     MOVE ERR,6     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           ENDLOD    ENDSR
+     C*****************************************************************
+     C* LOAD COMPANY SUBFILE
+     C*****************************************************************
+     C           LODCMP    BEGSR
+     C*
+     C           RERUN     TAG
+     C*
+     C                     MOVE '0'       *IN17
+     C                     CLEARTOTCTN
+     C                     CLEARTOTRTL
+     C                     CLEARTOTCST
+     C                     CLEARCTNCMP
+     C                     CLEARRTLCMP
+     C                     CLEARCSTCMP
+     C                     CLEARSTORE
+     C                     CLEARHLDSTR
+     C                     CLEARHLDCMP
+     C                     CLEARRRN1
+     C                     MOVE '0'       *IN43
+     C                     WRITESCRN5
+     C*
+     C/EXEC SQL
+     C+ DECLARE C2 CURSOR FOR SELECT PECTN, PERTL, PECST, PECOM, PESTR
+     C+ FROM WHSPEXL4 WHERE PESHP >= :INFROM AND PESHP <= :INTO ORDER BY
+     C+ PECOM, PESTR
+     C/END-EXEC
+     C*
+     C/EXEC SQL
+     C+ OPEN C2
+     C/END-EXEC
+     C*
+     C/EXEC SQL
+     C+ FETCH NEXT FROM C2 INTO :PECTN, :PERTL, :PECST, :PECOM, :PESTR
+     C/END-EXEC
+      *
+     C           SQLCOD    DOWEQ0
+      *
+     C           *IN17     IFEQ '0'
+     C                     MOVE PECOM     HLDCMP
+     C                     MOVE PESTR     HLDSTR
+     C                     MOVE '1'       *IN17
+     C                     ENDIF
+     C*
+     C           PESTR     IFNE HLDSTR
+     C           HLDSTR    CHAINRTBLSTR              48
+     C           *IN48     IFEQ '0'
+     C                     MOVELSTRNAM    STORE
+     C                     ENDIF
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN4
+     C                     CLEARTOTCTN
+     C                     CLEARTOTRTL
+     C                     CLEARTOTCST
+     C                     MOVE PESTR     HLDSTR
+     C                     ENDIF
+     C*
+     C           PECOM     IFNE HLDCMP
+     C                     MOVE CTNCMP    TOTCTN
+     C                     MOVE RTLCMP    TOTRTL
+     C                     MOVE CSTCMP    TOTCST
+     C                     CLEARSTORE
+     C                     CLEARHLDSTR
+     C                     MOVE HLDCMP    COMP    3
+     C           ERR,7     CAT  COMP:1    DESC   70 P
+     C                     MOVELDESC      STORE  30
+     C                     MOVE '1'       *IN55
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN4
+     C                     MOVE '0'       *IN55
+     C                     CLEARTOTCTN
+     C                     CLEARTOTRTL
+     C                     CLEARTOTCST
+     C                     CLEARCTNCMP
+     C                     CLEARRTLCMP
+     C                     CLEARCSTCMP
+     C                     MOVE PECOM     HLDCMP  30
+     C                     MOVE PESTR     HLDSTR
+     C                     ENDIF
+     C*
+     C                     ADD  1         TOTCTN  70
+     C                     ADD  PERTL     TOTRTL 112
+     C                     ADD  PECST     TOTCST 112
+     C*
+     C                     ADD  1         CTNCMP  70
+     C                     ADD  PERTL     RTLCMP 112
+     C                     ADD  PECST     CSTCMP 112
+     C*
+     C*
+     C/EXEC SQL
+     C+ FETCH C2 INTO :PECTN, :PERTL, :PECST, :PECOM, :PESTR
+     C/END-EXEC
+     C                     ENDDO
+      *
+     C*
+      * CLOSE CURSOR                                                           |
+     C/EXEC SQL CLOSE C2                                                       |
+     C/END-EXEC                                                                |
+     C*
+     C           HLDSTR    CHAINRTBLSTR              48
+     C           *IN48     IFEQ '0'
+     C                     MOVELSTRNAM    STORE
+     C                     ENDIF
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN4
+     C                     MOVE CTNCMP    TOTCTN
+     C                     MOVE RTLCMP    TOTRTL
+     C                     MOVE CSTCMP    TOTCST
+     C                     CLEARSTORE
+     C                     CLEARHLDSTR
+     C                     MOVE HLDCMP    COMP    3
+     C           ERR,7     CAT  COMP:1    DESC   70 P
+     C                     MOVELDESC      STORE  30
+     C                     MOVE '1'       *IN55
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN4
+     C                     MOVE '0'       *IN55
+     C*
+     C                     Z-ADDRRN1      HLDRRN  40
+     C*
+     C           RRN1      IFGT 0
+     C                     MOVE '1'       *IN43
+     C                     WRITESCRN6
+     C                     EXFMTSCRN5
+     C                     ENDIF
+     C*
+     C                     SELEC
+     C           *INKE     WHEQ '1'
+     C                     OPEN REPORT
+     C                     EXCPTHEAD
+     C                     DO   HLDRRN    X       40
+     C           X         CHAINSCRN4                49
+     C                     EXCPTDETAIL
+     C           HLDSTR    IFEQ *ZEROS
+     C                     EXCPTSPACE
+     C                     ENDIF
+     C           *INOV     IFEQ '1'
+     C                     EXCPTHEAD
+     C                     ENDIF
+     C                     ENDDO
+     C                     EXCPTFINAL
+     C                     CLOSEREPORT
+     C                     GOTO RERUN
+     C*
+     C           *INKJ     WHEQ '1'
+     C                     CLOSEPIKEXCPF
+     C                     MOVELERR,9     DSCMD     P
+     C                     MOVE USR       MBR
+     C                     MOVELDSCMD     CMD    60 P
+     C                     CALL 'QCMDEXC'
+     C                     PARM           CMD
+     C                     PARM 60        LENGTH 155
+     C                     OPEN PIKEXCPF
+     C                     DO   HLDRRN    X       40
+     C           X         CHAINSCRN4                49
+     C           *IN49     IFEQ '0'
+     C           HLDSTR    ANDNE*ZEROS
+     C                     MOVE HLDCMP    PICMP
+     C                     MOVE HLDSTR    PISTR
+     C                     Z-ADDTOTCTN    PICTN
+     C                     Z-ADDTOTRTL    PIRTL
+     C                     Z-ADDTOTCST    PICST
+     C                     WRITERPIKEXC
+     C                     ENDIF
+     C                     ENDDO
+     C                     GOTO RERUN
+     C           *INKC     WHEQ '1'
+     C                     GOTO ENDCMP
+     C                     OTHER
+     C                     GOTO RERUN
+     C                     ENDSL
+     C*
+     C           ENDCMP    ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           USR    10
+     C*
+     C           STRKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INSTR
+     C*
+     C           DATKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INFROM
+     C*
+     C                     MOVELERR,8     *COMPANY* 16
+     C*
+     C                     OPEN MENUCTL
+     C                     READ MENUCTL                  49
+     C                     CLOSEMENUCTL
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C                     CALL 'GETSTR'
+     C                     PARM           INWHS   40
+     C*
+     C*
+      * IF INWHS NOT EQUAL TO HIVAL AND NOT IN WHSDFT
+      *    THEN INWHS IS NOT A WAREHOUSE - GET OUT
+7947 C           INWHS     IFNE 9999
+ ""  C           INWHS     SETLLRWHSDFT                  49
+ ""  C           *IN49     IFEQ '0'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""   *
+ ""  C                     ELSE
+ ""   *
+      * IF INWHS IS EQUAL TO HIVAL ALLOW USER TO SELECT
+      *    WHICH WAREHOUSE TO PROCESS IN GETWHS
+ ""  C                     CALL 'GETWHS'
+ ""  C                     PARM           INWHS
+ ""  C                     PARM           KILL    1
+     C*
+ ""  C           KILL      IFEQ 'Y'
+ ""  C                     MOVE '1'       *INLR
+ ""  C                     RETRN
+ ""  C                     ENDIF
+ ""  C                     ENDIF
+     C*
+     C           INWHS     CHAINRTBLSTR              49
+     C           *IN49     IFEQ '0'
+     C                     MOVELSTRNAM    WHSNAM 30
+     C                     ENDIF
+     C*
+     C                     MOVE INWHS     WHSE    4
+     C*
+     C                     ENDSR
+     OREPORT  E  101           HEAD
+     O                                    7 'WH0560'
+     O                         *COMPANY*    74
+     O                                  124 'PAGE'
+     O                         PAGE     130
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   70 'RECOVERED PICK EXCEPTION'
+     O                                   85 'SUMMARY REPORT'
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  2             HEAD
+     O                                   56 'FROM:'
+     O                         INFROM    66 '    -  -  '
+     O                                   70 'TO:'
+     O                         INTO      80 '    -  -  '
+     O        E  1             HEAD
+     O                                   50 'TOTAL'
+     O                                   66 'TOTAL EXTENDED'
+     O                                   82 'TOTAL EXTENDED'
+     O        E  1             HEAD
+     O                                    7 'COMPANY'
+     O                                   14 'STORE'
+     O                                   51 'CARTONS'
+     O                                   62 'RETAIL'
+     O                                   77 'COST'
+     O        E  1             HEAD
+     O                                   20 '--------------------'
+     O                                   40 '--------------------'
+     O                                   60 '--------------------'
+     O                                   80 '--------------------'
+     O                                  100 '--------------------'
+     O                                  120 '--------------------'
+     O                                  132 '------------'
+     O        E  1             SPACE
+     O        E  1             DETAIL
+     O                         HLDCMPZ    5
+     O                         STORE     39
+     O                         TOTCTNZ   50
+     O                         TOTRTLM   66
+     O                         TOTCSTM   82
+     O        E 11             FINAL
+     O                                   75 '*** END OF REPORT ***'
+     OREPORT1 E  101           HEAD1
+     O                                    7 'WH0560'
+     O                         *COMPANY*    74
+     O                                  124 'PAGE'
+     O                         PAGE     130
+     O        E  1             HEAD1
+     O                         UDATE Y    8
+     O                                   70 'RECOVERED PICK EXCEPTION'
+     O                                   84 'DETAIL REPORT'
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  1             HEAD1
+     O                                   56 'FROM:'
+     O                         INFROM    66 '    -  -  '
+     O                                   70 'TO:'
+     O                         INTO      80 '    -  -  '
+     O        E  2             HEAD1
+     O                                   67 'STORE:'
+     O                         INSTR     71
+     O        E  1             HEAD1
+     O                                   25 'PICK EXCEPTION'
+     O                                   34 'SCAN'
+     O                                   50 'EXTENDED'
+     O                                   64 'EXTENDED'
+     O                                   77 'UPLOAD'
+     O        E  1             HEAD1
+     O                                    6 'CARTON'
+     O                                   20 'DATE'
+     O                                   34 'DATE'
+     O                                   50 'RETAIL'
+     O                                   64 'COST'
+     O                                   76 'DATE'
+     O        E  1             HEAD1
+     O                                   20 '--------------------'
+     O                                   40 '--------------------'
+     O                                   60 '--------------------'
+     O                                   80 '--------------------'
+     O                                  100 '--------------------'
+     O                                  120 '--------------------'
+     O                                  132 '------------'
+     O        E  1             DET1
+     O                         PECTN      9
+     O                         PEDAT     23 '    -  -  '
+     O                         PESHP     37 '    -  -  '
+     O                         PERTL M   50
+     O                         PECST M   64
+     O                         PEUPL     79 '    -  -  '
+     O        E 11             FINAL1
+     O                                   12 'STORE TOTAL:'
+     O                                   21 'CARTONS:'
+     O                         CARTONZ   29
+     O                                   39 'EXT RTL:'
+     O                         TOTRTLM   52
+     O                                   63 'EXT COST:'
+     O                         TOTCSTM   76
+     O        E  1             FINAL1
+     O                                   75 '*** END OF REPORT ***'
+**
+Invalid From date entered. Try again.                        01
+Invalid To date entered. Try again.                          02
+From date cannot be greater than To date. Try again.         03
+Enter a Store and Date Range or Date Range only. Try again   04
+No pick exceptions for store entered. Try Again.             05
+No pick exceptions for store/date range entered.             06
+TOTAL FOR COMPANY                                            07
+*COMPANY*                                                    08
+CLRPFM FILE(PIKEXCPF) MBR(          )                        09

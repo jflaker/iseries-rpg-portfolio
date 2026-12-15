@@ -1,0 +1,102 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0760                                    |*
+      *   DATE CREATED..:  02-27-97                                  |*
+      *   S. R. NUMBER..:  6537                                      |*
+      *   WRITTEN BY....:  EXG                                       |*
+      *   DESCRIPTION...:  STORE/LANE UPLOAD FROM BOYSON             |*
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 1998-01-22                                 |*
+      *   S. R. NUMBER..: 7483                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: Y2K MODS                                   |*
+      *                                                               *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-05-26                                 |*
+      *   S. R. NUMBER..: 8668                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: CHANGE FIELD SIZE OF LANE IN RDYFILE       |*
+      *
+      *   DATE MODIFIED.: 2002-04-04
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *****************************************************************
+     FRDYFILE IP  F     256            DISK
+     FLANSTRL2UF  E           K        DISK                      A
+      *****************************************************************
+     IRDYFILE NS
+     I                                        1  80 RECORD
+     I                                        1   1 SPLAT
+     I                                        2   7 RECNO
+     I                                        8   8 RTYPE
+     I                                       10  130WHSE
+     I                                       15  180STORE
+8668 I                                       19  22 LANE
+      *----------------------------------------------------------------
+      * MAINLINE
+      *----------------------------------------------------------------
+STONEC           KEYSTR    KLIST
+|    C                     KFLD           WHS40   40
+|    C                     KFLD           STR40   40
+|    C***********KEYSTR****KLIST
+|    C*********************KFLD           WHSE
+STONEC*********************KFLD           STORE
+     C*
+     C           RTYPE     IFEQ 'D'
+     C*
+STONEC                     Z-ADDWHSE      WHS40
+STONEC                     Z-ADDSTORE     STR40
+     C           KEYSTR    CHAINRLANSTR              99
+     C           *IN99     IFEQ *OFF
+     C                     EXSR CHGDAT
+     C                     MOVELLANE      LSLAN
+     C                     EXCPTUPDREC
+     C                     ELSE
+     C                     EXSR CHGDAT
+     C                     Z-ADDWHSE      LSWHS
+     C                     Z-ADDSTORE     LSSTR
+     C                     MOVELLANE      LSLAN
+     C                     WRITERLANSTR
+     C                     END
+     C*
+     C                     END
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- ADDREC
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CHGDAT    BEGSR
+      *
+      * GET CURRENT DATE AND TIME
+     C                     TIME           TSTAMP 120
+     C                     MOVE TSTAMP    DATE06  60
+      *
+      * FLIP CURRENT DATE TO YEAR/MONTH/DAY
+     C                     CALL 'DATCHG'
+7483 C*                    PARM DATE06    INDATE  60
+7483 C                     PARM DATE06    INDATE  80
+     C                     PARM 'MDY'     INFORM  3
+     C                     PARM 'YMD'     OTFORM  3
+7483 C*                    PARM           OTDATE  60
+7483 C                     PARM           OTDATE  80
+7483 C*                    PARM           OTCENT  10
+      *
+     C                     Z-ADDOTDATE    LSDAT
+     C                     MOVELTSTAMP    LSTIM
+      *
+     C                     ENDSR
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     ORLANSTR E                UPDREC
+     O                         LSLAN
+     O                         LSDAT
+     O                         LSTIM

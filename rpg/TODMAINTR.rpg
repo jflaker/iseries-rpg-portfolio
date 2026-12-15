@@ -1,0 +1,366 @@
+     F********************************************************************
+     F*  Program:      TIP-OF-THE-DAY MAINTENANCE                        |
+     F*  Name:         TODMAINTR                                         |
+     F*  Application:  TOD                                               |
+     F*  Written By:   J. FLAKER                                         |
+     F********************************************************************
+     FTODMANTDCF  E                    WORKSTN
+     F                                        RRN   KSFILE TODPRVS
+     FTODPF   UF  E           K        DISK                      A
+     FTODMAXPFUF  E           K        DISK                      A
+     E********************************************************************
+     E                    ERRS    1   1 75
+     E                    CMD     1   2 80
+     I********************************************************************
+     I           SDS
+     I*                     PROGRAM NAME
+     I                                        1  10 PROG
+     C********************************************************************
+     C           TODKEY    KLIST
+     C                     KFLD           PGM10  10
+     C                     KFLD           TIP#    50
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C                     TIME           DATE1  140
+     C*
+     C           *IN03     DOWNE*ON
+     C                     EXSR FILSFL
+     C*
+     C           *INLR     DOWEQ*OFF
+     C                     WRITETODPRVK
+     C                     SETON                     25
+     C                     EXFMTTODPRVC
+     C                     SETOF                     25
+     C                     READ TODPRVK                  90
+     C*
+     C           *IN03     CASEQ*ON       ENDIT
+     C                     ENDCS
+     C*
+     C           *IN06     IFEQ *ON
+     C                     EXSR SFLCHG
+     C           FLAG      IFEQ 0
+     C                     EXSR NEWREC
+     C                     ENDIF
+     C                     EXSR FILSFL
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C                     ENDDO
+     C********************************************************************
+     C* FILSFL - RETRIEVE SCREEN
+     C********************************************************************
+     C           FILSFL    BEGSR
+     C                     CLEARS1SEL
+     C*
+     C                     CLEARRRN
+     C                     SETOF                     2526
+     C                     SETON                     27
+     C                     WRITETODPRVC
+     C                     SETOF                     27
+     C*
+     C           *LOVAL    SETLLTODPF
+     C                     READ TODPF                    95
+     C           *IN95     DOWEQ*OFF
+     C                     MOVELPROGM     S1PGM     P
+     C                     Z-ADDTIPNUM    S1TIP#
+     C                     MOVELTITLE     S1TITL    P
+     C*
+     C                     CALL 'DATCHG'
+     C                     PARM           DATE
+     C                     PARM 'YMD'     INFRM   3
+     C                     PARM 'MDY'     OUTFRM  3
+     C                     PARM           DATOUT  80
+     C*
+     C                     Z-ADDDATOUT    S1TDAT
+     C                     ADD  1         RRN
+     C                     WRITETODPRVS
+     C*
+     C                     READ TODPF                    95
+     C                     ENDDO
+     C*
+     C           RRN       IFGE 1
+     C                     Z-ADD1         RRN
+     C                     SETON                     26
+     C                     ENDIF
+     C                     ENDSR
+     C********************************************************************
+     C* PROCESS SUBFILE
+     C********************************************************************
+     C           SFLCHG    BEGSR
+     C                     Z-ADD0         FLAG
+     C           RRN       CABEQ0         ENDCHG
+     C*
+     C                     Z-ADD1         RRN
+     C                     SETOF                     98
+     C                     READCTODPRVS                  98
+     C           *IN98     DOWEQ*OFF
+     C*
+     C           S1SEL     IFEQ 'X'
+     C                     EXSR FILREC
+     C                     ENDIF
+     C*
+     C           S1SEL     IFEQ 'D'
+     C                     EXSR DLTREC
+     C                     Z-ADD1         FLAG
+     C                     ENDIF
+     C*
+     C                     READCTODPRVS                  98
+     C                     ENDDO
+     C*
+     C           ENDCHG    ENDSR
+     C********************************************************************
+     C* FILL CHANGE TOD SCREEN
+     C********************************************************************
+     C           FILREC    BEGSR
+     C                     Z-ADD1         FLAG    10
+     C           RRN       CABEQ0         ENDFIL
+     C                     MOVELS1PGM     PGM10     P
+     C                     Z-ADDS1TIP#    TIP#
+     C*
+     C           TODKEY    CHAINTODPF                97
+     C           *IN97     IFEQ *OFF
+     C*
+     C                     CALL 'DATCHG'
+     C                     PARM           DATE
+     C                     PARM 'YMD'     INFRM   3
+     C                     PARM 'MDY'     OUTFRM  3
+     C                     PARM           DATOUT  80
+     C*
+     C                     MOVELTITLE     S2TITL    P
+     C                     Z-ADDTIPNUM    S2TIP#
+     C                     MOVELPROGM     S2PGM
+     C                     MOVELPROGM     H2PGM  10
+     C                     Z-ADDDATOUT    S2TDAT
+     C                     MOVELFLD001    LINE01    P
+     C                     MOVELFLD002    LINE02    P
+     C                     MOVELFLD003    LINE03    P
+     C                     MOVELFLD004    LINE04    P
+     C                     MOVELFLD005    LINE05    P
+     C                     MOVELFLD006    LINE06    P
+     C                     MOVELFLD007    LINE07    P
+     C                     MOVELFLD008    LINE08    P
+     C                     MOVELFLD009    LINE09    P
+     C                     MOVELFLD010    LINE10    P
+     C                     MOVELFLD011    LINE11    P
+     C                     MOVELFLD012    LINE12    P
+     C                     MOVELFLD013    LINE13    P
+     C                     MOVELFLD014    LINE14    P
+     C                     MOVELFLD015    LINE15    P
+     C*
+     C                     EXSR DSPREC
+     C                     ENDIF
+     C*
+     C           ENDFIL    ENDSR
+     C********************************************************************
+     C* DSP TOD RECORD SCREEN
+     C********************************************************************
+     C           DSPREC    BEGSR
+     C*
+     C           *INLR     DOWEQ*OFF
+     C                     SETON                     25
+     C                     EXFMTTODSCRN
+     C                     SETOF                     25
+     C*
+     C           *IN03     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ENDIF
+     C*
+     C                     EXSR VALREC
+     C           *IN06     IFEQ *ON
+     C                     EXSR UPDADD
+     C                     GOTO ENDDSP
+     C                     ENDIF
+     C*
+     C           *IN12     IFEQ *ON
+     C                     GOTO ENDDSP
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C*
+     C           ENDDSP    ENDSR
+     C********************************************************************
+     C* UPDATE TOD FILE WITH NEW INFO
+     C********************************************************************
+     C           UPDADD    BEGSR
+     C*
+     C                     MOVELS2PGM     PGM10     P
+     C*
+     C           S2PGM     IFNE H2PGM
+     C                     EXSR TIPHI
+     C                     Z-ADDMXTIP#    S2TIP#
+     C                     ENDIF
+     C*
+     C                     MOVELS2PGM     PGM10     P
+     C                     Z-ADDS2TIP#    TIP#
+     C           TODKEY    CHAINTODPF                99
+     C*
+     C                     CALL 'DATCHG'
+     C                     PARM           S2TDAT
+     C                     PARM 'MDY'     INFRM   3
+     C                     PARM 'YMD'     OUTFRM  3
+     C                     PARM           DATOUT
+     C*
+     C                     MOVELS2TITL    TITLE     P
+     C                     Z-ADDS2TIP#    TIPNUM
+     C                     MOVELS2PGM     PROGM     P
+     C                     Z-ADDDATOUT    DATE
+     C                     MOVELLINE01    FLD001    P
+     C                     MOVELLINE02    FLD002    P
+     C                     MOVELLINE03    FLD003    P
+     C                     MOVELLINE04    FLD004    P
+     C                     MOVELLINE05    FLD005    P
+     C                     MOVELLINE06    FLD006    P
+     C                     MOVELLINE07    FLD007    P
+     C                     MOVELLINE08    FLD008    P
+     C                     MOVELLINE09    FLD009    P
+     C                     MOVELLINE10    FLD010    P
+     C                     MOVELLINE11    FLD011    P
+     C                     MOVELLINE12    FLD012    P
+     C                     MOVELLINE13    FLD013    P
+     C                     MOVELLINE14    FLD014    P
+     C                     MOVELLINE15    FLD015    P
+     C*
+     C           *IN99     IFEQ *OFF
+     C                     UPDATTODFMT
+     C                     ELSE
+     C                     WRITETODFMT
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* NEW RECORD
+     C********************************************************************
+     C           NEWREC    BEGSR
+     C*
+     C                     CLEARS2TIP#
+     C                     CLEARH2PGM
+     C                     CLEARS2PGM
+     C                     Z-ADDDATE1     S2TDAT
+     C                     CLEARS2TITL
+     C                     CLEARLINE01
+     C                     CLEARLINE02
+     C                     CLEARLINE03
+     C                     CLEARLINE04
+     C                     CLEARLINE05
+     C                     CLEARLINE06
+     C                     CLEARLINE07
+     C                     CLEARLINE08
+     C                     CLEARLINE09
+     C                     CLEARLINE10
+     C                     CLEARLINE11
+     C                     CLEARLINE12
+     C                     CLEARLINE13
+     C                     CLEARLINE14
+     C                     CLEARLINE15
+     C*
+     C                     EXSR DSPREC
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* VALIDATE RECORD CHANGE OR ADD
+     C********************************************************************
+     C           VALREC    BEGSR
+     C           CMD,1     CAT  S2PGM:0   CMDTXT 80 P
+     C                     CAT  CMD,2:0   CMDTXT
+     C*
+     C                     CALL 'QCMDEXC'              99
+     C                     PARM           CMDTXT
+     C                     PARM 80        LEN    155
+     C*
+     C           *IN99     IFEQ *ON
+     C                     SETON                     70    CONDITIONING
+     C                     SETOF                     06
+     C                     MOVELERRS,1    ERROR
+     C                     ENDIF
+     C*
+     C                     MOVELS2PGM     PGM10     P
+     C                     Z-ADDS2TIP#    TIP#
+     C           TODKEY    CHAINTODPF                60
+     C           *IN60     IFEQ *OFF
+     C           S2TITL    ANDNE*BLANKS
+     C                     GOTO ENDVAL
+     C*
+     C                     ELSE
+     C           S2TITL    IFEQ *BLANKS
+     C                     SETON                     70    CONDITIONING
+     C                     SETOF                     06
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           ENDVAL    ENDSR
+     C********************************************************************
+     C* DELETE ROUTINE
+     C********************************************************************
+     C           DLTREC    BEGSR
+     C                     CLEARCONFRM
+     C*
+     C                     DO   *HIVAL
+     C                     EXFMTCONFIRM
+     C*
+     C                     MOVELS1PGM     PGM10     P
+     C                     Z-ADDS1TIP#    TIP#
+     C           CONFRM    IFEQ 'YES'
+     C           TODKEY    CHAINTODPF                87
+     C           *IN87     IFEQ *OFF
+     C                     DELETTODPF
+     C                     ENDIF
+     C                     LEAVE
+     C                     ENDIF
+     C*
+     C           CONFRM    IFEQ 'NO'
+     C                     LEAVE
+     C                     ENDIF
+     C                     ENDDO
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* UPDATE HIGHEST TIP#
+     C********************************************************************
+     C           TIPHI     BEGSR
+     C                     MOVELS2PGM     PGM10     P
+     C                     Z-ADDS2TIP#    TIP#
+     C           S2PGM     SETGTTODPF
+     C           S2PGM     REDPETODPF                    82
+     C           *IN82     IFEQ *OFF
+     C           TIPNUM    ADD  1         S2TIP#
+     C                     ELSE
+     C                     Z-ADD1         S2TIP#
+     C                     ENDIF
+     C*
+     C           PGM10     SETLLTODMAXPF
+     C           PGM10     READETODMAXPF                 83
+     C           *IN83     IFEQ *OFF
+     C*
+     C           S2TIP#    IFGT MXTIP#
+     C                     Z-ADDS2TIP#    MXTIP#
+     C                     UPDATMAX
+     C                     ENDIF
+     C*
+     C                     ELSE
+     C                     MOVELPGM10     MXPROG
+     C                     Z-ADD1         MXTIP#
+     C                     Z-ADD1         S2TIP#
+     C                     WRITEMAX
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* DUMMY
+     C********************************************************************
+     C           DUMMY     BEGSR
+     C                     WRITEMAX
+     C                     ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR
+     C********************************************************************
+**
+LIBRARY DOES NOT EXIST!
+**
+CHKOBJ OBJ(
+) OBJTYPE(*PGM)

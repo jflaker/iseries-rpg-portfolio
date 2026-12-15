@@ -1,0 +1,171 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7004A                                   |*
+      *   DATE CREATED..:  1998-10-05                                |*
+      *   S. R. NUMBER..:  7618                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  OUTSTANDING RAD'S                         |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 12/22/98                                   |*
+      *   S. R. NUMBER..: 7947                                       |*
+      *   CHANGED BY....: SXI                                        |*
+      *   DESCRIPTION...: MODS FOR MULT WHS                          |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   WHSRADPF
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                           |*
+      *                                                               *
+      *****************************************************************
+     FTBLSTR  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FWHSRADL2IF  E           K        DISK
+     FREPORT1 O   F     132     OV     PRINTER
+      *
+     E                    TXT     1   1 16
+      *
+     C/EXEC SQL DECLARE C1 CURSOR FOR                                          |
+     C+ SELECT
+     C+  ASVNO, ASRAD, ASCDT, ASTRL
+     C+ FROM
+     C+  WHSRADL2
+     C+ WHERE
+     C+  ASWHS = :INWHS
+     C+ GROUP BY
+     C+  ASVNO, ASRAD, ASCDT, ASTRL
+     C+ ORDER BY
+     C+  ASVNO, ASRAD, ASCDT, ASTRL
+     C/END-EXEC                                                                |
+      *
+     C/EXEC SQL OPEN C1
+     C/END-EXEC                                                                |
+      *
+     C/EXEC SQL FETCH C1 INTO
+     C+  :ASVNO, :ASRAD, :XXCDT, :XXTRL
+     C/END-EXEC
+      *
+     C           SQLCOD    DOWEQ0
+      *
+     C                     EXSR GETCTN
+      *
+     C                     CLEARASNAME
+     C           ASVNO     CHAINRAPSUPP              49
+      *
+     C                     EXCPTDETL
+     C           *INOV     IFEQ '1'
+     C                     EXCPTHEAD
+     C                     ENDIF
+      *
+     C/EXEC SQL FETCH C1 INTO
+     C+  :ASVNO, :ASRAD, :XXCDT, :XXTRL
+     C/END-EXEC
+     C                     ENDDO
+      *
+     C                     EXCPTTOTAL
+      *
+     C                     SETON                     LR
+     C                     RETRN
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- GET NUMBER OF CARTONS
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETCTN    BEGSR
+      *
+     C           RADKEY    CHAINRWHSRAD              21
+     C           *IN21     DOWEQ'0'
+      *
+     C           ASVBR     IFNE HLDVBR
+     C           ASTRL     IFEQ XXTRL
+     C                     ADD  1         NOC     50
+     C                     ADD  1         TNOC    70
+     C                     ENDIF
+     C                     MOVE ASVBR     HLDVBR 20
+     C                     ENDIF
+      *
+     C           RADKEY    READERWHSRAD                  21
+     C                     ENDDO
+      *
+     C                     ENDSR
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- FIRST TIME IN
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+      *
+7947 C           *ENTRY    PLIST
+7947 C                     PARM           INWHS   40
+      *
+     C           RADKEY    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           ASVNO
+     C                     KFLD           ASRAD
+      *
+     C           *LIKE     DEFN ASCDT     XXCDT
+     C           *LIKE     DEFN ASTRL     XXTRL
+      *
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+      *
+7947 C************         CALL 'GETSTR'
+7947 C************         PARM           INWHS   30
+      *
+     C           INWHS     CHAINRTBLSTR              49
+      *
+     C                     EXCPTHEAD
+      *
+     C                     ENDSR
+     OREPORT1 E  101           HEAD
+     O                                    7 'WH7004A'
+     O                         TXT,1     73
+     O                                  124 'Page'
+     O                         PAGE  Z  130
+     O        E  1             HEAD
+     O                         UDATE Y    8
+     O                                   76 'Outstanding RGF Report'
+     O                                  124 'Time'
+     O                         HHMM     130 '  :  '
+     O        E  2             HEAD
+     O                         STRNAM    40
+     O        E 00             HEAD
+     O                                    6 'Vendor'
+     O                                   19 'Vendor Name'
+     O                                   56 'RGF Number'
+     O                                   66 'Trailer'
+     O                                   79 'Date'
+     O                                   93 'Cartons'
+     O        E  1             HEAD
+     O                                   20 '____________________'
+     O                                   40 '____________________'
+     O                                   60 '____________________'
+     O                                   80 '____________________'
+     O                                  100 '____________________'
+     O                                  120 '____________________'
+     O                                  132 '____________'
+     O        E  1             DETL
+     O                         ASVNO Z    6
+     O                         ASNAME    43
+     O                         ASRAD     56
+     O                         XXTRL     69
+     O                         XXCDT     82 '    -  -  '
+     O                         NOC   ZB  90
+     O        E 12             TOTAL
+     O                                   80 'Total Cartons:'
+     O                         TNOC  Z   90
+     O        E  1             TOTAL
+     O                                   75 '*** End of Report ***'
+**
+*COMPANY*       

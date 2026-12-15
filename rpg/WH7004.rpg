@@ -1,0 +1,645 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7004                                    |*
+      *   DATE CREATED..:  07-25-95                                  |*
+      *   S. R. NUMBER..:  4605                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  RAD PROCESSING                            |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.:  08/08/95                                  |*
+      *   S. R. NUMBER..:  4679                                      |*
+      *   CHANGED BY....:  EXG                                       |*
+      *   DESCRIPTION...:  USE TYPE 3 FOR RETURNS                    |*
+      *                                                               *
+      *   DATE MODIFIED.:  09/15/95                                  |*
+      *   S. R. NUMBER..:  4844                                      |*
+      *   CHANGED BY....:  AXG                                       |*
+      *   DESCRIPTION...:  SCRN4 - UPDATE FILE ONLY -RADADDPF WITH    *
+      *                    CARRIER NO AND ADDRESS WHEN F5 IS HIT,ALSO *
+      *                    REMOVED BOL# NUMBER FROM SCREEN AND IT WILL*
+      *                    ALSO NOT UPDATE BOL# WHEN F3 IS HIT.       *
+      *
+      *   DATE MODIFIED.:  09/19/95                                  |*
+      *   S. R. NUMBER..:  4869                                      |*
+      *   CHANGED BY....:  AXY                                       |*
+      *   DESCRIPTION...:  OUTPUT BOL# TO WORKFILE FOR LATER PROCESS  *
+      *                                                               *
+      *   DATE MODIFIED.:  1996-06-13                                |*
+      *   S. R. NUMBER..:  5764                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  CHG PRINTED OUTPUT FROM 8  X 11 TO A       *
+      *                    STANDARD FORM                              *
+      *                                                               *
+      *   DATE MODIFIED.:  1996-06-21                                |*
+      *   S. R. NUMBER..:  5806                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ADD WEIGHT TO RAD                          *
+      *                                                               *
+      *   DATE MODIFIED.:  1996-11-12                                |*
+      *   S. R. NUMBER..:  6208                                      |*
+      *   CHANGED BY....:  AXG                                       |*
+      *   DESCRIPTION...:  CHANGED PGM TO FORCE USER TO ENTER PRO#    *
+      *                                                               *
+      *   DATE MODIFIED.:  1997-04-08                                |*
+      *   S. R. NUMBER..:  6675                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ADD PO NUMBER TO BOL                       *
+      *                                                               *
+      *   DATE MODIFIED.:  1998-01-12                                |*
+      *   S. R. NUMBER..:  7303                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  Y2K MODS                                   *
+      *                                                               *
+      *   DATE MODIFIED.:  1998-10-07                                |*
+      *   S. R. NUMBER..:  7941                                      |*
+      *   CHANGED BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  ADD USER TO BOL                            *
+      *                                                               *
+      *   DATE MODIFIED.:  1998-12-22                                |*
+      *   S. R. NUMBER..:  7947                                      |*
+      *   CHANGED BY....:  SXI                                       |*
+      *   DESCRIPTION...:  MODS FOR MULT WHS                          *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                      *
+      *                   WHSRADPF                                   |*
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only.                            *
+      *****************************************************************
+     FWH7004FMCF  E                    WORKSTN
+     F                                        RRN1  KSFILE SCRN1
+     F                                        RRN3  KSFILE SCRN3
+     F                                        RRN5  KSFILE SCRN5
+     FTBLSTR  IF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FLNTOPT  UF  E           K        DISK
+     FWHSRADL2UF  E           K        DISK
+     FRADADDPFO   E                    DISK
+     FMENUCTL IF  E                    DISK                           UC
+     FREPORT  O   F      85     OV     PRINTER
+     FWORKINDXO   F      80            DISK                      A
+      *****************************************************************
+6208 E                    ERR     1   7 60                                     |
+     E                    VBR         2 20                                     |
+     E                    PO          2  8                                     |
+      *****************************************************************
+     I            DS
+     I                                        1   9 STZIP
+     I                                        1   5 SSZIP
+     I            DS
+     I                                        1   8 DATE8
+     I                                        1   2 DATE8M
+     I                                        3   4 DATE8D
+     I                                        5   8 DATE8Y
+     I            DS
+     I                                        1   80ASPDT
+     I                                        1   40ASPDY
+     I                                        5   60ASPDM
+     I                                        7   80ASPDD
+7303 I*           DS
+7303 I*                                       1   80ASCDT
+7303 I*                                       1   4 CYYYY
+7303 I*                                       5   8 CMMDD
+     I           SDS
+     I                                      254 263 USER
+      *****************************************************************
+B001 C           *INKC     DOWEQ'0'
+     C*
+     C                     MOVE '1'       *IN88
+     C*
+     C                     WRITESCRN0
+     C                     EXFMTSCRN6
+     C*
+B002 C           *INKC     IFEQ '1'
+     C                     MOVE 'CANCEL  'CANCOD
+     C                     SETON                     LR
+     C                     RETRN
+E002 C                     END
+     C*
+B002 C           *INKF     IFEQ '1'
+     C                     CALL 'WH7004A'
+     C                     PARM           INWHS
+     C*
+     C                     ELSE
+     C*
+     C                     MOVE '0'       *IN88
+     C*
+B002 C                     READCSCRN5                    49
+X002 C           SELECT    CASEQ'X'       LODS1
+E002 C                     END
+     C*                                                                        |
+E002 C                     END
+E001 C                     END
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD VENDORS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODVND    BEGSR
+     C*
+     C/EXEC SQL DECLARE C1 CURSOR FOR                                          |
+     C+ SELECT
+     C+  ASVNO, ASRAD
+     C+ FROM
+     C+  WHSRADL2
+     C+ WHERE
+     C+  ASWHS = :INWHS
+     C+ GROUP BY
+     C+  ASVNO, ASRAD
+     C+ ORDER BY
+     C+  ASVNO, ASRAD
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL OPEN C1
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL FETCH C1 INTO
+     C+  :ASVNO, :ASRAD
+     C/END-EXEC
+     C*
+     C                     Z-ADDASVNO     INVND
+     C           SQLCOD    DOWEQ0
+     C*
+B001 C           ASVNO     IFNE INVND                                          |
+     C           INVND     CHAINRAPSUPP              49
+B003 C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+X003 C                     END
+     C                     ADD  1         RRN5    50
+     C                     WRITESCRN5
+     C                     Z-ADDASVNO     INVND
+     C                     CLEARNORGF
+     C                     END
+     C*
+     C                     ADD  1         NORGF
+     C*
+     C/EXEC SQL FETCH C1 INTO
+     C+  :ASVNO, :ASRAD
+     C/END-EXEC
+E001 C                     END
+     C*
+     C           INVND     IFEQ 0
+     C                     MOVE '1'       *IN75
+     C                     MOVELERR,1     ASNAME
+     C                     ELSE
+     C           INVND     CHAINRAPSUPP              49
+B003 C           *IN49     IFEQ '1'
+     C                     CLEARASNAME
+X003 C                     END
+     C                     END
+     C*
+     C                     ADD  1         RRN5
+     C                     WRITESCRN5
+     C*
+     C                     MOVE '1'       *IN46
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- LOAD SUBFILE #1
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           LODS1     BEGSR
+     C*
+     C                     CLEARSELECT
+     C*
+     C/EXEC SQL DECLARE C2 CURSOR FOR                                          |
+     C+ SELECT
+     C+  ASVNO, ASRAD, ASVBR, ASCDT, ASTRL
+     C+ FROM
+     C+  WHSRADL2
+     C+ WHERE
+     C+  ASWHS = :INWHS AND ASVNO = :INVND
+     C+ GROUP BY
+     C+  ASVNO, ASRAD, ASVBR, ASCDT, ASTRL
+     C+ ORDER BY
+     C+  ASVNO, ASRAD, ASVBR, ASCDT, ASTRL
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL OPEN C2
+     C/END-EXEC                                                                |
+     C*
+     C/EXEC SQL FETCH C2 INTO
+     C+  :ASVNO, :FLRAD, :ASVBR, :FLCDT, :FLTRL
+     C/END-EXEC
+     C*
+     C                     MOVE FLRAD     ASRAD
+     C                     MOVE FLCDT     ASCDT
+     C                     MOVE FLTRL     ASTRL
+     C           SQLCOD    DOWEQ0
+     C*
+     C           FLRAD     IFNE ASRAD
+7303 C*          CMMDD     CAT  CYYYY:0   CMDYY   8
+7303 C*                    MOVE CMDYY     DATE
+7303 C                     Z-ADDASCDT     DATE
+     C                     ADD  1         RRN1    50
+     C                     WRITESCRN1
+     C                     MOVE FLRAD     ASRAD
+     C                     MOVE FLCDT     ASCDT
+     C                     MOVE FLTRL     ASTRL
+     C                     CLEARNOCTN
+     C                     END
+     C*
+     C                     ADD  1         NOCTN
+     C*
+     C/EXEC SQL FETCH C2 INTO
+     C+  :ASVNO, :FLRAD, :ASVBR, :FLCDT, :FLTRL
+     C/END-EXEC
+     C                     END
+     C*
+7303 C*          CMMDD     CAT  CYYYY:0   CMDYY
+7303 C*                    MOVE CMDYY     DATE
+7303 C                     Z-ADDASCDT     DATE
+     C*
+     C                     ADD  1         RRN1
+     C                     WRITESCRN1
+     C*
+     C                     MOVE '1'       *IN42
+B002 C           SELECT    DOUEQ'X'
+     C                     WRITESCRN0
+     C                     EXFMTSCRN2
+     C*
+B001 C           *INKC     IFEQ '1'
+     C                     MOVE 'CANCEL  'CANCOD
+     C                     SETON                     LR
+     C                     RETRN
+E001 C                     END
+     C*
+     C                     EXSR PROCES
+E001 C                     ENDDO
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PROCESS SUBFILE #1
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           PROCES    BEGSR
+     C*
+     C                     READCSCRN1                    44
+B001 C           *IN44     DOWEQ'0'
+     C*
+B002 C           SELECT    IFEQ 'X'
+     C                     ADD  1         RRN3    50
+     C                     WRITESCRN3
+     C                     EXSR GETCTN
+E002 C                     END
+     C*
+     C                     READCSCRN1                    44
+E001 C                     END
+     C*
+B001 C           RRN3      CASGT0         DSPS2
+E001 C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- DISPLAY SECOND SUBFILE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           DSPS2     BEGSR
+     C*
+     C                     CLEARINCAR
+     C                     CLEARINPRO#
+     C                     CLEARWEIGHT
+     C                     CLEARINAD1
+     C                     CLEARINAD2
+     C                     CLEARINAD3
+     C*
+B001 C           *INKC     DOWEQ'0'
+     C                     WRITESCRN00
+     C                     EXFMTSCRN4
+     C*
+B002 C           *INKC     IFEQ '1'
+     C                     MOVE 'CANCEL  'CANCOD
+     C                     SETON                     LR
+     C                     RETRN
+E002 C                     END
+     C*
+     C                     CLEARERROR
+6208 C                     SETOF                     31
+     C*
+B002 C           *INKE     IFEQ '1'                        A-AXG
+     C*
+6208 C           INPRO#    IFEQ *BLANKS
+6208 C                     SETON                     31
+6208 C                     MOVELERR,7     ERROR
+6208 C                     ELSE
+B003 C           INCAR     IFEQ *BLANKS
+     C                     MOVELERR,3     ERROR
+X003 C                     ELSE
+B004 C           INAD1     IFEQ *BLANKS
+     C           INAD2     OREQ *BLANKS
+     C           INAD3     OREQ *BLANKS
+     C                     MOVELERR,6     ERROR
+X004 C                     ELSE
+     C                     SETON                     2021  A-AXG
+     C                     EXSR UPDPRT
+     C                     SETON                     LR
+     C                     RETRN
+E004 C                     END
+E003 C                     END
+E002 C                     END                             A-AXG
+6208 C                     END                             INPRO# END
+     C*
+     C                     ENDDO
+     C*
+     C           ENDS2     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET NUMBER OF CARTONS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+E??- C           GETCTN    BEGSR
+     C*
+     C           RAHKY2    CHAINRWHSRAD              23
+B001 C           *IN23     DOWEQ'0'
+     C*
+B002 C           ASVBR     IFNE HLDVBR
+     C                     ADD  1         TNOC
+     C                     MOVE ASVBR     HLDVBR
+E002 C                     END
+     C*
+     C           RAHKY2    READERWHSRAD                  23
+E001 C                     END
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- UPDATE WHSRADPF AND LNTOPT(BOL NUMBER)
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           UPDPRT    BEGSR
+     C*
+B001 C           *IN20     IFEQ '1'                        A-AXG
+     C           0025      CHAINRLNTOPT              49
+     C                     ADD  1         CTLQNV
+     C                     UPDATRLNTOPT
+     C*****************    Z-ADDCTLQNV    INBOL            D-AXG
+     C                     Z-ADDCTLQNV    LNTBOL  70       A-AXG
+     C                     SETOF                     20    A-AXG
+E001 C                     END                             A-AXG
+     C*
+     C                     CLEARTOTLIN
+     C                     CAT  SSZIP:2   STADD3
+     C                     EXCPTHEAD1
+     C*
+     C                     Z-ADD1         INDEX   50
+     C           INDEX     CHAINSCRN3                21
+B001 C           *IN21     DOWEQ'0'
+     C*
+     C                     EXCPTHEAD2
+     C                     ADD  1         TOTLIN  30
+     C           TOTLIN    IFEQ 32
+     C                     EXCPTCONT
+     C                     MOVE '1'       *IN77
+     C                     EXCPTHEAD1
+     C                     MOVE '0'       *IN77
+     C                     CLEARTOTLIN
+     C                     END
+     C*
+     C           RAHKY2    CHAINRWHSRAD              22
+B002 C           *IN22     IFEQ '0'
+     C                     ADD  1         X       30
+     C                     MOVE ASVBR     VBR,X
+     C                     MOVELASPOT     PO,X
+     C                     MOVE ASPON     PO,X
+     C                     ADD  1         TRAD    70
+     C                     ADD  1         TBOL    70
+     C                     ADD  1         RANOC
+     C                     MOVE ASVBR     HLDVBR 20
+E002 C                     END
+     C*
+B002 C           *IN22     DOWEQ'0'
+     C                     Z-ADDLNTBOL    ASBIL
+     C                     MOVE 'Y'       ASPRT
+     C                     MOVE DATE8Y    ASPDY
+     C                     MOVE DATE8M    ASPDM
+     C                     MOVE DATE8D    ASPDD
+     C                     TIME           ASPTM
+     C                     EXCPTRADOUT
+     C*
+B003 C           ASVBR     IFNE HLDVBR
+     C                     ADD  1         X       30
+     C                     MOVE ASVBR     VBR,X
+     C                     MOVELASPOT     PO,X
+     C                     MOVE ASPON     PO,X
+     C                     ADD  1         TRAD    70
+     C                     ADD  1         TBOL    70
+     C                     ADD  1         RANOC
+     C                     MOVE ASVBR     HLDVBR 20
+E003 C                     END
+     C*
+B003 C           X         IFEQ 2
+     C                     EXCPTDETL
+     C                     ADD  1         TOTLIN
+     C           TOTLIN    IFEQ 32
+     C                     EXCPTCONT
+     C                     MOVE '1'       *IN77
+     C                     EXCPTHEAD1
+     C                     MOVE '0'       *IN77
+     C                     CLEARTOTLIN
+     C                     END
+     C                     CLEARX
+     C                     CLEARVBR
+     C                     CLEARPO
+E003 C                     END
+     C*
+     C           RAHKY2    READERWHSRAD                  22
+E002 C                     END
+     C*
+B002 C           X         IFGT 0
+     C                     EXCPTDETL
+     C                     ADD  1         TOTLIN
+     C           TOTLIN    IFEQ 32
+     C                     EXCPTCONT
+     C                     MOVE '1'       *IN77
+     C                     EXCPTHEAD1
+     C                     MOVE '0'       *IN77
+     C                     CLEARTOTLIN
+     C                     END
+     C                     CLEARX
+     C                     CLEARVBR
+     C                     CLEARPO
+E002 C                     END
+     C*
+     C                     EXCPTTOTL1
+     C                     ADD  1         TOTLIN
+     C           TOTLIN    IFEQ 32
+     C                     EXCPTCONT
+     C                     MOVE '1'       *IN77
+     C                     EXCPTHEAD1
+     C                     MOVE '0'       *IN77
+     C                     CLEARTOTLIN
+     C                     END
+     C*
+     C                     ADD  1         INDEX
+     C           INDEX     CHAINSCRN3                21
+E001 C                     END
+     C*
+     C                     EXCPTTOTL2
+     C*
+     C                     Z-ADDASWHS     RAWHS
+     C                     Z-ADDASVNO     RAVNO
+     C                     Z-ADDASBIL     RABIL
+     C                     MOVE INCAR     RACAR
+     C                     MOVE INAD1     RAAD1
+     C                     MOVE INAD2     RAAD2
+     C                     MOVE INAD3     RAAD3
+     C                     MOVE ASBIL     ASBILC  7
+     C                     MOVE INPRO#    RAPRO#
+     C                     WRITERRADADD
+     C                     EXCPTADDREC
+     C*
+     C                     CLEARRANOC
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- FIRST TIME IN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           CANCOD  8
+7947 C                     PARM           INWHS
+     C*
+     C           RAHKY2    KLIST
+     C                     KFLD           INWHS
+     C                     KFLD           INVND
+     C                     KFLD           ASRAD
+     C*
+     C           *LIKE     DEFN ASRAD     FLRAD
+     C           *LIKE     DEFN ASCDT     FLCDT
+     C           *LIKE     DEFN ASTRL     FLTRL
+     C*
+     C                     OPEN MENUCTL
+     C                     READ RMENUCTL                 49
+     C                     CLOSEMENUCTL
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C                     SETOF                     21
+     C*
+     C                     MOVE *DATE     DATE8   8
+     C*
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS
+     C*
+STONEC           INWHS     IFNE *HIVAL
+STONEC           INWHS     SETLLRWHSDFT                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE 'CANCEL  'CANCOD
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ELSE
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS
+     C                     PARM           KILPGM  1
+     C                     ENDIF
+     C                     ELSE
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS
+     C                     PARM '+'       KILPGM
+     C                     ENDIF
+     C*
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE 'CANCEL  'CANCOD
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C*
+STONEC           INWHS     CHAINRTBLSTR              49
+     C*
+STONEC           INWHS     IFEQ *HIVAL
+     C           TOP       TAG
+     C                     EXFMTSCRN000
+B002 C           *INKC     IFEQ '1'
+     C                     MOVE 'CANCEL  'CANCOD
+     C                     SETON                     LR
+     C                     RETRN
+E002 C                     END
+     C                     CLEARERROR
+STONEC           INWHS     CHAINRTBLSTR              49
+B002 C           *IN49     IFEQ '1'
+     C                     MOVE ERR,4     ERROR
+     C                     GOTO TOP
+     C                     END
+B002 C           STRHDO    IFNE 'W'
+     C                     MOVE ERR,2     ERROR
+     C                     GOTO TOP
+     C                     END
+     C                     END
+     C*
+     C                     EXSR LODVND
+     C*
+     C                     ENDSR
+     ORWHSRAD E                RADOUT
+     O                         ASBIL
+     O                         ASPRT
+     O                         ASPDT
+     O                         ASPTM
+      *****************************************************************
+     OWORKINDXEADD             ADDREC
+STONEO                         INWHS      3P
+STONEO                         ASBIL      7P
+STONEO                         INWHS     10P
+STONEO                         ASBIL     14P
+     OREPORT  E  103           HEAD1
+     O                                   76 'XXXXXXXXXX '
+     O        E  1             HEAD1
+     O                                   76 'XXXXXXXXXX '
+     O        E  1             HEAD1
+     O                         LNTBOLZ   64
+     O                                   76 'XXXXXXXXXX '
+     O        E  2             HEAD1
+     O                         USER      75
+     O        E 12             HEAD1
+     O                         UDATE Y   20
+     O                 77                45 '(continued)'
+     O                                   57 'PRO#'
+     O                         INPRO#    73
+     O        E  1             HEAD1
+     O                         ASNAME    47
+     O                         STRNAM    82
+     O        E  1             HEAD1
+     O                         INAD1     47
+     O                         STADD1    82
+     O        E  1             HEAD1
+     O                         INAD2     47
+     O                         STADD3    82
+     O        E  2             HEAD1
+     O                         INAD3     47
+     O        E  3             HEAD1
+     O                         INCAR     30
+     O        E  1             HEAD2
+     O                                   13 'RAD Number:'
+     O                         ASRAD     24
+     O        E  1             DETL
+     O                         PO,1      12
+     O                         VBR,1     33
+     O                         PO,2      42
+     O                         VBR,2     63
+     O        E  1             CONT
+     O                                   38 '(continued)'
+     O        E 12             TOTL1
+     O                                   40 'Total Cartons for RAD'
+     O                                   47 'Number'
+     O                         ASRAD     58
+     O                                   59 ':'
+     O                         TRAD  ZB  67
+     O        E  254           TOTL2
+     O                         TBOL  ZB   9
+     O                         WEIGHTZB  59
+     O                                   63 'Lbs'
+**
+No Records Found.
+Location entered is not a warehouse.
+                    No Carrier Entered
+Invalid Warehouse Entered
+                Incomplete Address Entered
+              You Must Enter Vendor Address
+                 You Must Enter PRO Number

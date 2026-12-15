@@ -1,0 +1,144 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..: RTV637A                                    |*
+      *   DATE CREATED..: 1998-04-07                                 |*
+      *   S. R. NUMBER..: 7572                                       |*
+      *   WRITTEN BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: HOME OFFICE RTV - WRITE DETAIL RECORDS     |*
+      *                   WITH THE CORRECT UPC                       |*
+      *                                                               *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-03-20                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-07-09                                 |*
+      *   S. R. NUMBER..: GXF031402                                  |*
+      *   CHANGED BY....: GXF                                        |*
+      *   DESCRIPTION...: RECOMPILE DUE TO CHANGES IN HORTVHPF       |*
+      *                                                               *
+      *   PROGRAM NAME..: RTV637A                                    |*
+      *   DATE CREATED..: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPCCONVJDA                                 |*
+      *   CHANGED BY....: DXM                                        |*
+      *   DESCRIPTION...: UPC EXPANSION                              |*
+      *                                                               *
+      *===============================================================*
+     FHORWRKPFIP  E           K        DISK
+     FHORTVDPFUF  E           K        DISK
+     FHORTVDL5UF  E           K        DISK                      A
+     F            RHORTVD                           KRENAMELGL
+      *===============================================================*
+     IRHORWRK
+     I                                              HODCTLL1
+     I                                              HODSTRL1
+     I                                              HODSKUL1
+      *
+     IRHORTVD
+     I              HODCTL                          XXCTL
+     I              HODSTR                          XXSTR
+     I              HODSKU                          XXSKU
+     I              HODVND                          XXVND
+     I              HODDPT                          XXDPT
+     I              HODSDP                          XXSDP
+     I              HODCLS                          XXCLS
+     I              HODSCL                          XXSCL
+     I              HOVNDP                          XXNDP
+     I              HODSTY                          XXSTY
+     I              HODSTD                          XXSTD
+     I              HODSIZ                          XXSIZ
+     I              HODCOL                          XXCOL
+     I              HODUPC                          XXUPC
+     I              HODRET                          XXRET
+     I              HODQTY                          XXQTY
+     I              HODPRT                          XXPRT
+      *
+     ILGL
+     I              HODCTL                          YYCTL
+     I              HODSTR                          YYSTR
+     I              HODSKU                          YYSKU
+     I              HODVND                          YYVND
+     I              HODDPT                          YYDPT
+     I              HODSDP                          YYSDP
+     I              HODCLS                          YYCLS
+     I              HODSCL                          YYSCL
+     I              HOVNDP                          YYNDP
+     I              HODSTY                          YYSTY
+     I              HODSTD                          YYSTD
+     I              HODSIZ                          YYSIZ
+     I              HODCOL                          YYCOL
+     I              HODUPC                          YYUPC
+     I              HODRET                          YYRET
+     I              HODQTY                          YYQTY
+     I              HODPRT                          YYPRT
+      *===============================================================*
+     C           TVDKY1    KLIST
+     C                     KFLD           HODCTL
+     C                     KFLD           STR40   40       WAS HODSTR
+     C                     KFLD           HODSKU
+      *
+     C           TVDKY2    KLIST
+     C                     KFLD           HODCTL
+     C                     KFLD           STR40            WAS HODSTR
+     C                     KFLD           HODUPC
+      *
+     C           *INL1     IFEQ '1'
+STONEC                     Z-ADDHODSTR    STR40
+     C           TVDKY1    CHAINRHORTVD              49
+     C           *IN49     IFEQ *OFF
+     C                     DELETRHORTVD
+     C                     END
+     C                     END
+      *
+     C                     Z-ADDHODSTR    STR40
+     C           TVDKY2    CHAINLGL                  49
+     C           *IN49     CASEQ*OFF      OLD
+     C           *IN49     CASEQ*ON       NEW
+     C                     END
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- UPDATE EXISTING RECORD
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           OLD       BEGSR
+      *
+     C                     ADD  HODQTY    YYQTY
+     C                     EXCPT
+      *
+     C                     ENDSR
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- WRITE A NEW RECORD
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           NEW       BEGSR
+      *
+     C                     Z-ADDHODCTL    YYCTL
+     C                     Z-ADDHODSTR    YYSTR
+     C                     Z-ADDHODSKU    YYSKU
+     C                     Z-ADDHODVND    YYVND
+     C                     Z-ADDHODDPT    YYDPT
+     C                     Z-ADDHODSDP    YYSDP
+     C                     Z-ADDHODCLS    YYCLS
+     C                     Z-ADDHODSCL    YYSCL
+     C                     MOVE HOVNDP    YYNDP
+     C                     MOVE HODSTY    YYSTY
+     C                     MOVE HODSTD    YYSTD
+     C                     MOVE HODSIZ    YYSIZ
+     C                     MOVE HODCOL    YYCOL
+     C                     Z-ADDHODUPC    YYUPC
+     C                     Z-ADDHODRET    YYRET
+     C                     Z-ADDHODQTY    YYQTY
+     C                     MOVE HODPRT    YYPRT
+     C                     WRITELGL
+      *
+     C                     ENDSR
+      *===============================================================*
+     OLGL     E
+     O                         YYQTY

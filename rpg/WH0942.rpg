@@ -1,0 +1,60 @@
+      *****************************************************************
+      *               |*COMPANY*                                     |*
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0942                                    |*
+      *   DATE CREATED..:  1998-11-09                                |*
+      *   S. R. NUMBER..:  8037                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  AGED INVENTORY                            |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-01                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                      *
+      *                                                               *
+      *****************************************************************
+     FWH0942FMCF  E                    WORKSTN
+     F*
+     FMENUCTL IF  E                    DISK                           UC
+     FTBLSTR  IF  E           K        DISK
+     F*
+     FWH0941PFO   E                    DISK
+      *****************************************************************
+     E                    MSG     1   1 60
+      *****************************************************************
+     C           START     TAG
+     C                     EXFMTSCRN1
+     C*
+     C           *INKA     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C                     CLEARERROR
+     C*
+STONEC           WHSTOR    CHAINRTBLSTR              49    WAS WHSTOR
+     C           *IN49     IFEQ '1'
+     C                     MOVELMSG,1     ERROR
+     C                     GOTO START
+     C                     END
+     C*
+     C                     WRITERWH0941
+     C                     CLEARWHSTOR
+     C*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+     C*--- LOAD SUBFILE
+     C*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+     C           *INZSR    BEGSR
+     C*
+     C                     OPEN MENUCTL
+     C           1         CHAINMENUCTL              99
+     C                     CLOSEMENUCTL
+     C*
+     C                     ENDSR
+     C*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+**
+INVALID STORE ENTERED                                       01

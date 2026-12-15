@@ -1,0 +1,63 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0559                                    |*
+      *   DATE CREATED..:  04-10-00                                  |*
+      *   S. R. NUMBER..:  10175                                     |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  UPDATE SHIP DATE IN WHSPEXPF              |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-23                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     FRDYFILE IP  F     256            DISK
+     FWHSPEXL1UF  E           K        DISK
+      *****************************************************************
+     IRDYFILE NS
+     I                                        1  80 RECORD
+     I                                        8   8 RTYPE
+     I                                        9  13 WHSE
+     I                                       30  49 BARCOD
+     I                                       40  48 CTN9
+     I                                       56  63 SCNDAT
+     I                                       64  69 SCNTIM
+      *****************************************************************
+     C           RTYPE     IFEQ 'D'
+     C*
+     C                     MOVE CTN9      CARTON  90
+     C           CARTON    CHAINRWHSPEX              49
+     C           *IN49     IFEQ '0'
+     C                     MOVE SCNDAT    PESHP
+     C                     Z-ADDTODAY     PEUPL
+     C                     EXCPTUPDPEX
+     C                     ENDIF
+     C*
+     C                     ENDIF
+      *----------------------------------------------------------------
+      * ONE TIME ROUTINE
+      *----------------------------------------------------------------
+     C           *INZSR    BEGSR
+      *
+     C                     CALL 'DATCHG'
+     C                     PARM UDATE     INDATE  80
+     C                     PARM 'SYS'     INFORM  3
+     C                     PARM 'YMD'     OTFORM  3
+     C                     PARM           TODAY   80
+      *
+     C                     ENDSR
+     C*****************************************************************
+     ORWHSPEX E                UPDPEX
+     O                         PESHP
+     O                         PEUPL

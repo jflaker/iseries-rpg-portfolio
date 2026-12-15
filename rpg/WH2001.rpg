@@ -1,0 +1,366 @@
+      *****************************************************************
+      *               |*COMPANY*                                     |*
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH2001                                    |*
+      *   DATE CREATED..:  01-28-95                                  |*
+      *   S. R. NUMBER..:  3594                                      |*
+      *   WRITTEN BY....:  EXG                                       |*
+      *   DESCRIPTION...:  CREATE TRANSFER HDR/DTL RECORDS           |*
+      *                    FOR CARTON OVERAGES                       |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1998-01-12                                 |*
+      *   S. R. NUMBER..: 7303                                       |*
+      *   CHANGED BY....: *REDACTED*                                    |*
+      *   DESCRIPTION...: Y2K MODS                                   |*
+      *                                                               *
+      *   DATE MODIFIED.: 2000-04-10                                 |*
+      *   S. R. NUMBER..: 10175                                      |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: WRITE RECORDS TO WHSPEXPF                  |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-23                                  *
+      *   S. R. NUMBER..: STONE                                       *
+      *   CHANGED BY....: JEFF FLAKER                                 *
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                      *
+      *                                                               *
+      * UPCVONVJDA     LXL       2/04/04 UPC EXPANSION PROJECT        *
+      * (UPCEX)                  ADJUST WORKFILE LAYOUT               *
+      *                                                               *
+      *   DATE MODIFIED.: 2004-02-13                                  *
+      *   S. R. NUMBER..: UPCCONVJDA (UPCEX)                          *
+      *   CHANGED BY....: AXG                                         *
+      *   DESCRIPTION...: UPC EXPANSION TESTING. CHANGED PGM TO HANDLE*
+      *                   MISSING INCOMING PARM FROM WH2000PT.        *
+      *                                                               *
+      *   DATE MODIFIED.: 02/10/2005                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: IM01                                       |*
+      *   DESCRIPTION...: BATCH/TRF NUMBER EXPANSION.                |*
+      *                   SPKBW FIXED WORKFILE INPUT POSITIONS.       *
+      *                                                              |*
+      *   DATE MODIFIED.: 2005-02-21                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: 1) TRFREF EXPAND SIZE: 8 TO 10 BYTES       |*
+      *****************************************************************
+     FWORKFILEIP  F     256            DISK
+     FTRFDTLX6UF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FWHSMVDX2IF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FTRFHDR  UF  E           K        DISK                      A
+     FWHSPEXL1IF  E           K        DISK                      A
+     FCTNHSTL2IF  E           K        DISK                      A
+IM01 F*** LIMITS  O   F      18            DISK                      A
+IM01 FLIMITS  O   F      32            DISK                      A
+     FAUTOEXPFO   E                    DISK
+      *----------------------------------------------------------------
+     IRTRFHDR
+     I              TRFFLC                          HDRFLC
+     I              TRFTLC                          HDRTLC
+      *
+     IWORKFILENS
+IM01 I***                                     1   9 TRFBIL
+IM01 I***                                    10  180BCART
+IM01 I                                        1  16 TRFBIL
+IM01 I                                       17  250BCART
+UPEX I*                                      19  310BUPC
+UPEX I*                                      32  370BSKU
+UPEX I*                                      38  440BQTY
+UPEX I*                                      45  45 CTYPE
+SPKBWI                                       26  400BUPC
+SPKBWI                                       41  460BSKU
+SPKBWI                                       47  530BQTY
+SPKBWI                                       54  54 CTYPE
+      *----------------------------------------------------------------
+     I          E DSSYS001ED
+     I*           SYSTEM EXTERNAL DATA STRUCTURE
+     I                                        1 256 PARM1
+     I           SDS                                                           |
+     I                                      254 258 USER5                      |
+      *
+     I              'Frc20'               C         PMSG                       |
+      *----------------------------------------------------------------
+      * MAINLINE
+      *----------------------------------------------------------------
+     C           SAVBIL    IFNE TRFBIL
+     C                     EXCPTADDLIM
+     C                     MOVELTRFBIL    SAVBIL
+     C                     END
+      **
+     C                     MOVE '0'       *IN17
+     C*
+     C           BCART     CHAINRTRFDTL              99
+     C           *IN99     DOWEQ*OFF
+8832 C           TRFSTS    IFNE 'S'
+8832 C           TRFSTS    ANDNE'C'
+     C                     MOVE '1'       *IN17
+     C                     EXSR WRTAUT
+     C                     EXSR DTLUPD
+     C                     ENDIF
+     C           BCART     READERTRFDTL                  99
+     C                     ENDDO
+     C*
+     C           *IN17     CASEQ'1'       CTNHST
+     C                     ENDCS
+      *
+     C           PEX       IFEQ 'Y'
+     C           *IN17     ANDEQ'1'
+     C                     EXSR WRTPEX
+     C                     ENDIF
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- WRITE CTNHSTPF RECORDS
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CTNHST    BEGSR
+      *
+     C*****>>>             MOVELPMSG      CHACT
+      *
+     C           CHSKEY    SETLLRCTNHST                  49
+     C           *IN49     IFEQ '0'
+      *
+     C                     MOVE *BLANKS   CHMST
+     C                     MOVELTRFBCH    CHBCH
+     C                     Z-ADDTRFFLC    CHFLC
+     C                     Z-ADDTRFTLC    CHTLC
+     C                     Z-ADDTRFDST    CHCLC
+     C                     Z-ADDTRCART    CHCTN
+     C           PMSG      CAT  USER5:0   CHACT
+     C                     MOVE TRFSTS    CHSTS
+     C                     Z-ADDTODAY     CHSDT
+     C                     TIME           CHSTM
+      *
+     C                     WRITERCTNHST
+     C                     ENDIF
+      *
+     C                     ENDSR
+      *----------------------------------------------------------------
+      * WRITE RECORDS TO AUTOEXPF
+      *----------------------------------------------------------------
+     C           WRTAUT    BEGSR
+      *
+     C           TRCART    CHAINRWHSMVD              49
+     C           *IN49     IFEQ '0'
+     C                     MOVE WHCRDT    ATMOV
+     C                     ELSE
+     C                     CLEARATMOV
+     C                     ENDIF
+      *
+     C                     Z-ADDTRFFLC    ATFRS
+     C                     Z-ADDTRFTLC    ATTOS
+     C                     MOVE TRCART    ATCTN
+     C                     MOVE TRFTYP    ATTYP
+     C                     MOVE TRFALC    ATUNT
+     C           TRFALC    MULT TRFCST    ATECS
+     C           TRFALC    MULT TRFROU    ATERT
+     C                     MOVE TODAY     ATPRC
+     C                     MOVE ' '       ATFLG
+     C                     MOVE INUSR     ATUSR
+     C                     MOVE CUTOFF    ATCUT
+     C                     MOVE JOBNUM    ATJOB
+     C                     WRITERAUTOEX
+     C*
+     C                     ENDSR
+      *----------------------------------------------------------------
+      * UPDATE DETAIL RECORDS
+      *----------------------------------------------------------------
+     C           DTLUPD    BEGSR
+      *
+     C           SAVFLC    IFNE TRFFLC
+     C           TRFFLC    CHAINWHSDFT               49
+     C                     Z-ADDTRFFLC    SAVFLC
+     C                     END
+      *
+     C                     MOVELTRFBIL    TRFBCH
+     C                     MOVE 'S'       TRFSTS
+     C******************   MOVE '5'       TRFTYP
+     C                     MOVE CTYPE     TRFTYP
+     C                     Z-ADDTRFALC    TRFSHP
+     C                     MOVELWHSSLT    TRFRLC
+      *
+     C                     EXCPTOUTDTL
+      *
+     C           TRFSHP    MULT TRFCST    EXTCST
+     C           TRFSHP    MULT TRFRIN    EXTRTL
+      *
+     C           TRFBIL    SETLLRTRFHDR                  98
+     C           *IN98     IFEQ *OFF
+     C                     EXSR HDRWRT
+     C                     ELSE
+     C                     EXSR HDRUPD
+     C                     END
+      *
+     C                     ENDSR
+      *----------------------------------------------------------------
+      * WRITE RECORDS TO WHSPEXPF
+      *----------------------------------------------------------------
+     C           WRTPEX    BEGSR
+      *
+     C           TRCART    SETLLRWHSPEX                  49
+     C           *IN49     IFEQ '0'
+     C                     CLEARPECST
+     C                     CLEARPERTL
+     C           TRCART    CHAINRTRFDTL              47
+     C           *IN47     IFEQ '0'
+     C           TRFTLC    CHAINRTBLSTR              48
+     C                     Z-ADDSTCOMP    PECOM
+     C                     Z-ADDTRFFLC    PEWHS
+     C                     Z-ADDTRFTLC    PESTR
+     C                     Z-ADDTRCART    PECTN
+     C                     Z-ADDTODAY     PEDAT
+     C*
+     C           *IN47     DOWEQ'0'
+     C                     Z-ADDINUMBR    SKUNUM
+     C                     Z-ADDTRFTLC    STRNUM
+     C*
+     C                     CALL 'PRC003'
+     C                     PARM           SKUNUM  60
+     C                     PARM           STRNUM
+     C                     PARM           POSOUT  72
+     C                     PARM 0         REGOUT  72
+     C           TRFALC    MULT REGOUT    EXTRTL
+     C*
+     C                     CALL 'GETCST'
+     C                     PARM           SKUNUM
+     C                     PARM           STRNUM
+     C                     PARM           COST   114
+     C           TRFALC    MULT COST      EXTCST
+     C*
+     C                     ADD  EXTCST    PECST
+     C                     ADD  EXTRTL    PERTL
+     C           TRCART    READERTRFDTL                  47
+     C                     ENDDO
+     C                     WRITERWHSPEX
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C                     ENDSR
+      *----------------------------------------------------------------
+      * UPDATE HEADER RECORDS
+      *----------------------------------------------------------------
+     C           HDRUPD    BEGSR
+      *
+     C           TRFBIL    CHAINRTRFHDR              97
+      *
+     C                     ADD  TRFSHP    THTUNT
+     C                     ADD  TRFSHP    THTPCK
+     C                     ADD  TRFSHP    THTIPK
+     C                     ADD  TRFSHP    THTUNP
+     C                     ADD  TRFSHP    THTIPP
+     C                     ADD  EXTCST    THTCST
+     C                     ADD  EXTCST    THTCSP
+     C                     ADD  EXTRTL    THTRTA
+     C                     ADD  EXTRTL    THTRTP
+     C                     ADD  1         TRPKLN
+      *
+     C                     EXCPTOUTHDR
+      *
+     C                     ENDSR
+      *----------------------------------------------------------------
+      * CREATE HEADER RECORDS
+      *----------------------------------------------------------------
+     C           HDRWRT    BEGSR
+      *
+     C                     CLEARRTRFHDR
+      *
+     C                     MOVELTRFBIL    TRFBCH
+     C                     Z-ADDTRFFLC    HDRFLC
+     C                     Z-ADDTRFTLC    HDRTLC
+     C                     MOVE 'S'       TRFSTS
+     C*******************  MOVE '5'       TRFTYP
+     C                     MOVE CTYPE     TRFTYP
+     C                     MOVE '1'       TRFPTY
+     C                     Z-ADDTODAY     TRFIDT
+     C                     Z-ADDTODAY     TRFBDT
+     C                     Z-ADDTODAY     TRFSDT
+     C                     MOVE *BLANKS   TRFREF
+     C                     MOVE 'N'       TRFPYN
+     C                     Z-ADDTRFSHP    THTUNT
+     C                     Z-ADDTRFSHP    THTPCK
+     C                     Z-ADDTRFSHP    THTIPK
+     C                     Z-ADDTRFSHP    THTUNP
+     C                     Z-ADDTRFSHP    THTIPP
+     C                     Z-ADDEXTCST    THTCST
+     C                     Z-ADDEXTCST    THTCSP
+     C                     Z-ADDEXTRTL    THTRTA
+     C                     Z-ADDEXTRTL    THTRTP
+     C                     Z-ADD1         TRPKLN
+     C                     Z-ADDTDCYCL    THCYCL
+     C                     Z-ADDTDSCWV    THSCWV
+     C                     Z-ADDTDSCSQ    THSCSQ
+     C                     MOVE TDSCNM    THSCNM
+      *
+     C                     WRITERTRFHDR
+      *
+     C                     ENDSR
+      *----------------------------------------------------------------
+      * ONE TIME ROUTINE
+      *----------------------------------------------------------------
+     C           *INZSR    BEGSR
+      *
+     C           *ENTRY    PLIST
+     C                     PARM           PEX     1
+     C                     PARM           ENDDAT  8
+     C                     PARM           JOBNUM  6
+     C                     PARM           INUSR  10
+     C*
+     C           CHSKEY    KLIST
+     C                     KFLD           TRCART
+     C                     KFLD           TRFTLC
+     C                     KFLD           CHACT
+     C                     KFLD           TODAY
+     C*
+     C                     MOVE ENDDAT    CUTOFF  80
+     C*
+     C                     CALL 'SYSGET'
+     C                     PARM           PARM1
+     C                     MOVE *BLANKS   CANCOD
+      **
+     C           *LIKE     DEFN TRCART    KYCART
+     C           *LIKE     DEFN TRFBIL    SAVBIL
+     C           *LIKE     DEFN TRFFLC    SAVFLC
+     C           *LIKE     DEFN THTCST    EXTCST
+     C           *LIKE     DEFN THTRTA    EXTRTL
+7303 C*          UDATE     MULT 10000.01  TODAY   60
+7303 C                     CALL 'DATCHG'
+7303 C                     PARM UDATE     INDATE  80
+7303 C                     PARM 'SYS'     INFORM  3
+7303 C                     PARM 'YMD'     OTFORM  3
+7303 C                     PARM           TODAY   80
+      *
+UPCEXC* WHEN THIS PGM IS CALLED BY WH2000PT, DATE IS
+UPCEXC* NOT PASSED IN, THEREFORE NEED TO USE TODAYS DATE
+UPCEXC           ENDDAT    IFEQ *BLANKS
+UPCEXC                     MOVE TODAY     CUTOFF
+UPCEXC                     ENDIF
+      *
+     C                     ENDSR
+      *----------------------------------------------------------------
+     ORTRFHDR E                OUTHDR
+     O                         THTUNT
+     O                         THTPCK
+     O                         THTIPK
+     O                         THTUNP
+     O                         THTIPP
+     O                         THTCST
+     O                         THTCSP
+     O                         THTRTA
+     O                         THTRTP
+     O                         TRPKLN
+      *
+     ORTRFDTL E                OUTDTL
+     O                         TRFBCH
+     O                         TRFSHP
+     O                         TRFTYP
+     O                         TRFSTS
+     O                         TRFRLC
+      *
+     OLIMITS  EADD             ADDLIM
+IM01 O***                      TRFBIL     9
+IM01 O***                      TRFBIL    18
+IM01 O                         TRFBIL    16
+IM01 O                         TRFBIL    32

@@ -1,0 +1,73 @@
+     F********************************************************************
+     F*  Program:        TODDISPR                                        |
+     F*  Name:           TIP O' THE DAY DISPLAY                          |
+     F*  Application:                                                    |
+     F*  Written By:     J.FLAKER                                        |
+     F*  Date Written:   03/22/2001                                      |
+     F*                                                                  |
+     F*  Called By:      WHERE NEEDED                                    |
+     F********************************************************************
+     FTODDISPDCF  E                    WORKSTN
+     FTODUSRPFUF  E           K        DISK                      A
+     FTODPF   IF  E           K        DISK
+     I*****************************************************************
+     I           SDS
+     I*                     USER NAME
+     I                                      254 263 USRID
+     C********************************************************************
+     C           USRKEY    KLIST
+     C                     KFLD           USRID
+     C                     KFLD           PROG
+     C*
+     C           TIPKEY    KLIST
+     C                     KFLD           PROG
+     C                     KFLD           TIP#
+     C********************************************************************
+     C           *ENTRY    PLIST
+     C                     PARM           PROG   10
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C                     EXSR CHKUSR
+     C                     EXSR ENDIT
+     C********************************************************************
+     C* CHECK TOD USER
+     C********************************************************************
+     C           CHKUSR    BEGSR
+     C           USRKEY    CHAINTODUSRPF             80
+     C           *IN80     IFEQ *OFF
+     C                     Z-ADDTIPNUM    TIP#    50
+     C                     EXSR CHKTOD
+     C           *IN55     IFEQ *OFF
+     C                     MOVELUSRID     USER
+     C                     MOVELPROG      PRGM
+     C                     UPDATTODUSR
+     C                     ENDIF
+     C*
+     C                     ELSE
+     C                     Z-ADDTIPNUM    TIP#    50
+     C                     EXSR CHKTOD
+     C           *IN55     IFEQ *OFF
+     C                     MOVELUSRID     USER
+     C                     MOVELPROG      PRGM
+     C                     WRITETODUSR
+     C                     ENDIF
+     C                     ENDIF
+     C                     ENDSR
+     C********************************************************************
+     C* CHECK TOD
+     C********************************************************************
+     C           CHKTOD    BEGSR
+     C           TIPKEY    SETGTTODPF
+     C           PROG      READETODPF                    55
+     C           *IN55     IFEQ *OFF
+     C                     EXFMTTOD
+     C                     ENDIF
+     C                     ENDSR
+     C********************************************************************
+     C* ENDIT
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR

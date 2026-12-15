@@ -1,0 +1,150 @@
+      *****************************************************************
+      *****************************************************************
+      *               |*COMPANY*                                     |*
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH0120                                    |*
+      *   DATE CREATED..:  04-19-99                                  |*
+      *   S. R. NUMBER..:  8477                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                |*
+      *   DESCRIPTION...:  RAD ERROR REPORT                          |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-30                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                   WHSRADPF                                    *
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-28                                 |*
+      *   S. R. NUMBER..: UPC Expansion                              |*
+      *   CHANGED BY....: LXS                                        |*
+      *   DESCRIPTION...: Re-compile only                            |*
+      *                                                               *
+      *****************************************************************
+     FWH0120FMCF  E                    WORKSTN
+     FWHSDFT  IF  E           K        DISK
+     FWHSRADL3IF  E           K        DISK
+     FWHSRADL9IF  E           K        DISK
+     F            RWHSRAD                           KRENAMEBYRAD
+     FMENUCTL IF  E                    DISK                           UC
+      *****************************************************************
+     E                    ERR     1   4 60
+      *****************************************************************
+     C                     DO
+     C*
+     C           START     TAG
+     C                     EXFMTSCRN1
+     C*
+     C           *INKC     IFEQ '1'
+     C                     MOVE 'Y'       KIL
+     C                     SETON                     LR
+     C                     RETRN
+     C                     END
+     C*
+     C                     CLEARERROR
+     C*
+     C           INPOT     IFEQ ' '
+     C           INPON     ANDEQ0
+     C           INRAD     ANDEQ*BLANKS
+     C                     MOVELERR,2     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C           INPOT     IFNE ' '
+     C           INPON     ANDNE0
+     C           INRAD     ANDNE*BLANKS
+     C                     MOVELERR,3     ERROR
+     C                     GOTO START
+     C                     ENDIF
+     C*
+     C                     SELEC
+     C*
+     C           INPOT     WHNE *BLANK
+     C           INPON     ANDNE0
+     C           POKEY     SETLLRWHSRAD                  49
+     C           *IN49     IFEQ *OFF
+     C                     MOVELERR,1     ERROR
+     C                     GOTO START
+     C                     ELSE
+     C                     MOVE INPOT     PTYP
+     C                     MOVE INPON     INPO
+     C                     LEAVE
+     C                     END
+     C*
+     C           INRAD     WHNE *BLANKS
+     C           RADKEY    SETLLBYRAD                    49
+     C           *IN49     IFEQ *OFF
+     C                     MOVELERR,4     ERROR
+     C                     GOTO START
+     C                     ELSE
+     C                     MOVE INRAD     RADN
+     C                     LEAVE
+     C                     END
+     C*
+     C                     ENDSL
+     C                     ENDDO
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+     C*--- ONE TIME ROUTINE
+     C*-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           PTYP    1
+     C                     PARM           INPO    6
+STONEC                     PARM           INW4    4
+     C                     PARM           KIL     1
+     C                     PARM           RADN    8
+     C*
+     C           POKEY     KLIST
+STONEC                     KFLD           INWHS4  40
+     C                     KFLD           INPOT   1
+     C                     KFLD           INPON   60
+     C*
+     C           RADKEY    KLIST
+STONEC                     KFLD           INWHS4
+     C                     KFLD           INRAD
+     C*
+     C                     OPEN MENUCTL
+     C                     READ RMENUCTL                 49
+     C                     CLOSEMENUCTL
+     C*
+     C                     CALL 'GETSTR'
+STONEC                     PARM           INWHS4  40
+     C*
+STONEC           INWHS4    IFNE *HIVAL
+     C           INWHS4    SETLLRWHSDFT                  49
+     C           *IN49     IFEQ '0'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ELSE
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS4
+     C                     PARM           KILPGM  1
+     C                     ENDIF
+     C                     ELSE
+     C                     CALL 'GETWHS'
+STONEC                     PARM           INWHS4
+     C                     PARM '+'       KILPGM
+     C                     ENDIF
+     C*
+     C           KILPGM    IFEQ 'Y'
+     C                     MOVE '1'       *INLR
+     C                     RETRN
+     C                     ENDIF
+     C*
+STONEC                     MOVE INWHS4    INW4
+     C*
+     C                     ENDSR
+**
+                PO NOT FOUND IN RAD DETAIL FILE              01
+                        NO ENTRY MADE.                       02
+                ENTER A PO OR RAD NUMBER. NOT BOTH           03
+               RAD NOT FOUND IN RAD DETAIL FILE              04

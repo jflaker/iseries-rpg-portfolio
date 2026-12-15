@@ -1,0 +1,185 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WH7003                                    |*
+      *   DATE CREATED..:  07-25-95                                  |*
+      *   S. R. NUMBER..:  4605                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PRINT RETURN AS DELIVERED WORKSHEET       |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-18                                 |*
+      *   S. R. NUMBER..: 8767                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: ADD FIELD ON OUTPUT RTV NUMBER (ASRTV)     |*
+      *
+      *   DATE MODIFIED.: 2002-05-30
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   WHSRADPF
+      *
+      *   DATE MODIFIED.: 2002-07-25
+      *   S. R. NUMBER..: STRCONVJDA
+      *   CHANGED BY....: MXS *REDACTED* 
+      *   DESCRIPTION...: REVISIT 4 DIGIT STORE..
+      *                   WHSRADPF
+      *   DATE        ..: 20040203                                   |*
+      *   S. R. NUMBER..: UPCCONVJDA                                 |*
+      *   CHANGED BY....: LXL(UPCEX)                                  *
+      *   DESCRIPTION...: ADJUST REPORT FORMAT                        *
+      *****************************************************************
+     FWHSRADL1IF  E           K        DISK
+     FINVUPC  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FAPSUPP  IF  E           K        DISK
+     FASNMSG  IF  E           K        DISK
+     FREPORT  O   F     132     OV     PRINTER
+     E                    TXT     1   1 16
+     I            DS
+     I                                        1  30 MSGTXT
+     I                                        1  13 ERR22
+     C           RADNO     CHAINRWHSRAD              21
+     C           *IN21     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ELSE
+     C                     Z-ADDASVNO     HVENDR  60
+     C                     END
+     C*
+     C           *IN21     DOWEQ'0'
+     C*
+     C           ASTRL     IFEQ TRALER
+     C                     MOVE '1'       *IN69
+     C*
+     C           PRTHED    IFNE 'Y'
+     C                     CLEARASNAME
+     C           ASVNO     CHAINRAPSUPP              49
+     C                     EXCPTHEAD
+     C                     MOVE 'Y'       PRTHED  1
+     C                     END
+     C*
+     C           ASVBR     IFNE HVBARC
+     C                     ADD  1         TCTN    70
+     C                     MOVE ASVBR     HVBARC 20
+     C                     END
+     C*
+     C                     CLEARMSGTXT
+     C                     MOVE ASERR     ERROR   30
+     C           ERROR     CHAINRASNMSG              49
+     C*
+     C                     CLEARIDEPT
+     C           ASUPC     CHAINRINVUPC              49
+     C           *IN49     IFEQ '0'
+     C           INUMBR    CHAINRINVMST              49
+     C                     END
+     C*
+     C                     EXCPTDETL
+     C           *INOV     IFEQ '1'
+     C                     EXCPTHEAD
+     C                     MOVE '0'       *INOV
+     C                     END
+     C*
+     C                     END
+     C*
+     C           RADNO     READERWHSRAD                  21
+     C           ASVNO     IFNE HVENDR
+     C           *IN69     IFEQ '1'
+     C                     MOVE '0'       *IN69
+     C                     EXCPTTOTL
+     C                     CLEARTCTN
+     C                     END
+     C                     CLEARPRTHED
+     C                     Z-ADDASVNO     HVENDR
+     C                     END
+     C                     END
+     C*
+     C   69                EXCPTTOTL
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           RADNO  10
+     C                     PARM           TRALER 10
+     C*
+     C                     TIME           HHMMSS  60
+     C                     MOVELHHMMSS    HHMM    40
+     C*
+     C                     ENDSR
+     OREPORT  E  101           HEAD
+     O                                    7 'WH7003A'
+     O                         TXT,1     73
+     O                                  124 'PAGE'
+     O                         PAGE  Z  130
+     O        E  2             HEAD
+     O                         UDATE Y    8
+     O                                   72 'RAD  Worksheet'
+     O                                   87 '#'
+     O                         RADNO     98
+     O                                  124 'TIME'
+     O                         HHMM     130 '  :  '
+     O        E  2             HEAD
+     O                                    7 'Vendor:'
+     O                         ASVNO     14
+     O                         ASNAME    50
+     O        E  2             HEAD
+     O                                    5 'PO No'
+STONEO*                                  11 'Str'
+STONEO                                   12 'Str'
+STONEO*                                  20 'RTV No'
+STONEO                                   21 'RTV No'
+     O                                   31 'Carton No'
+UPCEXO*                                  49 'UPC No'
+UPCEXO*                                  67 'Invoice No'
+UPCEXO*                                  72 'Dr'
+UPCEXO*                                  80 'Trailer'
+UPCEXO*                                  94 'ASN Number'
+UPCEXO*                                 118 'Dpt'
+UPCEXO*                                 124 'Error'
+UPCEXO                                   51 'UPC No'
+UPCEXO                                   69 'Invoice No'
+UPCEXO                                   74 'Dr'
+UPCEXO                                   82 'Trailer'
+UPCEXO                                   96 'ASN Number'
+UPCEXO                                  120 'Dpt'
+UPCEXO                                  126 'Error'
+     O        E  1             DETL
+     O                         ASPOT      1
+     O                         ASPON      7
+STONEO*                        ASPOS     11
+STONEO                         ASPOS     12
+STONEO*                        ASRTV     21
+STONEO                         ASRTV     22
+     O                         ASVBR     42
+UPCEXO*                        ASUPC     56
+UPCEXO*                        ASINV     69
+UPCEXO*                        ASLIN     72
+UPCEXO*                        ASTRL     83
+UPCEXO*                        ASNNO    114
+UPCEXO*                        IDEPT    118
+UPCEXO                         ASUPC     58
+UPCEXO                         ASINV     71
+UPCEXO                         ASLIN     74
+UPCEXO                         ASTRL     85
+UPCEXO                         ASNNO    116
+UPCEXO                         IDEPT    120
+     O        E  1             DETL
+     O                         MSGTXT    52
+     O        E 11             TOTL
+     O                                   14 'Total Cartons:'
+     O                         TCTN  ZB  22
+**
+*COMPANY*       
