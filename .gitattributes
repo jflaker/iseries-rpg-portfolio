@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.rpg    linguist-language=RPGLE
+*.rpgle  linguist-language=RPGLE
+*.sqlrpgle linguist-language=RPGLE
+*.clp    linguist-language=CL
+*.clle   linguist-language=CL
+*.cmd    linguist-language=CL
