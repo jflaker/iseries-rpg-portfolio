@@ -44,6 +44,23 @@ File names are the original source-member names; the extension shows the source 
 | [`POLLSETUPC`](cl/POLLSETUPC.clp), [`POLLSPAWNC`](cl/POLLSPAWNC.clp), [`POLLSLSCL`](cl/POLLSLSCL.clp) | CL | Set up the polling run, spawn the polling programs, and report the percentage of store sales retrieved. |
 | [`qwcrssts`](cl/qwcrssts.clp) | CL | CPU utilization monitor (written 2005). |
 
+## Web programming with CGIDEV2
+
+Many of the ILE RPG programs in `rpgle/` are CGI programs that build dynamic web pages. They use **CGIDEV2**, the open-source IBM i CGI toolkit from Easy400 ([easy400.net](http://www.easy400.net)), which lets RPGLE programs read form input and fill HTML templates. The programs `/COPY` the CGIDEV2 copybooks (for example `HSPECS`, `PROTOTYPEB`, `USEC`) and load their pages from an HTML source file (`HTMLSRC`). They typically read the browser input with `ZHBGETVAR`, set template variables with `UPDHTMLVAR`, and write each page section with `WRTSECTION`.
+
+Examples in this repository:
+
+- [`PMSMAINTW`](rpgle/PMSMAINTW.rpgle): web maintenance of status, user and department files.
+- [`PMSTSKDTL`](rpgle/PMSTSKDTL.sqlrpgle), [`PMSTSKUPD`](rpgle/PMSTSKUPD.sqlrpgle) and [`PROMIS`](rpgle/PROMIS.sqlrpgle): task detail pages, task updates, and request detail pages, using embedded SQL.
+- [`IPSTRTW`](rpgle/IPSTRTW.rpgle): a web maintenance page for store IP address data.
+- [`BVALSRCH`](rpgle/BVALSRCH.sqlrpgle) and [`PMSBVALM`](rpgle/PMSBVALM.sqlrpgle): search and list pages driven by an HTML form.
+- [`CHKAUTHR`](rpgle/CHKAUTHR.rpgle), [`CRTCGIKEY`](rpgle/CRTCGIKEY.rpgle), [`CHKCGIKEY`](rpgle/CHKCGIKEY.sqlrpgle): per-user authorization and random page keys for the web programs.
+
+## Dependencies
+
+- **CGIDEV2** (Easy400, [easy400.net](http://www.easy400.net)): third-party open-source toolkit, not my code and not included here. The copybooks and templates it supplies (`HSPECS`, `HSPECSBND`, `PROTOTYPEB`, `USEC`, `TEMPLATE*`) are left out.
+- The HTML templates the web programs load (`HTMLSRC`) are **not included** in this repository.
+
 ## Skills shown
 
 Only what is actually in the code:
@@ -51,7 +68,7 @@ Only what is actually in the code:
 - **RPG III and RPG IV / ILE RPG**: fixed-format specs, KLIST/CHAIN/SETLL/READ file I/O, indicators, data structures, compile-time arrays, subroutines, `*ENTRY PLIST` parameter passing, ILE modules.
 - **Embedded SQL** in ILE RPG (20 `.sqlrpgle` members).
 - **Interactive 5250 programming**: DDS display files (52 of them) with subfile logic in about 48 members, error messages, function keys.
-- **Web (CGI) programming in ILE RPG**: HTML output, security keys and per-user authorization.
+- **Web (CGI) programming in ILE RPG with CGIDEV2**: dynamic HTML output from templates, form input handling, security keys and per-user authorization (see above).
 - **DDS** for physical and logical files (keyed and joined access paths).
 - **CL / ILE CL**: message monitoring (`MONMSG`), job submission, file overrides, data areas, FTP automation, `QCMDEXC`, job and system monitors, operations housekeeping.
 - **Operations tooling**: file reorganization, purge and history programs, monitoring and polling jobs.
