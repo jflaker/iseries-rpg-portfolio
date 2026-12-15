@@ -4,7 +4,7 @@ A work-sample portfolio of IBM iSeries (AS/400, now IBM i) source code that **Je
 
 Resume: <https://jflaker.github.io/resume/>
 
-> **About this code.** All of it is historical, from before 2007, from a former employer that is no longer operating. It is shared as a work sample only. Nothing here has been tested or maintained since, and it is not meant to be dropped into a modern system. Personal names (other than mine), internal host names, e-mail addresses, IP addresses, credentials and the former employer's name were removed or replaced with `*REDACTED*` / `*COMPANY*` placeholders.
+> **About this code.** All of it is historical, from before 2007. It comes from a company that has been out of business since about 2007, so it contains no proprietary content, and it is shared only to showcase Jeffrey's work. Nothing here has been tested or maintained since, and it is not meant to be dropped into a modern system. Personal names (other than mine), internal host names, e-mail addresses, IP addresses, credentials and the former employer's name were removed or replaced with `*REDACTED*` / `*COMPANY*` placeholders.
 
 ## What is in the repository
 
