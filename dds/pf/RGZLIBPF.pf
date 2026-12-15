@@ -1,0 +1,14 @@
+     A* -------------------------------------------------------- */            |
+     A*        DATE WRITTEN        :  |05|11|2001|               */            |
+     A*        WRITTEN BY          :  JEFF FLAKER                */            |
+     A*        PROGRAM FUNCTION    :  REORGANIZE A FILE          */            |
+     A*                                                          */            |
+     A*        INTERFACE SECTION:                                */            |
+     A*    RGZMONR     - MAIN PROGRAM                            */            |
+     A*    RGZLIBPF    - MONITORED LIBRARIES                     */            |
+     A*    RGZMONPF    - FILES WHICH MAY QUALIFY FOR REORG       */
+     A*    RGZWRKPF    - WORK FILE ONLY                          */
+     A*************************************************************    ***     |
+     A          R RGZLIBF
+     A            LIBNAM        10A         TEXT('LIBRARY NAME')
+     A          K LIBNAM

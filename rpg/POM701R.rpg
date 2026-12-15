@@ -1,0 +1,140 @@
+      ***********************************************************
+      * PROGRAM NAME:  POM701R                                  *
+      * TITLE       :  RECEIVER DOCUMENT LOG                    *
+      * AUTHOR      :  *REDACTED*                                *
+      * START DATE  :  02/04/92                                 *
+      * ----------------  PROGRAM FUNCTION  ------------------- *
+      *  SEND EACH STORE A LOG OF THE RECEIVER DOCUMENTS THEY   *
+      *  WILL BE RECEIVING.                                     *
+      *                                                         *
+      ***********************************************************
+      * MODIFICATION LOGS                                       *
+      *---------------------------------------------------------*
+      *  Mod #         Name    | Comments                       *
+      * 92-0806      T. KANE   | ADD DEPT #                     *
+      * 92-0848      T. KANE   | ADD RELOCATION LOGIC           *
+      * 2543         M. ALLEN  | ADD CHECK FOR STORE ON DSTCTL  *
+      *                        | DEFAULT TO ' ' FOR S950        *
+      * 7302         L. LIN    | YEAR 2000                      *
+      * STONE       JEFF FLAKER| STORE NUMBER EXPANSION         *
+      * STONE       *REDACTED* | PHASE II MODS                  *
+      ***********************************************************
+     FPOM700W IF  E           K        DISK
+     FPOMHDR  IF  E           K        DISK
+     FRELOC   IF  E           K        DISK
+     FDSTCTL  IF  E           K        DISK
+     FREPORT  O   F      80     OF     PRINTER
+      ***********************************************************
+     I              'RECEIVER            'C         TYP1
+     I              'DUPLICATE RECEIVER  'C         TYP2
+     I              'REVISED RECEIVER    'C         TYP3
+      ***********************************************************
+     C           *LIKE     DEFN POSTOR    SVSTOR
+     C           *LIKE     DEFN POSTOR    RMSTOR
+     C           *LIKE     DEFN RCVTYP    SVTYP
+      *
+     C           HDRKEY    KLIST
+     C                     KFLD           POTYPE
+     C                     KFLD           PONUMB
+     C                     KFLD           POSTOR
+      *
+     C                     READ POM700W                  LR
+     C           *INLR     DOWEQ'0'
+      *
+      * IF STORE CHANGES BREAK TO NEW PAGE
+     C           POSTOR    IFNE SVSTOR
+      *
+     C                     MOVE *BLANK    DSTRMT
+     C           POSTOR    CHAINRDSTCTL              99
+     C*********  POSTOR    IFEQ 950
+     C*********            MOVE *BLANK    DSTRMT
+     C*********            ENDIF
+      *
+     C           DSTRMT    IFEQ 'A'
+STONEC           POSTOR    CHAINRELOC                99    WAS POSTOR
+     C           *IN99     IFEQ '1'
+     C                     MOVE POSTOR    RMSTOR
+     C                     ELSE
+     C                     MOVE NEWSTR    RMSTOR
+     C                     ENDIF
+     C                     ENDIF
+      *
+     C           FOUND1    IFEQ 'Y'
+     C                     EXCPTLRTOT
+     C                     END
+      *
+     C                     Z-ADD*ZEROS    PAGE
+     C                     Z-ADD*ZEROS    TOTAL   50
+     C                     MOVE POSTOR    SVSTOR
+      *
+     C                     MOVE *BLANK    FOUND1
+     C           DSTRMT    CABNE'A'       SKIPIT
+      *
+     C                     EXCPTHEADER
+     C                     MOVE 'Y'       FOUND1  1
+     C                     END
+      *
+     C           DSTRMT    CABNE'A'       SKIPIT
+      *
+      * MOVE TYPE OF RECEIVER DESCRIPTION TO PRINT FIELD
+     C           RCVTYP    IFNE SVTYP
+     C           RCVTYP    IFEQ '1ST'
+     C                     MOVE TYP1      TYPE   20
+     C                     ELSE
+     C           RCVTYP    IFEQ 'DUP'
+     C                     MOVE TYP2      TYPE
+     C                     ELSE
+     C                     MOVE TYP3      TYPE
+     C                     END
+     C                     END
+     C                     MOVE RCVTYP    SVTYP
+     C                     END
+      *
+     C           *INOF     IFEQ '1'
+     C                     EXCPTHEADER
+     C                     END
+      * GET DEPT # FROM POMHDR
+     C           HDRKEY    CHAINPOMHDR               99
+     C           *IN99     IFEQ '1'
+     C                     MOVE *ZEROS    PODPT
+     C                     END
+      *
+     C                     EXCPTDETAIL
+     C                     ADD  1         TOTAL
+      *
+     C           SKIPIT    TAG
+     C                     READ POM700W                  LR
+     C                     END
+      *
+     C           FOUND1    IFEQ 'Y'
+     C                     EXCPTLRTOT
+     C                     END
+      *****************************************************************
+     OREPORT  E  101           HEADER
+     O                                   10 'POM701R   '
+     O                                   15 'S'
+STONEO                         RMSTOR  +  1
+STONEO                         UDATE Y +  1
+      *
+     O        E  2             HEADER
+     O                                   52 'RECEIVER DOCUMENT LOG'
+     O                         UDATE Y   70
+     O                                   76 'PAGE'
+     O                         PAGE  Z   80
+      *
+     O        E  2             HEADER
+     O                                    7 'P.O. # '
+     O                                   12 'STORE'
+STONEO                                   34 'TYPE OF RECEIVER'
+STONEO                                   45 'DEPT'
+      *
+     O        E  1             DETAIL
+     O                         POTYPE     1
+     O                         PONUMB     7
+STONEO                         POSTOR    12
+STONEO                         TYPE      38
+STONEO                         PODPT     44
+      *
+     O        E 1              LRTOT
+     O                                    7 'TOTAL:'
+     O                         TOTAL 1   18

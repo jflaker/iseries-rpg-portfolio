@@ -1,0 +1,183 @@
+     F********************************************************************
+     F*  Program:     ELIMINATE UNNEC. GETSALES TASKS BY CHECKING FOR    |
+     F*               SALES THAT ARE ALREADY HERE
+     F*  Name:        GOTSALESR                                          |
+     F*  Written By:  JEFF FLAKER                                        |
+     F*  Date Written:|10|27|2000|                                       |
+     F********************************************************************
+     FINVCAL  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FCSHSTS  IF  E           K        DISK
+     FCSHREP  IF  E           K        DISK
+     FPOLLSTR IF  E           K        DISK
+     F*
+     FINTSPF  O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMEINTSLSFM
+     FDIRPF   O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMEDIRLSTFM
+     FPLUCRQPFO   E           K        DISK                           UC
+     F            POLLFM                            KRENAMEPLUCRQFM
+     FMISCPF  O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMEMISCFM
+     FTIMEPF  O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMETIMEFM
+     FSALESPF O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMESALESFM
+     FDISKPF  O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMEDISKFM
+     FTASKPF  O   E           K        DISK                           UC
+     F            POLLFM                            KRENAMETASKFM
+     I********************************************************************
+     I           IDS
+     I                                        1   80ENDDAT
+     I                                        1   40XYEAR
+     I                                        5   60XMONTH
+     I                                        7   80XDAY
+     I*
+     I           IDS
+     I                                        1  120DTHMS
+     I                                        1   20HH
+     I                                        1   2 HH@
+     I                                        3   40MM
+     I                                        5   60SS
+     I                                        7  120DATE
+     C********************************************************************
+     C           STSKEY    KLIST
+     C                     KFLD           STR#4
+     C                     KFLD           XYEAR
+     C                     KFLD           XMONTH
+     C                     KFLD           XDAY
+     C********************************************************************
+     C           *ENTRY    PLIST
+     C                     PARM           DTHMS1 12
+     C                     MOVE DTHMS1    DTHMS
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C   U1                OPEN INTSPF
+     C   U2                OPEN DIRPF
+     C   U3                OPEN PLUCRQPF
+     C   U4                OPEN MISCPF
+     C   U5                OPEN TIMEPF
+     C   U6                OPEN SALESPF
+     C   U7                OPEN DISKPF
+     C   U8                OPEN TASKPF
+     C*
+     C*                    TIME           DTHMS
+     C*
+     C                     CALL 'DATE05'
+     C                     PARM DATE      BEGDAT  80
+     C                     PARM           PENDDT  80
+     C                     PARM           DIFF    60
+     C*
+     C           PENDDT    MULT 10000.0001#DATE   80
+     C                     Z-ADD#DATE     ENDDAT
+     C*
+     C           ENDDAT    SETLLINVCAL
+     C           HH        IFLE 12
+     C*
+     C                     READPINVCAL                   92
+     C           *IN92     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ELSE
+     C                     Z-ADDDATBAK    ENDDAT
+     C                     ENDIF
+     C*
+     C                     ELSE
+     C                     READ INVCAL                   92
+     C           *IN92     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ELSE
+     C                     Z-ADDDATBAK    ENDDAT
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     READ POLLSTR                  90
+     C           *IN90     DOWEQ*OFF
+     C                     Z-ADDPLSTOR    STR#5   50
+     C                     Z-ADDPLSTOR    STR#4   40
+     C                     EXSR PING
+     C                     READ POLLSTR                  90
+     C                     ENDDO
+     C                     EXSR ENDIT
+     C********************************************************************
+     C* PING STORE TO SEE IF IT IS UP
+     C********************************************************************
+     C           PING      BEGSR
+     C                     CALL 'PINGRW'
+     C                     PARM           STR#5
+     C                     PARM 'SVR'     TYPE    3
+     C                     PARM           PASS    1
+     C*
+     C           PASS      IFEQ 'Y'
+     C   U4                WRITEMISCFM
+     C   U5                WRITETIMEFM
+     C   U7                WRITEDISKFM
+     C   U8                WRITETASKFM
+     C                     EXSR STRCHK
+     C   U6                EXSR CHKSLS
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* STORE CHECK - QUALIFY STORE JOBS
+     C********************************************************************
+     C           STRCHK    BEGSR
+     C*
+     C           STR#4     CHAINTBLSTR               93
+     C*
+     C           *IN93     IFEQ *OFF
+     C*
+     C           STSDAT    IFNE 0
+     C           STEDAT    ANDEQ0
+     C           STEDAT    ORGT ENDDAT
+     C*
+     C           STSDAT    IFLE ENDDAT
+     C   U1                WRITEINTSLSFM
+     C   U3                WRITEPLUCRQFM
+     C                     ENDIF
+     C*
+     C           STBACT    IFLE ENDDAT
+     C   U2                WRITEDIRLSTFM
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C                     ENDIF
+     C                     ENDSR
+     C********************************************************************
+     C* CHECK IF WE HAVE THE SALES
+     C********************************************************************
+     C           CHKSLS    BEGSR
+     C*
+     C                     SETOF                     95
+     C                     SETOF                     96
+     C                     MOVE STR#5     STR5@   5
+     C                     CALL 'CHKSLSCL'
+     C                     PARM           STR5@   5
+     C                     PARM           EXIST   1
+     C                     PARM ' '       DAY     2
+     C           EXIST     CABNE'N'       ENDSLS
+     C*------------------
+     C* INCLUDE ZERO SALES
+     C*
+     C           STSKEY    CHAINCSHSTS               95
+     C           *IN95     IFEQ *ON
+     C   U6                WRITESALESFM
+     C                     ELSE
+     C*
+     C           STSKEY    SETLLCSHREP                   96
+     C           *IN96     IFEQ *OFF
+     C   U6                WRITESALESFM
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C           ENDSLS    ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR

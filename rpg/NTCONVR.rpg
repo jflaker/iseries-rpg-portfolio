@@ -1,0 +1,41 @@
+     F********************************************************************
+     F*  Program:      UPDATE AS400 ENTRIES TO NT SVR IN FILES           |
+     F*  Name:         NTUPDR                                            |
+     F*  Application:                                                    |
+     F*  Written By:   JEFF FLAKER                                       |
+     F*  Date Written: |11|17|2000|                                      |
+     F*  Program Type:                                                   |
+     F*  Frequency:                                                      |
+     F*  Description:                                                    |
+     F*                                                                  |
+     F*  Called By:                                                      |
+     F*  Calls To:                                                       |
+     C********************************************************************
+     C           *ENTRY    PLIST
+     C                     PARM           STR5    5                    ***
+     C*
+     C                     MOVE STR5      STR50   50
+     C                     EXSR START
+     C                     EXSR ENDIT
+     C********************************************************************
+     C           START     BEGSR
+     C*
+     C/EXEC SQL
+     C+ UPDATE LNTPROD/STRIPPF SET IPTYPE = 'SVR' WHERE IPSTR = :STR50
+     C+ AND IPTYPE = 'ASC'
+     C/END-EXEC
+     C*
+     C/EXEC SQL
+     C+ UPDATE LNTPROD/STRIPPF SET IPTYPE = 'RG2' WHERE IPSTR = :STR50
+     C+ AND IPTYPE = 'ISP'
+     C/END-EXEC
+     C*
+     C                     ENDSR
+     C*****************************************************************
+     C* END OF JOB ROUTINE
+     C*****************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR
+     C*****************************************************************

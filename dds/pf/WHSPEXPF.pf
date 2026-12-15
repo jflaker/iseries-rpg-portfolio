@@ -1,0 +1,44 @@
+      *PARMS SIZE(*NOMAX)
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WHSPEXPF                                  |*
+      *   DATE CREATED..:  2000-04-07                                |*
+      *   S. R. NUMBER..:  10175                                     |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  PICK EXCEPTION FILE                       |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-23                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R RWHSPEX
+     A*
+     A            PEWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            PECTN     R               REFFLD(NUMBERP090 JDAREF)
+     A                                      COLHDG('Carton')
+     A            PESTR     R               REFFLD(STRNUMP040 JDAREF)
+     A                                      COLHDG('Store')
+     A            PEDAT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Pick Exc Date')
+     A            PESHP     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Scan Date')
+     A            PERTL     R               REFFLD(NUMBERP092 JDAREF)
+     A                                      COLHDG('Extended Retail')
+     A            PECST     R               REFFLD(NUMBERP092 JDAREF)
+     A                                      COLHDG('Extended Cost')
+     A            PECOM     R               REFFLD(NUMBERS030 JDAREF)
+     A                                      COLHDG('Company')
+     A            PEUPL     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('HST' 'Upload' 'Date')

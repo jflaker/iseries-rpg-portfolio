@@ -1,0 +1,125 @@
+     F********************************************************************
+     F*  Program:       CHK FOR CREATION OF IP ADDRESSES FOR NEW STRS    |
+     F*  Name:          CHKSTRIP                                         |
+     F*  Application:                                                    |
+     F*  Written By:    JEFF FLAKER                                      |
+     F*  Date Written:  |06|01|2000|                                     |
+     F*  Program Type:                                                   |
+     F*  Frequency:                                                      |
+     F*  Description:                                                    |
+     F*                                                                  |
+     F*  Called By:                                                      |
+     F*  Calls To:                                                       |
+     F********************************************************************
+     FINPIPL  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FSTRIPPF IF  E           K        DISK
+     FIPSTRTPFIF  E           K        DISK                      A
+     C********************************************************************
+     C           *NAMVAR   DEFN NEWSTRCRT NEWCRT  20
+     C           *NAMVAR   DEFN NEWSTRIP  NEWIP   30
+     C           *NAMVAR   DEFN PRESTRCRT PRESTR  30
+     C********************************************************************
+     C*
+     C* MAIN LINE
+     C********************************************************************
+     C                     MOVE UDATE     SYSDAT  80
+     C*---------------------------------------------------------
+     C                     CALL 'DATCHG'
+     C                     PARM           SYSDAT
+     C                     PARM 'MDY'     INFMT   3
+     C                     PARM 'YMD'     OUTFMT  3
+     C                     PARM           SYSYMD  80
+     C*---------------------------------------------------------
+     C                     READ TBLSTR                   90
+     C*
+     C           *IN90     DOWEQ*OFF
+     C                     Z-ADDSTRNUM    STR5    50
+     C*
+     C           STSDAT    IFNE 0
+     C                     EXSR CHKDAT
+     C                     ENDIF
+     C*
+     C                     READ TBLSTR                   90
+     C                     ENDDO
+     C*
+     C                     EXSR ENDIT
+     C********************************************************************
+     C* CHECK IF STSDAT IS AFTER CURRENT DATE
+     C********************************************************************
+     C           CHKDAT    BEGSR
+     C*
+     C           STSDAT    IFGT SYSYMD
+     C           STRHDO    ANDEQ'S'
+     C                     EXSR INPCHK
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* CHECK IF STRNUM IS IN INPIPL
+     C********************************************************************
+     C*
+     C           INPCHK    BEGSR
+     C           STR5      CHAININPIPL               80
+     C           *IN80     IFEQ *ON
+     C                     EXSR DAYXX
+     C                     ENDIF
+     C                     ENDSR
+     C********************************************************************
+     C* CHECK IF OPEN DATE IS 30 DAYS OR LESS FROM TODAY
+     C*    ENTER NEW IP RANGE INTO STRIPPF
+     C*        AND IF IT'S LESS THAN 7(THIS WILL CHG) CREATE STORE
+     C********************************************************************
+     C           DAYXX     BEGSR
+     C*
+     C                     CALL 'DATE02'
+     C                     PARM SYSYMD    SYSY    80
+     C                     PARM           STSDAT
+     C                     PARM           DAYDIF  60
+     C                     PARM           MONTHS  40
+     C                     PARM           DAYS    60
+     C                     PARM 'YMD'     OUTFMT
+     C                     IN   *NAMVAR
+     C*
+     C           STR5      CHAINSTRIPPF              70
+     C           *IN70     IFEQ *ON                        *IN70
+     C*
+     C           DAYS      IFGT NEWIP
+     C           DAYS      ANDLTPRESTR
+     C           STR5      CHAINIPSTRTPF             71
+     C           *IN71     IFEQ *ON
+     C                     CLEARIPSTRTFM
+     C                     Z-ADDSTR5      ISSTR
+     C                     WRITEIPSTRTFM
+     C*
+     C                     CALL 'STRIPCLA'
+     C                     PARM           STR5
+     C                     PARM 'ADD'     P$TYP   7
+     C*
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           DAYS      IFLE NEWIP
+     C                     CALL 'STRIPCL2'
+     C                     PARM           STR5
+     C                     ENDIF
+     C*          -------------------------
+     C                     ELSE
+     C*
+     C           DAYS      IFLE NEWCRT
+     C           'CHGSTR'  CAT  'CLN'     CHGSTR  9
+     C                     CALL CHGSTR
+     C                     PARM 'A'       OPT     1
+     C                     PARM           STR5
+     C                     ENDIF
+     C*
+     C                     ENDIF                           END *IN70
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR

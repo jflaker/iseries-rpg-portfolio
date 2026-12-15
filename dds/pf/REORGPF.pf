@@ -1,0 +1,25 @@
+     A****************************************************************
+     A* -------------------------------------------------------- */
+     A*        DATE WRITTEN        :  |05|11|2001|               */
+     A*        WRITTEN BY          :  JEFF FLAKER                */
+     A*        PROGRAM FUNCTION    :  REORGANIZE A FILE          */
+     A*                                                          */
+     A*        INTERFACE SECTION:                                */
+     A*    REORGFILC   - DRIVER CL                               */
+     A*    REORGFILCA  - COMMAND CL                              */
+     A*    REORGFILE   - CMD                                     */
+     A*    REORGFILV   - VALIDITY CHECKER CL                     */
+     A*    REORGFILR   - READ FILES, PASS INFO TO COMMAND CL     */
+     A*    REORGPF     - KEEPING TRACK OF LF MEMBERS             */
+     A* -------------------------------------------------------- */
+     A****************************************************************
+     A          R REORGFM
+     A            LFMBR         10          TEXT('LOGICAL FILE MBR')
+     A            BOLIB         10          TEXT('BASED ON LIBRARY')
+     A            BOPF          10          TEXT('BASED ON PF')
+     A            BOMBR         10          TEXT('BASED ON MEMBER')
+     A*
+     A          K LFMBR
+     A          K BOLIB
+     A          K BOPF
+     A          K BOMBR

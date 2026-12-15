@@ -1,0 +1,247 @@
+     F* -------------------------------------------------------- */            |
+     F*        DATE WRITTEN        :  |05|11|2001|               */
+     F*        WRITTEN BY          :  JEFF FLAKER                */            |
+     F*        PROGRAM FUNCTION    :  REORGANIZE A FILE          */            |
+     F*                                                          */            |
+     F*        INTERFACE SECTION:                                */            |
+     F*    REORGFILC   - DRIVER CL                               */            |
+     F*    REORGFILCA  - COMMAND CL                              */            |
+     F*    REORGFILE   - CMD                                     */            |
+     F*    REORGFILV   - VALIDITY CHECKER CL                     */
+     F*    REORGFILR   - READ FILES, PASS INFO TO COMMAND CL     */
+     F*    REORGPF     - KEEPING TRACK OF LF MEMBERS             */
+     F*--------------------------------------------------------------*         |
+     FQADSPDBRIF  E                    DISK
+     FQAFDMBRLIF  E                    DISK
+     FQAFDMBR IF  E                    DISK                           UC
+     FREORGPF IF  E           K        DISK                      A
+     F*--------------------------------------------------------------*         |
+     C           *ENTRY    PLIST
+     C                     PARM           WHAT    3
+     C                     PARM           FILLIB 10
+     C                     PARM           FILNAM 10
+     C                     PARM           JOBLIB 10
+     C                     PARM           JOBFIL 10
+     C*--------------------------------------------------------------*         |
+     C           RGZKEY    KLIST
+     C                     KFLD           LFMBR
+     C                     KFLD           BOLIB
+     C                     KFLD           BOPF
+     C                     KFLD           BOMBR
+     C*--------------------------------------------------------------*         |
+     C*   MAIN LINE                                                  *         |
+     C*--------------------------------------------------------------*         |
+     C           WHAT      CASEQ'DBJ'     FDJOIN
+     C           WHAT      CASEQ'LDB'     PFMDBR
+     C           WHAT      CASEQ'ADD'     ADDLFM
+     C           WHAT      CASEQ'RMV'     RMVMBR
+     C           WHAT      CASEQ'ORG'     ORGPFM
+     C           WHAT      CASEQ'LFM'     GETLFM
+     C                     ENDCS
+     C*--------------------------------------------------------------*         |
+     C*   REMOVE LOGICAL FILE MEMBERS                                *         |
+     C*--------------------------------------------------------------*         |
+     C           RMVMBR    BEGSR
+     C                     READ QADSPDBR                 LR
+     C           *INLR     DOWEQ*OFF
+     C           WHREFI    IFNE *BLANKS
+     C           WHRELI    ANDNE*BLANKS
+     C           'REORG'   CAT  'FILCA'   PGM    10
+     C                     CALL PGM
+     C                     PARM 'RMV'     WHAT
+     C                     PARM *BLANKS   FILE   10
+     C                     PARM *BLANKS   LIB    10
+     C                     PARM *BLANKS   MBR    10
+     C                     PARM           WHREFI
+     C                     PARM           WHRELI
+     C                     PARM *BLANKS   LMBR   10
+     C                     PARM           JOBLIB
+     C                     PARM           JOBFIL
+     C                     ENDIF
+     C                     READ QADSPDBR                 LR
+     C                     ENDDO
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |
+     C*   PUT LF MEMBERLIST TO FILE                                  *         |
+     C*--------------------------------------------------------------*         |
+     C           GETLFM    BEGSR
+     C                     READ QADSPDBR                 LR
+     C*
+     C           *INLR     DOWEQ*OFF
+     C           WHREFI    IFNE *BLANKS
+     C           WHRELI    ANDNE*BLANKS
+     C           WHREMB    ANDNE*BLANKS
+     C           'REORG'   CAT  'FILCA'   PGM    10
+     C                     CALL PGM
+     C                     PARM 'LFM'     WHAT
+     C                     PARM *BLANKS   WHRFI
+     C                     PARM *BLANKS   WHRLI
+     C                     PARM *BLANKS   WHRMB
+     C                     PARM           WHREFI
+     C                     PARM           WHRELI
+     C                     PARM           WHREMB
+     C                     PARM           JOBLIB
+     C                     PARM           FILNAM
+     C                     ENDIF
+     C                     READ QADSPDBR                 LR
+     C                     ENDDO
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |
+     C*   REORGANIZE PHYSICAL FILE MEMBER                            *         |
+     C*--------------------------------------------------------------*         |
+     C           ORGPFM    BEGSR
+     C                     READ QAFDMBRL                 LR
+     C           *INLR     DOWEQ*OFF
+     C           MLFTYP    IFEQ 'P'
+     C           'REORG'   CAT  'FILCA'   PGM    10
+     C                     CALL PGM
+     C                     PARM 'ORG'     WHAT
+     C                     PARM           MLFILE
+     C                     PARM           MLLIB
+     C                     PARM           MLNAME
+     C                     PARM *BLANKS   LF     10
+     C                     PARM *BLANKS   LLIB   10
+     C                     PARM *BLANKS   LMBR   10
+     C                     PARM           JOBLIB
+     C                     PARM           JOBFIL
+     C                     ENDIF
+     C                     READ QAFDMBRL                 LR
+     C                     ENDDO
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |
+     C*     ADD LOGICAL FILE MEMBERS BACK                            *         |
+     C*--------------------------------------------------------------*         |
+     C           ADDLFM    BEGSR
+     C                     READ QADSPDBR                 LR
+     C           *INLR     DOWEQ*OFF
+     C*
+     C           WHJREF    IFGT 0
+     C           WHTYPE    ANDEQ'D'
+     C                     EXSR ADDJFM
+     C                     ENDIF
+     C*
+     C           WHREFI    IFNE *BLANKS
+     C           WHRELI    ANDNE*BLANKS
+     C           WHREMB    ANDNE*BLANKS
+     C           WHJREF    ANDEQ0
+     C           WHTYPE    ANDEQ'D'
+     C           'REORG'   CAT  'FILCA'   PGM    10
+     C                     CALL PGM
+     C                     PARM 'ADD'     WHAT
+     C                     PARM           WHRFI
+     C                     PARM           WHRLI
+     C                     PARM           WHRMB
+     C                     PARM           WHREFI
+     C                     PARM           WHRELI
+     C                     PARM           WHREMB
+     C                     PARM           JOBLIB
+     C                     PARM           JOBFIL
+     C                     ENDIF
+     C                     READ QADSPDBR                 LR
+     C                     ENDDO
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |
+     C*   GET DBR FROM THE PF MEMBERS                                *         |
+     C*--------------------------------------------------------------*         |
+     C           PFMDBR    BEGSR
+     C                     READ QAFDMBRL                 LR
+     C           *INLR     DOWEQ*OFF
+     C           MLFTYP    IFEQ 'P'
+     C           'REORG'   CAT  'FILCA'   PGM    10
+     C                     CALL PGM
+     C                     PARM 'LDB'     WHAT
+     C                     PARM           MLFILE
+     C                     PARM           MLLIB
+     C                     PARM           MLNAME
+     C                     PARM *BLANKS   LFIL   10
+     C                     PARM *BLANKS   LLIB   10
+     C                     PARM *BLANKS   LMBR   10
+     C                     PARM           JOBLIB
+     C                     PARM           JOBFIL
+     C                     ENDIF
+     C                     READ QAFDMBRL                 LR
+     C                     ENDDO
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |
+     C*  IF JOIN IS FOUND LIST FDMBR                                 *         |
+     C*--------------------------------------------------------------*         |
+     C           FDJOIN    BEGSR
+     C                     READ QADSPDBR                 LR
+     C           *INLR     DOWEQ*OFF
+     C           WHJREF    IFGT 0
+     C           WHTYPE    ANDEQ'D'
+     C           'REORG'   CAT  'FILCA'   PGM
+     C                     CALL PGM
+     C                     PARM 'DBJ'     WHAT
+     C                     PARM           WHRFI
+     C                     PARM           WHRLI
+     C                     PARM           WHRMB
+     C                     PARM           WHREFI
+     C                     PARM           WHRELI
+     C                     PARM           WHREMB
+     C                     PARM           JOBLIB
+     C                     PARM           JOBFIL
+     C                     ENDIF
+     C                     READ QADSPDBR                 LR
+     C                     ENDDO
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |
+     C*  ADD BACK LFM ON  JOINED LOGICALS                            *         |
+     C*--------------------------------------------------------------*         |
+     C           ADDJFM    BEGSR
+     C                     SETOF                     50
+     C                     MOVE *BLANKS   CMD   256
+     C*
+     C                     OPEN QAFDMBR
+     C                     READ QAFDMBR                  99
+     C*
+     C                     MOVEL'ADDLFM ' CMD       P
+     C                     CAT  ' FILE(':0CMD
+     C                     CAT  WHRELI:0  CMD
+     C                     CAT  '/':0     CMD
+     C                     CAT  WHREFI:0  CMD
+     C                     CAT  ') MBR(':0CMD
+     C                     CAT  WHREMB:0  CMD
+     C                     CAT  ') DTAM':0CMD
+     C                     CAT  'BRS':0   CMD
+     C*
+     C           *IN99     DOWEQ*OFF
+     C*
+     C           MBNAME    IFEQ WHREMB
+     C                     MOVE WHREMB    LFMBR
+     C                     MOVE MBBOL     BOLIB
+     C                     MOVE MBBOF     BOPF
+     C                     MOVE MBBOM     BOMBR
+     C*
+     C           RGZKEY    CHAINREORGPF              90
+     C           *IN90     IFEQ *ON
+     C                     WRITEREORGFM
+     C*
+     C           *IN50     IFEQ *OFF
+     C                     CAT  '((':0    CMD
+     C                     ELSE
+     C                     CAT  '(':1     CMD
+     C                     ENDIF
+     C                     SETON                     50
+     C*
+     C                     CAT  MBBOL:0   CMD
+     C                     CAT  '/':0     CMD
+     C                     CAT  MBBOF:0   CMD
+     C                     CAT  ' (':0    CMD
+     C                     CAT  MBBOM:0   CMD
+     C                     CAT  ')) ':0   CMD
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C                     READ QAFDMBR                  99
+     C                     ENDDO
+     C*
+     C                     CAT  ') ':0    CMD
+     C           *IN50     IFEQ *ON
+     C                     CALL 'QCMDEXC'
+     C                     PARM           CMD
+     C                     PARM 256       LEN    155
+     C                     ENDIF
+     C                     CLOSEQAFDMBR
+     C                     ENDSR
+     C*--------------------------------------------------------------*         |

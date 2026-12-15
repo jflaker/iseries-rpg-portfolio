@@ -1,0 +1,941 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RF0904P                                   |*
+      *   DATE CREATED..:  1999-02-25                                |*
+      *   S. R. NUMBER..:  8305                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  CROSS DOCKING PROGRAM USING POMDSQ        |*
+      *                                                               *
+      *****************************************************************
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *****************************************************************
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-10                                 |*
+      *   S. R. NUMBER..: 8668                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: RE-COMPILE DUE TO CHANGE IN LANSTRPF &     |*
+      *                   RFSHIPPF - LENGTH OF LANE FIELD CHANGED    |*
+      *                                                               *
+      *   DATE MODIFIED.: 1999-07-06                                 |*
+      *   S. R. NUMBER..: 8850                                       |*
+      *   CHANGED BY....: EXG                                        |*
+      *   DESCRIPTION...: CHANGED PORQTY TO POCQTY AND               |*
+      *                           POCQTY TO PORQTY                   |*
+      *
+      *   DATE MODIFIED.: 2002-04-04
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-13
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: LXS
+      *   DESCRIPTION...: STORE NUMBER EXPANSION - FILE WHSSTR. CHANGED
+      *                   CHAIN BY BACK TO TSTOR.
+      *                                                               *
+      *   DATE MODIFIED.: 2004-01-26
+      *   S. R. NUMBER..: UPC Expansion
+      *   CHANGED BY....: LXS
+      *   DESCRIPTION...: adjusted size of XXUPC to length 15.
+      *
+      *   DATE MODIFIED.: 2005-01-20                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: 1) ADDED FILE: WHSCTHL1 AND WHSCTDL1        *
+      *                                                               *
+      *   DATE MODIFIED.: 2005-02-09                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: 1) FIELD SIZE CHANGE: 9 TO 16 BYTES        |*
+      *                      ASNDETPF/ASBCH                          |*
+      *                      CTNHSTPF/CHBCH                          |*
+      *                      TRFHDRPF/TRFBCH                         |*
+      *                                                              |*
+      *   DATE MODIFIED.: 2005-02-21                                 |*
+      *   S. R. NUMBER..: SPOKEJDA                                   |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: 1) TRFREF EXPAND SIZE: 8 TO 10 BYTES       |*
+      *                                                               *
+      *   DATE MODIFIED.: 2005-05-24                                 |*
+      *   S. R. NUMBER..: BW050523B                                  |*
+      *   CHANGED BY....: *REDACTED*                                     |*
+      *   DESCRIPTION...: 1) ADDED FIELDS IN ASNDETPF                |*
+      *                   2) RECOMPILE ONLY                          |*
+      *                                                              |*
+      *   DATE MODIFIED.:  2005-06-03                                |*
+      *   S. R. NUMBER..:  BW050603                                  |*
+      *   PROGRAMMER....:  *REDACTED*                                  |*
+      *   DESCRIPTION...:  1) POPULATED THSCNM WITH QPROG            |*
+      *****************************************************************
+     FWHSUPC  IF  E           K        DISK
+     FINVMST  IF  E           K        DISK
+     FTBLCAR  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FWHSDFT  IF  E           K        DISK
+     FWHSSTR  IF  E           K        DISK
+     FWHSSTRL1IF  E           K        DISK
+     F            RWHSSTR                           KRENAMEBYSVC
+     FOPTIONS IF  E           K        DISK                           UC
+     F*LANSTRL2IF  E           K        DISK
+     F*USRCTNPFIF  E           K        DISK
+     FASNDETLAUF  E           K        DISK
+     FPOMDSQL5UF  E           K        DISK
+     FTRFHDR  IF  E           K        DISK                      A
+SPK  FWHSCTHL1UF  E           K        DISK                      A             |
+SPK  FWHSCTDL1UF  E           K        DISK                      A             |
+SPK  FINVMST2 IF  E           K        DISK                                    |
+     FTRFDTL  O   E                    DISK
+     FRFSHIPPFO   E                    DISK
+     FCTNHSTL2IF  E           K        DISK                      A
+     E                    CL       9999  1               CLOSED
+     IRINVMST
+     I              ICUBE                           CUBEX
+     I              ISTDPK                          MSTPAK
+     IRTBLSTR
+     I              STRNUM                          STR
+     IRWHSSTR
+STONEI              WSSTR                           STR4
+     IBYSVC
+STONEI              WSSTR                           STR4
+     IRPOMDSQ
+     I              STRWHS                          WAREHS
+      *                                                                        |
+     I            DS
+     I                                        1   5 DOLL
+     I                                        1   1 DOL1
+     I                                        2   2 DOL2
+     I                                        3   3 DOL3
+     I                                        4   4 DOL4
+     I                                        5   5 DOL5
+     I            DS
+     I                                        1   7 QTY7
+     I                                        1   1 QQTY1
+     I                                        2   2 QQTY2
+     I                                        3   3 QQTY3
+     I                                        4   4 QQTY4
+     I                                        5   5 QQTY5
+     I                                        6   6 QQTY6
+     I                                        7   7 QQTY7
+     I            DS
+     I                                        1   80YYMMDD
+     I                                        1   4 MMDD
+     I                                        5   8 YYYY
+     I            DS                                                           |
+     I                                        1  15 IMLAB1                     |
+     I                                        1  10 ISIZE                      |
+     I                                        1   8 SIZE                       |
+     I            DS                                                           |
+     I                                        1  15 IMLAB2                     |
+     I                                        1  10 ICOLR                      |
+     I                                        1   8 COLR                       |
+     I            DS
+     I                                        1  30 IDESCR
+     I                                        1  23 DESCR
+     I            DS
+     I                                        1  30 STADD3
+     I                                        1  12 ZCITY
+     I                                       22  23 ZSTAT
+     I            DS
+     I                                        1   9 STZIP
+     I                                        1   5 ZIPCD
+     I*           DS                                                           |
+     I*                                       FROM SLOT LOCATION               |
+     I*                                       1   8 WHRSLT                     |
+     I*                                       1   2 WLFS01                     |
+     I*                                       3   4 WLFS02                     |
+     I*                                       5   6 WLFS03                     |
+     I*                                       7   8 WLFS04                     |
+     IUCC128      DS                                                           |
+     I I            004000                    1   60FRST7                      |
+     I                                        7  100TSTOR                      |
+     I                                       11  190CART#                      |
+     ILBLDTL    EIDSZEBSHPLBL
+     I*             ZBLANE                          ZLANE
+     I           SDS
+     I                                     *PROGRAM QPROG
+     I                                     *PARMS   QPARM
+     I                                      254 263 QUSER
+     I                                      244 253 QWSID
+     I              'LNT#'                C         *COMPANY*                     |
+     I              'A-Edit P-P'          C         AMSG                       |
+     I              'N-Rcpt P-P'          C         NMSG                       |
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- MAINLINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *ENTRY    PLIST
+     C                     PARM           WHS
+     C                     PARM           SKU
+     C                     PARM           UPC
+     C                     PARM           CPK     50
+     C                     PARM           POTYP
+     C                     PARM           PONUM
+     C                     PARM           CARTON
+     C                     PARM           ASN
+     C                     PARM           BOL
+     C                     PARM           VND
+     C                     PARM           BAR
+     C                     PARM           LORF    1
+     C                     PARM           DIDIT   1
+     C                     PARM           INSTR   40
+     C*
+     C                     MOVE 'N'       DIDIT
+     C*
+     C           WHS       CASEQ0         ENDPGM
+     C                     ENDCS
+     C*
+     C                     Z-ADDUPC       XXUPC
+     C                     Z-ADDUPC       ASNUPC
+     C*
+     C* MAKE SURE WHSUPC RECORD EXISTS
+     C*
+     C           ASN       IFNE *BLANKS
+     C           UPCKEY    CHAINRWHSUPC              49
+     C           *IN49     CASEQ'1'       GETPAK
+     C           CPK       CASNEISTDPK    GETPAK
+     C                     ENDCS
+     C                     ENDIF
+     C*
+     C*- IF CASEPACK IS PASSED IN AS ZERO TRY TO FIGURE OUT
+     C*
+     C           CPK       IFEQ 0
+     C           UPCKEY    CHAINRWHSUPC              49
+     C           *IN49     IFEQ '0'
+     C                     Z-ADDISTDPK    CPK
+     C                     ELSE
+     C           SKU       CHAINRINVMST              49
+     C           *IN49     IFEQ '0'
+     C                     Z-ADDMSTPAK    CPK
+     C                     ENDIF
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           DSQKEY    CHAINRPOMDSQ              21
+     C           *IN21     DOWEQ'0'
+     C*
+     C           POLOC     SETLLRWHSDFT                  49
+     C           *IN49     IFEQ '0'
+     C*
+     C           CL,POLOC  IFNE 'X'
+     C*
+     C           PODQTY    SUB  PORQTY    DSTQTY
+     C           DSTQTY    IFGT 0
+     C                     EXSR CDFULL
+     C                     MOVE 'Y'       DIDIT
+     C                     LEAVE
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C           DSQKEY    READERPOMDSQ                  21
+     C                     ENDDO
+     C*
+     C                     RETRN
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- GET STANDARD PACK
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           GETPAK    BEGSR
+     C*
+     C                     Z-ADDUPC       XXUPC
+     C                     Z-ADDSKU       XXSKU
+     C                     Z-ADDCPK       XXQTY
+     C                     Z-ADD1         XXINN
+     C*
+     C                     CALL 'WH4206'
+     C                     PARM           INSTR
+upcexC*****                PARM           XXUPC  130
+upcexC                     PARM           XXUPC  150
+     C                     PARM           XXSKU   60
+     C                     PARM           XXQTY   50
+     C                     PARM           XXINN   50
+     C*
+     C                     Z-ADDXXUPC     UPC
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CROSS DOCK FULL CARTON AND PRINT A LABEL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CDFULL    BEGSR
+     C*
+     C                     ADD  CPK       PORQTY
+     C                     EXSR PNEED
+     C                     EXCPTOUTDSQ
+     C*
+     C                     CALL 'RF0905'
+     C                     PARM 'N'       CANSL
+     C                     PARM 'C'       COP     1
+     C                     PARM '7'       TYP     1
+     C                     PARM 0         CARTON  90
+     C*
+     C                     EXSR THDR
+     C                     EXSR SHIPL
+     C*-                                                                       |
+     C*- WRITE WHSCTD-CARTON DETAIL                                            |
+     C                     EXSR WRTCTD                                         |
+     C*- WRITE WHSCTH-CARTON HEADER                                            |
+     C                     EXSR WRTCTH                                         |
+     C*-                                                                       |
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- PRINT CROSS DOCK LABEL
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           SHIPL     BEGSR
+     C*
+     C           STRWHS    CHAINRTBLSTR              49
+     C*                    MOVELSTADD1    ZBLIN1
+     C*          ZCITY     CAT  ZSTAT:1   ZBLIN2    P
+     C*                    CAT  ZIPCD:1   ZBLIN2
+     C*
+     C                     Z-ADDPOLOC     TSTOR
+     C                     Z-ADDCARTON    CART#
+     C*                                                                        |
+     C                     CALL 'MOD10BCR'                                     |
+     C                     PARM           UCC128                               |
+     C                     PARM *ZEROS    UCCCHK 20                            |
+     C*
+     C*                    CLEARUFLAG
+     C*                    CLEARDESC2
+     C*          ASN       IFEQ *BLANKS
+     C*                    MOVE POTYP     FIRST1
+     C*                    MOVE PONUM     NEXT6
+     C*                    ENDIF
+     C*                    MOVE CART#     CTN     9
+     C*                    CALL 'WH0555'
+     C*                    PARM           CTN
+     C*                    PARM           UFLAG   1
+     C*                    PARM           DESC2  14
+     C*
+     C           ASN       IFEQ *BLANKS
+     C                     MOVE POTYP     PPOT
+     C                     MOVE PONUM     PPON
+     C                     ENDIF
+     C                     CLEARZBBX1
+     C                     CLEARZBBX3
+     C                     CLEARZBBX5
+     C                     MOVE CART#     PCTN
+     C           CART#     IFGT 0
+     C                     CALL 'WH0575'
+     C                     PARM           PPOT    1
+     C                     PARM           PPON    6
+     C                     PARM           PCTN    9
+     C                     PARM           ZBBX1
+     C                     PARM           ZBBX3
+     C                     PARM           ZBBX5
+     C                     ENDIF
+      *
+     C*
+     C*                    MOVE REGOUT    ZBMREG                               |
+     C*                    MOVE CMPOUT    ZBMCMP                               |
+     C                     EXSR RTLSR
+     C                     MOVELICASHR    ZBDSC     P                          |
+     C                     CAT  ISIZE:1   ZBDSC                                |
+     C                     CAT  ICOLR:1   ZBDSC                                |
+      *                                                                        |
+     C                     CALL 'WH0577'
+     C                     PARM           ZBDSC
+     C*                                                                        |
+     C*          DESC2     IFNE *BLANKS
+     C*                    MOVE DESC2     ZBDESC
+     C*                    ENDIF
+     C*                                                                        |
+     C*                    MOVE WLFS01    ZBFS01
+     C*                    MOVE WLFS02    ZBFS02
+     C*                    MOVE WLFS03    ZBFS03
+     C*                    MOVE WLFS04    ZBFS04
+     C*
+     C*                    SUBSTUCCCHK:1  ZDUPC1  2                            |
+     C*                    SUBSTUCCCHK:3  ZDUPC2  1                            |
+     C*                    SUBSTUCCCHK:4  ZDUPC3  7                            |
+     C*                    SUBSTUCCCHK:11 ZDUPC4  9                            |
+     C*                    SUBSTUCCCHK:20 ZDUPC5  1                            |
+     C                     MOVELUCCCHK    ZBBAR                                |
+     C*                                                                        |
+     C           STRKEY    CHAINRWHSSTR              49                        |
+     C           *IN49     IFEQ '0'
+     C           WSAD1     ANDNE*BLANKS
+     C                     MOVE WSNAM     STRNAM
+     C                     MOVE WSAD1     STADD1
+     C                     MOVE WSAD2     STADD2
+     C                     MOVE WSAD3     STADD3
+     C                     MOVE WSZIP     STZIP
+     C                     ELSE
+STONEC           TSTOR     CHAINRTBLSTR              49                        |
+     C                     ENDIF
+     C*                                                                        |
+     C                     CLEARZBSTR
+     C                     MOVEL*COMPANY*    ZBSTR     P                          |
+     C                     MOVELTSTOR     @4      4        WAS MOVEL
+     C                     CAT  @4:0      ZBSTR
+     C                     MOVELSTADD1    ZBAD1     P                          |
+     C                     MOVELSTADD2    ZBAD2     P                          |
+     C                     MOVELSTADD3    ZBAD3     P                          |
+     C*                    MOVE STZIP     ZBTZIP
+     C                     CAT  ZIPCD:1   ZBAD3
+     C*                                                                        |
+     C*                    MOVE ZIPCD     ZBZPBC                               |
+     C*                    MOVEL'420'     ZBZPBC                               |
+     C*                                                                        |
+     C*                    MOVE TSTOR     KCARID           WAS MOVEL           |
+     C           KCARID    CHAINRTBLCAR              49                        |
+     C*          *IN49     IFEQ '0'                                            |
+     C*                    MOVELCARNAM    ZBCARN    P                          |
+     C*                    MOVELCARAD1    ZBCAD1    P                          |
+     C*                    MOVELCARAD2    ZBCAD2    P                          |
+     C*                    CAT  CARAD3:1  ZBCAD2    P                          |
+     C*                    MOVELCARZIP    ZBCZIP    P                          |
+     C*                    ELSE                                                |
+     C*                    MOVELDCARNM    ZBCARN    P                          |
+     C*                    MOVELDCARA1    ZBCAD1    P                          |
+     C*                    MOVELDCARA2    ZBCAD2    P                          |
+     C*                    CAT  DCARA3:1  ZBCAD2    P                          |
+     C*                    MOVELDCARZP    ZBCZIP    P                          |
+     C*                    END                                                 |
+     C*                                                                        |
+6553 C                     CLEARZBBX2
+     C                     MOVE WHS       INLOC4  4
+     C                     MOVE TSTOR     OUTSTR  4
+     C                     CALL 'GETLAN'
+     C                     PARM           INLOC4
+     C                     PARM           OUTSTR
+     C                     PARM           ZBBX2
+      *
+     C*                    MOVE STRWHS    ZBWHS                                |
+     C*                                                                        |
+     C*                    MOVE XXUPC     ZBBX8                                |
+     C                     MOVE XXUPC     ZBBX8S                               |
+     C*          UFLAG     IFNE ' '
+     C*                    MOVELUFLAG     ZBUPC#
+     C*                    ENDIF
+     C*
+     C*                    MOVE IDEPT     ZBDEPT    P                          |
+      *                                                                        |
+     C                     MOVE IDEPT     WRK3    3
+     C           'DEPT:'   CAT  WRK3:1    ZBBX7     P
+      *                                                                        |
+     C*                    CLEARZBMOVE                                         |
+     C*                    CLEARZBMVSQ                                         |
+     C*                    MOVEL'*X-DOCK*'ZBSCNM                               |
+     C*          QUSER     CHAINRUSRCTN              49
+     C*          *IN49     IFEQ '0'
+     C*                    Z-ADDUCART     ZBCYCL
+     C*                    ELSE
+     C*                    CLEARZBCYCL                                         |
+     C*                    END
+     C*                    Z-ADDCPK       ZBMVQR                               |
+     C                     Z-ADDCPK       WORK70  70                           |
+     C                     EXSR QTYSR
+     C*
+     C*                    Z-ADD0         ZBCYCL                               |
+     C*                    MOVE *MONTH    AL4     4
+     C*                    MOVEL*DAY      AL4
+     C*                    MOVELAL4       ZBCYCL
+     C*
+     C                     MOVE *MONTH    ZBDMM
+     C                     MOVEL*DAY      ZBDDD
+     C*
+     C           ASN       IFEQ *BLANKS
+     C*
+     C           LORF      IFEQ 'L'
+     C                     CALL 'ZEB41024'
+     C                     PARM 'SHPDTL'  LBLNAM  8
+     C                     PARM 1         ACROSS  20
+     C                     PARM           LBLDEV 10
+     C                     PARM 1         LBLQTY  40
+     C                     PARM 'D'       DEMAND  1
+     C                     PARM           LBLDTL
+     C                     PARM 1         PERSET  40
+     C                     ELSE
+     C                     MOVE QUSER     EXUSR
+     C                     MOVE QWSID     EXWKS
+     C                     TIME           TIMSTP 140
+     C                     MOVELTIMSTP    EXTIM
+     C                     MOVE TIMSTP    YYMMDD
+     C           YYYY      CAT  MMDD:0    WRK8    8
+     C                     MOVE WRK8      EXDAT
+     C*                    MOVELZLANE     ZBLANE
+     C                     WRITERRFSHIP
+     C                     END
+      *
+     C                     ELSE
+      *
+     C           ASNKEY    CHAINRASNDET              49
+     C*                                                                        |
+     C                     MOVE UCCCHK    ASLBR
+     C                     Z-ADDCARTON    ASCTN
+     C                     Z-ADDCNLDAT    ASCDT
+SPKBWC                     MOVELTRFBCH    ASBCH
+     C                     Z-ADDTRFTLC    ASSTR
+     C                     Z-ADDXXUPC     ASUPC
+     C                     MOVEL'*X-DOCK*'ASSCH                                |
+     C                     Z-ADDREGOUT    ASREG
+     C                     Z-ADDCMPOUT    ASCMP
+     C                     Z-ADDSTRWHS    ASSWH
+     C                     MOVE 'Y'       ASAPF
+     C                     EXCPTDTL1
+     C                     END
+     C*                                                                        |
+     C                     ENDSR
+      * ***************************************************************
+      * FORMAT RETAIL
+      * ***************************************************************
+     C           RTLSR     BEGSR
+      *
+     C                     MOVE REGOUT    CENT    2
+     C                     MOVELREGOUT    DOLL    5
+      *
+     C                     SELEC
+     C           DOL1      WHNE '0'                                            |
+     C           '$'       CAT  DOLL:0    ZBBX6     P
+     C                     CAT  '.':0     ZBBX6
+     C                     CAT  CENT:0    ZBBX6
+     C           DOL2      WHNE '0'                                            |
+     C                     MOVE DOLL      DLL4    4
+     C           '$'       CAT  DLL4:0    ZBBX6     P
+     C                     CAT  '.':0     ZBBX6
+     C                     CAT  CENT:0    ZBBX6
+     C           DOL3      WHNE '0'                                            |
+     C                     MOVE DOLL      DLL3    3
+     C           '$'       CAT  DLL3:0    ZBBX6     P
+     C                     CAT  '.':0     ZBBX6
+     C                     CAT  CENT:0    ZBBX6
+     C           DOL4      WHNE '0'                                            |
+     C                     MOVE DOLL      DLL2    2
+     C           '$'       CAT  DLL2:0    ZBBX6     P
+     C                     CAT  '.':0     ZBBX6
+     C                     CAT  CENT:0    ZBBX6
+     C                     OTHER                                               |
+     C                     MOVE DOLL      DLL1    1
+     C           '$'       CAT  DLL1:0    ZBBX6     P
+     C                     CAT  '.':0     ZBBX6
+     C                     CAT  CENT:0    ZBBX6
+     C                     ENDSL
+      *
+     C                     ENDSR
+      * ***************************************************************
+      * FORMAT QUANTITY
+      * ***************************************************************
+     C           QTYSR     BEGSR
+      *
+     C                     MOVE WORK70    QTY7    7
+      *
+     C                     SELEC
+     C           QQTY1     WHNE '0'                                            |
+     C           'Qty'     CAT  QTY7:0    ZBBX4     P
+     C           QQTY2     WHNE '0'                                            |
+     C                     MOVE QTY7      QTY6    6
+     C           'Qty:'    CAT  QTY6:0    ZBBX4     P
+     C           QQTY3     WHNE '0'                                            |
+     C                     MOVE QTY7      QTY5    5
+     C           'Qty:'    CAT  QTY5:1    ZBBX4     P
+     C           QQTY4     WHNE '0'                                            |
+     C                     MOVE QTY7      QTY4    4
+     C           'Qty:'    CAT  QTY4:1    ZBBX4     P
+     C           QQTY5     WHNE '0'                                            |
+     C                     MOVE QTY7      QTY3    3
+     C           'Qty:'    CAT  QTY3:1    ZBBX4     P
+     C           QQTY6     WHNE '0'                                            |
+     C                     MOVE QTY7      QTY2    2
+     C           'Qty:'    CAT  QTY2:1    ZBBX4     P
+     C                     OTHER                                               |
+     C                     MOVE QTY7      QTY1    1
+     C           'Qty:'    CAT  QTY1:1    ZBBX4     P
+     C                     ENDSL
+      *
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- CALCULATE PERCENT OF NEED
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           PNEED     BEGSR
+     C*
+     C           POCQTY    IFLE 0
+     C                     Z-ADD99.999    PCTNED
+     C                     ELSE
+     C           PODQTY    SUB  PORQTY    DSTQTY
+     C           DSTQTY    DIV  POCQTY    WRK95   95H
+     C           WRK95     IFLE 0
+     C           WRK95     ORGT .999
+     C                     Z-ADD99.999    PCTNED
+     C                     ELSE
+     C           WRK95     MULT 100       PCTNED
+     C                     ENDIF
+     C                     ENDIF
+     C*
+     C                     ENDSR
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+      *--- WRITE CTNHSTPF RECORDS
+      *=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           CTNHST    BEGSR
+      *
+     C           ASN       IFEQ *BLANKS
+     C                     MOVE 'N'       CHNOA
+     C                     MOVELNMSG      CHACT
+     C                     ELSE
+     C                     MOVE 'A'       CHNOA
+     C                     MOVELAMSG      CHACT
+     C                     ENDIF
+      *
+     C           CHSKEY    SETLLRCTNHST                  49
+     C           *IN49     IFEQ '0'
+      *
+     C                     MOVE *BLANKS   CHMST
+     C                     MOVELTRFBCH    CHBCH
+     C                     Z-ADDTRFFLC    CHFLC
+     C                     Z-ADDTRFTLC    CHTLC
+     C                     Z-ADDTRCART    CHCTN
+     C                     MOVE TRFSTS    CHSTS
+     C                     Z-ADDTODAY     CHSDT
+     C                     MOVE POTYP     CHPOT
+     C                     Z-ADDPONUM     CHPON
+     C                     TIME           CHSTM
+      *
+     C                     WRITERCTNHST
+     C                     ENDIF
+      *
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE TRFDTL RECORDS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           TDTL      BEGSR
+     C*                                                                        |
+     C                     Z-ADDPOLOC     TSTOR
+     C                     Z-ADDCARTON    CART#
+     C                     CALL 'MOD10BCR'                                     |
+     C                     PARM           UCC128                               |
+     C                     PARM           TRFLBR                               |
+     C*
+     C           SKU       CHAINRINVMST              49
+     C*
+     C                     MOVE '1'       TRFTYP
+     C                     MOVE PTYREG    TRFPTY
+     C   68                Z-ADDWAREHS    TRFFLC
+     C  N68                Z-ADDSTRWHS    TRFFLC
+     C                     Z-ADDPOLOC     TRFTLC
+     C                     Z-ADDSKU       INUMBR
+     C                     Z-ADDXXUPC     TRFUPC
+     C*
+     C                     Z-ADDPOLOC     STR40   40
+     C                     CALL 'PRC003C'
+     C                     PARM           SKU
+     C                     PARM           STR40
+     C                     PARM 0         POSOUT  72
+     C                     PARM 0         REGOUT  72
+     C                     PARM 0         CMPOUT  72
+     C                     Z-ADDREGOUT    TRFROU
+     C*
+     C                     CALL 'GETCST'
+     C                     PARM           SKU
+     C                     PARM           STR40
+     C                     PARM 0         CSTFLD 114
+     C                     Z-ADDCSTFLD    TRFCST    H
+     C*
+     C                     MOVE 'R'       TRFSTS
+     C                     Z-ADDCPK       ICUBE
+     C                     Z-ADDCPK       TRFREQ
+     C                     Z-ADDCPK       TRFALC
+     C                     Z-ADDCARTON    TRCART
+     C                     MOVE PONUM     XXNUM   6
+     C           POTYP     CAT  XXNUM:1   TRFREF    P
+     C                     MOVE 'POMDSQ  'TRREF
+     C*
+     C                     CLEARWHSSLT
+     C           STRWHS    CHAINRWHSDFT              49
+     C                     MOVE WHSSLT    TRFRLC
+     C*
+     C           ASN       IFEQ *BLANKS
+     C                     Z-ADDWHS       TRFDST
+     C                     ENDIF
+     C*
+705  C                     Z-ADDTODAY     TCRTDT
+     C                     MOVELQPROG     TRFPGM    P
+     C                     WRITERTRFDTL
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- WRITE TRFHDR RECORDS
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           THDR      BEGSR
+     C*
+     C           NEWKEY    SETLLBYSVC                    68
+     C*
+     C                     CLEARSTRWHS
+     C           POLOC     CHAINRTBLSTR              49
+     C*
+     C                     Z-ADDPOLOC     BCHNO   80
+     C   68                MOVELWAREHS    BCHNO
+     C  N68                MOVELSTRWHS    BCHNO
+SPKBWC                     MOVEL'C'       TRFBC9  9
+SPKBWC                     MOVE BCHNO     TRFBC9
+SPKBWC                     MOVELTRFBC9    TRFBCH
+     C           TRFBCH    SETLLRTRFHDR                  49
+     C           *IN49     IFEQ *OFF
+      *****--------------*****
+      ***  TRANSFER TYPE   ***
+      * TRFTYP = '1' IS 'SS' *
+      * TRFTYP = '2' IS 'SW' *
+      * TRFTYP = '3' IS 'WW' *
+      * TRFTYP = '4' IS 'WS' *
+      *****--------------*****
+     C                     MOVE 'R'       TRFSTS
+     C                     MOVE '4'       TRFTYP
+     C                     MOVE PTYREG    TRFPTY
+     C   68                Z-ADDWAREHS    TRFFLC
+     C  N68                Z-ADDSTRWHS    TRFFLC
+     C                     Z-ADDPOLOC     TRFTLC
+     C                     Z-ADDTODAY     TRFIDT
+     C                     MOVEL'CROSDOCK'TRFREF    P
+     C                     MOVE 'S'       TRINIT
+     C                     MOVE 'N'       TRFPYN
+SPK  C                     MOVELQPROG     THSCNM
+     C                     WRITERTRFHDR
+     C                     ENDIF
+     C*
+     C                     EXSR TDTL
+     C                     EXSR CTNHST
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-        |
+     C*---       WRTCTD    SUBROUTINE TO WRITE SPOKE DETAIL CARTON             |
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-        |
+     C           WRTCTD    BEGSR                                               |
+     C*                                                                        |
+     C           SKU       CHAININVMST2              40                        |
+     C           *IN40     IFEQ *OFF                                           |
+     C           IMLGTH    MULT IMWDTH    XXCUTO                               |
+     C                     MULT IMHGHT    XXCUTO                               |
+     C                     ELSE                                                |
+     C                     CLEARXXCUTO                                         |
+     C                     END                                                 |
+     C*                                                                        |
+     C           KEYCTD    SETLLWHSCTDL1                 40                    |
+     C           *IN40     IFEQ *OFF                                           |
+     C                     MOVE 'C'       CDTYPE                               |
+     C                     MOVE UCCCHK    CDCTID                               |
+     C                     CLEARCDCFLG                                         |
+     C                     Z-ADDPOLOC     CDTOLO                               |
+     C                     Z-ADDSKU       CDSKU                                |
+     C                     Z-ADDXXUPC     CDUPC                                |
+     C                     Z-ADDCPK       CDPACK                               |
+     C                     Z-ADDIMINPK    CDIPAK                               |
+     C                     Z-ADDCPK       CDQTY                                |
+     C                     Z-ADDXXCUTO    CDCUTO                               |
+     C                     Z-ADDIWGTPK    CDWTTO                               |
+     C                     WRITERWHSCTD                                        |
+     C                     MOVE 'Y'       NEWWRT                               |
+     C                     ELSE                                                |
+     C           KEYCTD    CHAINWHSCTDL1             40                        |
+     C           *IN40     IFEQ *OFF                                           |
+     C                     ADD  CPK       CDQTY                                |
+     C                     ADD  XXCUTO    CDCUTO                               |
+     C                     ADD  IWGTPK    CDWTTO                               |
+     C                     EXCPTUPDCTD                                         |
+     C                     END                                                 |
+     C                     MOVE 'N'       NEWWRT                               |
+     C                     END                                                 |
+     C                     ENDSR                                               |
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-        |
+     C*---       WRTCTH    SUBROUTINE TO WRITE SPOKE HEADER CARTON             |
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-        |
+     C           WRTCTH    BEGSR                                               |
+     C*                                                                        |
+     C           KEYCTH    SETLLWHSCTHL1                 40                    |
+     C           *IN40     IFEQ *OFF                                           |
+     C                     MOVE 'C'       CHTYPE                               |
+     C                     MOVE UCCCHK    CHCTID                               |
+     C                     MOVE 'N'       CHATTR                               |
+     C                     Z-ADDCARTON    CHCTN                                |
+     C                     CLEARCHVDID                                         |
+     C           ASN       IFNE *BLANK                                         |
+     C                     MOVE 'A'       CHATTR                               |
+     C                     MOVELASVBR     CHVDID    P                          |
+     C                     END                                                 |
+     C                     CLEARCHCFLG                                         |
+     C                     Z-ADDPOLOC     CHTOLO                               |
+     C                     MOVE 'M'       CHNMIN                               |
+     C                     Z-ADD1         CHITTO                               |
+     C                     Z-ADDXXCUTO    CHCUTO                               |
+     C                     Z-ADDIWGTPK    CHWTTO                               |
+     C           *DATE     MULT 10000.0001CHCDAT                               |
+     C                     TIME           CHCTIM                               |
+     C                     MOVEL'RF0904P' CHCPGM    P                          |
+     C                     MOVEL'P'       CHCDTY                               |
+     C                     MOVELBATCH     CHCDST                               |
+     C                     WRITERWHSCTH                                        |
+     C                     ELSE                                                |
+     C           NEWWRT    IFEQ 'Y'                                            |
+     C           KEYCTH    CHAINWHSCTHL1             40                        |
+     C           *IN40     IFEQ *OFF                                           |
+     C                     ADD  1         CHITTO                               |
+     C                     ADD  XXCUTO    CHCUTO                               |
+     C                     ADD  IWGTPK    CHWTTO                               |
+     C                     EXCPTUPDCTH                                         |
+     C                     END                                                 |
+     C                     END                                                 |
+     C                     END                                                 |
+     C                     ENDSR                                               |
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- SET ON LR - END PROGRAM
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           ENDPGM    BEGSR
+     C*
+     C                     MOVE *ALL'9'   PCTN
+     C                     CALL 'WH0575'
+     C                     PARM           PPOT
+     C                     PARM           PPON
+     C                     PARM           PCTN
+     C                     PARM           ZBBX1
+     C                     PARM           ZBBX3
+     C                     PARM           ZBBX5
+     C*
+     C                     MOVE *ALL'9'   ZBDSC
+     C                     CALL 'WH0577'
+     C                     PARM           ZBDSC
+     C*
+     C                     SETON                     LR
+     C                     RETRN
+     C*
+     C                     ENDSR
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C*--- ONE TIME ROUTINE
+     C*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+     C           *INZSR    BEGSR
+     C*
+     C           CHSKEY    KLIST
+     C                     KFLD           TRCART
+     C                     KFLD           TRFTLC
+     C                     KFLD           CHACT
+     C                     KFLD           TODAY
+     C*
+     C           STRKEY    KLIST
+STONEC                     KFLD           WHS
+STONEC                     KFLD           TSTOR
+     C*
+     C           NEWKEY    KLIST
+     C                     KFLD           WAREHS
+     C                     KFLD           POLOC
+     C*
+     C           UPCKEY    KLIST
+     C                     KFLD           INSTR
+     C                     KFLD           UPC
+     C*
+     C           ASNKEY    KLIST
+     C                     KFLD           ASN
+     C                     KFLD           BOL
+     C                     KFLD           VND
+     C                     KFLD           BAR
+     C                     KFLD           ASNUPC
+     C*                                                                        |
+     C           DSQKEY    KLIST
+     C                     KFLD           POTYP
+     C                     KFLD           PONUM
+     C                     KFLD           SKU
+     C*
+     C           *LIKE     DEFN ASNNO     ASN
+     C           *LIKE     DEFN ASBOL     BOL
+     C           *LIKE     DEFN ASVNO     VND
+     C           *LIKE     DEFN ASVBR     BAR
+     C*
+     C           *LIKE     DEFN POLOC     WHS
+     C           *LIKE     DEFN INUMBR    SKU
+     C           *LIKE     DEFN IUPC      UPC
+     C*
+     C           *LIKE     DEFN IUPC      ASNUPC
+     C           *LIKE     DEFN INUMBR    PONUM
+     C           *LIKE     DEFN TRFSTS    POTYP
+     C           *LIKE     DEFN TRFSTS    CANSL
+     C           *LIKE     DEFN TRFSTS    STS
+     C*          *LIKE     DEFN TRFSTS    PCKSTS
+     C           *LIKE     DEFN TRFSTS    PTYREG
+     C           *LIKE     DEFN PODQTY    DSTQTY
+     C*                                                                        |
+     C                     MOVEL'C'       CTNTYP  1                            |
+     C           *LIKE     DEFN CDCUTO    XXCUTO                               |
+     C           KEYCTH    KLIST                                               |
+     C                     KFLD           CTNTYP                               |
+     C                     KFLD           UCCCHK                               |
+     C*                                                                        |
+     C           KEYCTD    KLIST                                               |
+     C                     KFLD           CTNTYP                               |
+     C                     KFLD           UCCCHK                               |
+     C                     KFLD           XXUPC                                |
+     C*
+     C                     MOVEL'N'       NEWWRT  1                            |
+     C*
+     C*- GET DEFAULT OPTIONS
+     C*
+     C                     OPEN OPTIONS
+     C           6209      CHAINROPTIONS             49
+     C                     MOVELCTLQDS    SKPSTR 60
+     C           1344      CHAINROPTIONS             49
+     C                     MOVELCTLQAL    PTYREG
+     C           1389      CHAINROPTIONS             49
+     C                     Z-ADDCTLQNV    NUMDAY  60
+     C                     CLOSEOPTIONS
+      *
+     C*- DEFAULT CARRIER INFORMATION
+     C*
+     C                     MOVE '0000'    KCARID  4                            |
+     C           KCARID    CHAINRTBLCAR              49                        |
+     C                     MOVE CARNAM    DCARNM 30                    NFO     |
+     C                     MOVE CARAD1    DCARA1 30                            |
+     C                     MOVE CARAD2    DCARA2 30                            |
+     C                     MOVE CARAD3    DCARA3 30                            |
+     C                     MOVE CARZIP    DCARZP  9                            |
+     C*
+     C*- ESTABLISH CANCEL DATE AND CURRENT DATE
+     C*
+     C                     Z-ADDUDATE     FRMDAT  80
+     C                     CALL 'DATE02'
+     C                     PARM           FRMDAT
+     C                     PARM           ENDDAT  80
+     C                     PARM NUMDAY    DAYDIF  60
+     C                     PARM           DATE4   40
+     C                     PARM           DATE6   60
+     C           ENDDAT    MULT 10000.0001CNLDAT  80
+     C*
+     C           *DATE     MULT 10000.0001TODAY   80
+     C                     MOVE TODAY     EXDAT
+     C*
+     C*- GET STORES TO NOT CROSS DOCK TO
+     C*
+     C                     Z-ADD1         I       30
+     C                     DO   15
+     C           4         SUBSTSKPSTR:I  W4      4
+     C           W4        IFNE '    '
+     C                     MOVE W4        W40     40
+     C                     MOVE 'X'       CL,W40
+     C                     ENDIF
+     C                     ADD  4         I
+     C                     ENDDO
+     C                     ENDSR
+     ORASNDET E                DTL1
+     O                         ASLBR
+     O                         ASCTN
+     O                         ASCDT
+     O                         ASBCH
+     O                         ASSTR
+     O                         ASUPC
+     O                         ASSCH
+     O                         ASREG
+     O                         ASCMP
+     O                         ASSWH
+     O                         ASAPF
+     ORPOMDSQ E                OUTDSQ
+     O                         PORQTY
+     O                         PCTNED
+     ORWHSCTD E                UPDCTD
+     O                         CDQTY
+     O                         CDCUTO
+     O                         CDWTTO
+     ORWHSCTH E                UPDCTH
+     O                         CHITTO
+     O                         CHCUTO
+     O                         CHWTTO

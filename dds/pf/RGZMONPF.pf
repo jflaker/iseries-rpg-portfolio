@@ -1,0 +1,25 @@
+     A* -------------------------------------------------------- */            |
+     A*        DATE WRITTEN        :  |05|11|2001|               */            |
+     A*        WRITTEN BY          :  JEFF FLAKER                */            |
+     A*        PROGRAM FUNCTION    :  REORGANIZE A FILE          */            |
+     A*                                                          */            |
+     A*        INTERFACE SECTION:                                */            |
+     F*    RGZINQR     - MAIN PROGRAM                            */            |
+     F*    RGZINQD     - DISPLAY FILE                            */            |
+     F*    RGZMONPF    - FILES WHICH MAY QUALIFY FOR REORG       */            |
+     F*    RGZWRKPF    - WORK FILE ONLY                          */
+     F*    RGZWRKLF    - WORK FILE ONLY (LOGICAL)                */
+     A*************************************************************    ***     |
+     A          R RGZFMT
+     A            LIBNAM        10A         TEXT('LIBRARY NAME')
+     A            FILNAM        10A         TEXT('FILE NAME')
+     A            MBRNAM        10A         TEXT('MEMBER NAME')
+     A            FILLEN         5P 0       TEXT('RECORD LENGTH')
+     A            NUMRCD        10P 0       TEXT('NUMBER OF RECORDS')
+     A            DLTRCD        10P 0       TEXT('NUMBER OF DELETED RECORDS')
+     A            SUBMT          1A         TEXT('Y IF SUBMITTED, +            +
+     A                                            R IF REUSE DLT RCDS')
+     A*
+     A          K LIBNAM
+     A          K FILNAM
+     A          K MBRNAM

@@ -1,0 +1,78 @@
+      *************************************************************************
+      *  PROGRAM:      FIX880
+      *  NAME:         CHECK F/DUPLICATE'S IN  LNTWEK FILE
+      *  APPLICATION:
+      *  WRITTEN BY:   JEFF FLAKER
+      *  DATE WRITTEN: |2002|08|27|
+      *  PROGRAM TYPE: BATCH
+      *  FREQUENCY:    AS REQUIRED
+      *
+      *                THIS PROGRAM DOES THE FOLLOWING:
+      *READS LNTWEK LOOKING FOR DUPLICATES AND OUTPUTS                 TH INFO.
+      *KEY VALUES TO FIX880PF
+      *************************************************************************
+     FLNTWEK  IF  E           K        DISK
+     FFIX880PFO   E                    DISK
+      *************************************************************************
+     I            DS
+     I                                        1  42 CURR
+     I                                        1   30LCOMP
+     I                                        4   50LRECTP
+     I                                        6   90LSTORE
+     I                                       10  120LDEPT
+     I                                       13  150LSDEPT
+     I                                       16  180LCLAS
+     I                                       19  210LSCLAS
+     I                                       22  36 LSTYL#
+     I                                       37  370LCENT
+     I                                       38  390LYEAR
+     I                                       40  410LMONTH
+     I                                       42  420LWEEK
+     I**************
+     I            DS
+     I                                        1  42 OLD
+     I                                        1   30COMP
+     I                                        4   50RECTP
+     I                                        6   90STORE
+     I                                       10  120DEPT
+     I                                       13  150SDEPT
+     I                                       16  180CLAS
+     I                                       19  210SCLAS
+     I                                       22  36 STYL#
+     I                                       37  370CENT
+     I                                       38  390YEAR
+     I                                       40  410MONTH
+     I                                       42  420WEEK
+      *************************************************************************
+      *  MAIN LINE
+      *************************************************************************
+     C           *LOVAL    SETLLLNTWEK
+     C                     READ LNTWEK                   99
+     C*
+     C           *IN99     DOWEQ'0'
+     C*
+     C           OLD       IFEQ CURR
+     C           *IN75     ANDEQ*OFF
+     C                     SETON                     75
+     C                     WRITERFIX880
+     C                     ELSE
+     C                     Z-ADDLCOMP     COMP    30
+     C                     Z-ADDLRECTP    RECTP   20
+     C                     Z-ADDLSTORE    STORE   40
+     C                     Z-ADDLDEPT     DEPT    30
+     C                     Z-ADDLSDEPT    SDEPT   30
+     C                     Z-ADDLCLAS     CLAS    30
+     C                     Z-ADDLSCLAS    SCLAS   30
+     C                     MOVELLSTYL#    STYL#  15 P
+     C                     Z-ADDLCENT     CENT    10
+     C                     Z-ADDLYEAR     YEAR    20
+     C                     Z-ADDLMONTH    MONTH   20
+     C                     Z-ADDLWEEK     WEEK    10
+     C                     SETOF                     75
+     C                     ENDIF
+     C*
+     C                     READ LNTWEK                   99
+     C*
+     C                     ENDDO
+     C                     SETON                     LR
+     C                     RETRN

@@ -1,0 +1,146 @@
+     F********************************************************************
+     F*  Program:                                                        |
+     F*  Name:                                                           |
+     F*  Application:  POLLEND MAINTENANCE SCREEN                        |
+     F*  Written By:   JEFF FLAKER                                       |
+     F*  Date Written: |12|04|2001|                                      |
+     F*  Program Type:                                                   |
+     F*  Frequency:                                                      |
+     F*  Description:                                                    |
+     F*                                                                  |
+     F*  Called By:                                                      |
+     F*  Calls To:                                                       |
+     F********************************************************************
+     FCHGPOLLDCF  E                    WORKSTN
+     E********************************************************************
+     E                    ERRS    1   5 75
+     I********************************************************************
+     I           SDS
+     I*                     PROGRAM NAME
+     I                                        1  10 PROG
+     I*                     USER PROFILE
+     I                                      254 263 USER
+     C********************************************************************
+     C           *NAMVAR   DEFN SALESDLY  SLSDLY  50
+     C           *NAMVAR   DEFN SALESRCVD SLSRCV  30
+     C           *NAMVAR   DEFN SALESWAIT SLSWAI  3
+     C           *NAMVAR   DEFN PROCCNLTHRCNLTHR  30
+     C********************************************************************
+     C* FIRST TIME ROUTINE
+     C********************************************************************
+     C                     MOVELPROG      SCRPRG    P
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C           *IN03     DOWEQ*OFF
+     C                     EXSR AUTH
+     C*
+     C                     EXSR FILSCR
+     C*
+     C                     EXFMTCHGPOLLF
+     C*
+     C           *IN03     IFEQ *ON
+     C                     EXSR ENDIT
+     C                     ENDIF
+     C*
+     C           *IN06     IFEQ *ON
+     C                     EXSR CHGDTA
+     C                     ENDIF
+     C*
+     C                     ENDDO
+     C********************************************************************
+     C* FILSCR - RETRIEVE SCREEN
+     C********************************************************************
+     C           FILSCR    BEGSR
+     C*
+     C                     IN   *NAMVAR
+     C                     Z-ADDSLSDLY    DSPSEC
+     C                     Z-ADDSLSDLY    CHGSEC
+     C*
+     C                     Z-ADDSLSRCV    DSPPCT
+     C                     Z-ADDSLSRCV    CHGPCT
+     C*
+     C                     MOVELSLSWAI    DSPWAI    P
+     C                     MOVELSLSWAI    CHGWAI    P
+     C*
+     C                     Z-ADDCNLTHR    DSPCNL
+     C                     Z-ADDCNLTHR    CHGCNL
+     C*
+     C           ENDSFL    ENDSR
+     C********************************************************************
+     C* CHANGE DATA AREAS
+     C********************************************************************
+     C           CHGDTA    BEGSR
+     C*
+     C                     EXSR VERDTA
+     C           ERRFLD    IFEQ ' '
+     C*
+     C           *LOCK     IN   *NAMVAR
+     C                     Z-ADDCHGSEC    SLSDLY
+     C                     MOVELCHGWAI    SLSWAI    P
+     C                     Z-ADDCHGPCT    SLSRCV
+     C                     Z-ADDCHGCNL    CNLTHR
+     C                     OUT  *NAMVAR
+     C*
+     C                     ENDIF
+     C*
+     C           ENDDTA    ENDSR
+     C********************************************************************
+     C* VERIFY DATA AREA CHANGES
+     C********************************************************************
+     C           VERDTA    BEGSR
+     C                     CLEARERRFLD
+     C           CHGWAI    IFEQ ' NO'
+     C                     MOVEL'NO'      CHGWAI    P
+     C                     ENDIF
+     C*
+     C                     SELEC
+     C           *IN41     WHEQ *ON
+     C                     MOVELERRS,4    ERRFLD    P
+     C*
+     C           CHGSEC    WHEQ 0
+     C                     MOVELERRS,1    ERRFLD    P
+     C*
+     C           CHGPCT    WHEQ 0
+     C           CHGPCT    ORGT 100
+     C                     MOVELERRS,2    ERRFLD    P
+     C*
+     C           CHGWAI    WHNE 'YES'
+     C           CHGWAI    ANDNE'NO '
+     C                     MOVELERRS,3    ERRFLD    P
+     C*
+     C           CHGCNL    WHEQ 0
+     C                     MOVELERRS,5    ERRFLD    P
+     C                     ENDSL
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* CHECK USER AUTHORIZATION
+     C********************************************************************
+     C           AUTH      BEGSR
+     C*
+     C                     CALL 'CHKAUTHR'
+     C                     PARM           PROG
+     C                     PARM           USER
+     C                     PARM           ALLOW   1
+     C                     PARM 'G'       APPL    1
+     C*
+     C           ALLOW     IFEQ 'N'
+     C                     SETON                     41
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR
+     C********************************************************************
+**
+DELAY CAN NOT BE ZERO
+PERCENT THRESHOLD CAN NOT BE ZERO OR OVER 100
+WAIT FOR SALES PERCENT THRESHOLD MUST BE YES OR NO
+USER NOT AUTHORIZED TO MAKE CHANGES!
+PROC CANCEL THRESHOLD CAN NOT BE ZERO

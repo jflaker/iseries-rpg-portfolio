@@ -1,0 +1,41 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  PRHEDPF                                   |*
+      *   DATE CREATED..:  2001-03-07                                |*
+      *   S. R. NUMBER..:  MXK____185                                |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PUSHBACK RACKS HEADER FILE                |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-06-05                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R RPRHED
+      *
+     A            PHWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            PHSTR     R               REFFLD(STRNUMP040 JDAREF)
+     A                                      COLHDG('Store')
+     A            PHLOC     R               REFFLD(CHRCTRA004 JDAREF)
+     A                                      COLHDG('Push' 'Rack' 'Location')
+     A            PHPAL     R               REFFLD(NUMBERP030 JDAREF)
+     A                                      COLHDG('Number' 'of' 'Pallets')
+     A            PHDAT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Oldest' 'Date')
+      *
+     A            PHPIK     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Pick' 'Flag')
+      *
+     A            PHHLD     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Hold' 'Flag')

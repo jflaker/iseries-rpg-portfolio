@@ -1,0 +1,88 @@
+      *PARMS SIZE(*NOMAX)
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  RFPIKPF                                   |*
+      *   DATE CREATED..:  01-04-95                                  |*
+      *   S. R. NUMBER..:  3685                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  PICKING WORK FILE                         |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-10-14                                 |*
+      *   S. R. NUMBER..: 9324                                       |*
+      *   PROGRAMMER....: *REDACTED*                                    |*
+      *   DESCRIPTION...: Add create date from whslsk                |*
+      *
+      *   DATE MODIFIED.: 2002-06-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *****************************************************************
+     A          R RRFPIK
+     A*
+     A            PKWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse Number')
+     A            PKPRI     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Pick Priority')
+     A            PKZON     R               REFFLD(CHRCTRA002 JDAREF)
+     A                                      COLHDG('Zone')
+     A            PKAIS     R               REFFLD(CHRCTRA002 JDAREF)
+     A                                      COLHDG('Aisle')
+     A            PKSLT     R               REFFLD(CHRCTRA008 JDAREF)
+     A                                      COLHDG('Slot')
+     A            PKUPC     R               REFFLD(UPCNUMP150 JDAREF)
+     A                                      COLHDG('UPC')
+     A            PKNON     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Non-conveyable' 'Y/N')
+     A            PKCPK     R               REFFLD(NUMBERP050 JDAREF)
+     A                                      COLHDG('Case Pack')
+     A            PKQTY     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Pick Quantity')
+     A            PKPIK     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Picked Quantity')
+     A            PKPID     R               REFFLD(NUMBERP090 JDAREF)
+     A                                      COLHDG('Pallet ID')
+     A            PKSTS     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Status')
+     A            PKORD     R               REFFLD(NUMBERP030 JDAREF)
+     A                                      COLHDG('Label Print Order')
+     A            PKFUL     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Was a Full Pick Y/N')
+     A            PKPUS     R               REFFLD(CHRCTRA010 JDAREF)
+     A                                      COLHDG('Pick User')
+7302 A*           PKPDT     R               REFFLD(NUMBERS060 JDAREF)
+7302 A            PKPDT     R               REFFLD(DATFMTP080 JDAREF)
+     A                                      COLHDG('Pick Date')
+     A            PKPTM     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Pick Time')
+     A            PKSUS     R               REFFLD(CHRCTRA010 JDAREF)
+     A                                      COLHDG('Pallet Stage User')
+7302 A*           PKSDT     R               REFFLD(NUMBERS060 JDAREF)
+7302 A            PKSDT     R               REFFLD(DATFMTP080 JDAREF)
+     A                                      COLHDG('Pallet Stage Date')
+     A            PKSTM     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Pallet Stage Time')
+     A*
+9324 A            PKLSK     R               REFFLD(DATFMTP080 JDAREF)
+9324 A                                      COLHDG('WHSLSK' 'Create' 'Date')
+     A*
+     A            PKCRT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Create' 'Date')
+     A*
+     A          K PKWHS
+     A          K PKPRI
+     A          K PKZON
+     A          K PKAIS
+     A          K PKSLT
+     A          K PKSTS
+     A          K PKUPC

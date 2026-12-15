@@ -1,0 +1,46 @@
+     F********************************************************************
+     F*  Program:      CHKBOOT                                           |
+     F*  Name:         GET STORE'S HOUR                                  |
+     F*  Application:                                                    |
+     F*  Written By:   JEFFREY FLAKER                                    |
+     F*  Date Written: |05|04|2000|                                      |
+     F*  Program Type: BATCH                                             |
+     F*  Frequency:    AS REQUIRED                                       |
+     F*                 APPLIED                                          |
+     F********************************************************************
+     FINPIPL  IF  E           K        DISK
+     C********************************************************************
+     C           *ENTRY    PLIST
+     C                     PARM           STRNUM  5
+     C                     PARM           HOUR    2
+     C********************************************************************
+     C           *NAMVAR   DEFN TIMEZONE  TMZONE  3
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C                     IN   *NAMVAR
+     C*
+     C                     MOVE STRNUM    STR#    50
+     C                     MOVE HOUR      HR#     20
+     C*
+     C           STR#      CHAININPIPL               90
+     C           *IN90     IFEQ *OFF
+     C*
+     C           TMZONE    IFEQ 'EST'
+     C                     ADD  INESTO    HR#
+     C                     ELSE
+     C                     ADD  INEDTO    HR#
+     C                     ENDIF
+     C*
+     C                     MOVE HR#       HOUR
+     C                     ENDIF
+     C*
+     C                     EXSR ENDIT
+     C********************************************************************
+     C* ENDIT - END OF JOB
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR
+     C********************************************************************

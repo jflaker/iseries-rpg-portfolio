@@ -1,0 +1,99 @@
+     F********************************************************************
+     F*  Program:      CHKCRQR                                           |
+     F*  Name:         CHECK CREDIT QUEUE                                |
+     F*  Application:  CREDIT QUEUE/SALES                                |
+     F*  Written By:   JEFF FLAKER                                       |
+     F*  Date Written: 10|13|2000                                        |
+     F********************************************************************
+     FCRQUEPF IF  E           K        DISK
+     FINPIPL  IF  E           K        DISK
+     I********************************************************************
+     I           IDS
+     I                                        1  120UDTTM
+     I                                        1   60#TIME
+     I                                        7  120#DATE
+     C********************************************************************
+     C           CRQKEY    KLIST
+     C                     KFLD           ENDDAT  80
+     C                     KFLD           STR50   50
+     C********************************************************************
+     C* FIRST TIME ROUTINE
+     C********************************************************************
+     C                     TIME           UDTTM
+     C                     CALL 'DATE05'
+     C                     PARM #DATE     BEGDAT  80
+     C                     PARM           PENDDT  80
+     C                     PARM           DIFF    60
+     C           PENDDT    MULT 10000.0001DATE    80
+     C                     Z-ADDDATE      ENDDAT
+     C********************************************************************
+     C* MAIN PROGRAM
+     C********************************************************************
+     C                     EXSR LOOK
+     C                     EXSR ENDIT
+     C********************************************************************
+     C* LOOK FOR CREDIT QUE'S IN DIAL MODE OR DOWN
+     C********************************************************************
+     C           LOOK      BEGSR
+     C*
+     C                     READ INPIPL                   90
+     C*
+     C           *IN90     DOWEQ*OFF
+     C*
+     C                     READ INPIPL                   90
+     C                     ENDDO
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* CHECK CREDIT QUEUE STATUS
+     C********************************************************************
+     C           CRQCHK    BEGSR
+     C*
+     C           CRQKEY    CHAINCRQUEPF              91
+     C*
+     C           CRQMTH    IFEQ 'D'
+     C                     EXSR PING
+     C*
+     C           PASS      IFEQ 'Y'
+     C                     EXSR STRCRQ
+     C                     ENDIF
+     C*
+     C                     ENDIF
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* PING STORE TO SEE IF IT IS UP
+     C********************************************************************
+     C           PING      BEGSR
+     C*
+     C                     CLEARPASS
+     C*
+     C                     CALL 'PINGRW'
+     C                     PARM           STR50
+     C                     PARM           TYPE    3
+     C                     PARM           PASS    1
+     C*
+     C                     ENDSR
+     C********************************************************************
+     C* CALL CREDIT QUEUE START CL
+     C********************************************************************
+     C           STRCRQ    BEGSR
+     C                     CLEARSTR5@
+     C*
+     C                     MOVE STR50     STR5@   5
+     C                     CALL 'GETIPR'
+     C                     PARM           STR5@
+     C                     PARM           TYPE
+     C                     PARM           ADR    15
+     C*
+     C           'STRTCRQ' CAT  'CL'      PGM    10
+     C                     CALL PGM
+     C                     PARM           ADR
+     C                     ENDSR
+     C********************************************************************
+     C* END OF JOB ROUTINE
+     C********************************************************************
+     C           ENDIT     BEGSR
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDSR

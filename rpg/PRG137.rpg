@@ -1,0 +1,56 @@
+     F****************************************************************
+     F*--------------------------------------------------------------*         |
+     F* DATE:  2000-04-05   AUTHOR: *REDACTED*                          *
+     F*--------------------------------------------------------------*         |
+     F*                                                              *
+     F*   THIS PROGRAM WILL DO THE FOLLOWING:                        *
+     F*                                                              *
+     F*   PURGE ADUPLDPF                                             *
+     F*                                                              *
+     F*   USES OPTION FILE FOR NUMBER OF DAYS TO PURGE               *
+     F*                                                              *
+     F*
+     F*   DATE MODIFIED.: 2002-04-15
+     F*   S. R. NUMBER..: STONE
+     F*   CHANGED BY....: JEFF FLAKER
+     F*   DESCRIPTION...: STORE NUMBER EXPANSION
+     F*
+     F****************************************************************
+     FLNTOPT  IF  E           K        DISK                           UC
+     FINVCAL  IF  E           K        DISK                           UC
+      ****************************************************************
+     C/EXEC SQL
+     C+ DELETE FROM ADUPLDPF WHERE ADSDT <= :DATBAK
+     C/END-EXEC
+      *
+     C                     SETON                     LR
+     C                     RETRN
+     C********************************************************************
+     C* ONE TIME ROUTINE
+     C********************************************************************
+     C           *INZSR    BEGSR
+      *
+     C                     OPEN LNTOPT
+     C           2009      CHAINRLNTOPT              49
+     C                     CLOSELNTOPT
+     C           *IN49     IFEQ '1'
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDIF
+      *
+     C                     Z-ADDCTLQNV    CTLDAY  30
+     C           CTLDAY    IFLE 0
+     C                     SETON                     LR
+     C                     RETRN
+     C                     ENDIF
+      *
+     C           *DATE     MULT 10000.0001TODAY   80
+      *
+     C                     OPEN INVCAL
+     C           TODAY     CHAINDATECL               49
+     C                     DO   CTLDAY
+     C                     READPINVCAL                   99
+     C                     ENDDO
+     C                     CLOSEINVCAL
+      *
+     C                     ENDSR

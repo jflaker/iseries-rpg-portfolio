@@ -1,0 +1,143 @@
+     F****************************************************************
+     F*  DATE: 04/18/95           AUTHOR:  *REDACTED*                 *
+     F*--------------------------------------------------------------*
+     F*                                                              *
+     F*  THIS PROGRAM DOES THE FOLLOWING:                            *
+     F*                                                              *
+     F*  CHANGE P.O. SHIP DATE BY STORE/SHIP DATE                    *
+     F*                                                              *
+     F*  1/28/98 7302 LXL - YEAR 2000                                *
+     F*
+     F*   DATE MODIFIED.: 2002-03-25
+     F*   S. R. NUMBER..: STONE
+     F*   CHANGED BY....: JEFF FLAKER
+     F*   DESCRIPTION...: STORE NUMBER EXPANSION
+     F*                                                              *
+     F*  7/19/02 STONED  JXJ-  PHASE II MODS                         *
+     F****************************************************************
+     FPON099FMCF  E                    WORKSTN
+     FMENUCTL IF  E                    DISK                           UC
+     FOPTIONS IF  E           K        DISK                           UC
+     FINVCAL  IF  E           K        DISK
+     FTBLSTR  IF  E           K        DISK
+     FPON100WKO   E                    DISK
+     F*
+     E                    ERR     1   4 60               ERROR MESSAGES
+     E*
+     C*****************************************************************
+     C*
+     C           *ENTRY    PLIST
+     C                     PARM           CANCOD  8        RETURN CODE
+     C*
+     C                     OPEN MENUCTL
+     C           1         CHAINMENUCTL              90
+     C                     CLOSEMENUCTL
+     C*
+     C                     OPEN OPTIONS
+     C* GET OPTIONS VALUE '3024' TO DETERMINE VALID PASSWORD
+     C*
+     C                     MOVEL*BLANKS   CTLQAL
+     C           3024      CHAINOPTIONS              99
+     C*
+     C                     CLOSEOPTIONS
+      *
+     C*
+     C                     MOVEL'CANCEL  'CANCOD
+     C*
+     C           SCR2      TAG
+     C                     EXFMTSCRN2                      SECURITY CHECK
+     C                     MOVE *BLANKS   ERRS2
+B001 C           *INKA     CABEQ'1'       END
+B001 C           PASS      IFNE CTLQAL
+     C                     MOVELERR,4     ERRS2
+     C                     GOTO SCR2
+E001 C                     END
+     C*
+     C           START     TAG
+     C                     EXFMTSCRN1                      SCRN1
+     C                     MOVE *BLANK    ERROR
+     C                     MOVEA'000'     *IN,21
+     C*
+B001 C           *INKA     CABEQ'1'       END
+     C*
+     C*  STORE SEARCH
+B001 C           *INKD     IFEQ '1'
+STONEC                     Z-ADDSTRNUM    WKSTR#  40
+     C                     CALL 'TBL009'
+     C                     PARM           WKSTR#
+     C                     Z-ADDWKSTR#    STRNUM
+     C                     GOTO START
+E001 C                     END
+      *
+     C*  ACCEPT
+B001 C   KG                DO
+     C                     EXSR EDIT
+     C                     WRITERPON100
+     C                     MOVE 'PROCESS 'CANCOD
+     C                     Z-ADD0         STRNUM
+     C                     Z-ADD0         POSDTO
+     C                     Z-ADD0         POSDTN
+     C                     MOVE *BLANKS   STRNAM
+     C                     GOTO START
+X002 C                     END
+     C*
+     C                     EXSR EDIT
+     C*
+     C                     GOTO START
+     C*
+     C           END       TAG
+     C                     SETON                     LR
+     C*
+     C************************************************************
+     C           EDIT      BEGSR
+      *
+B001 C           STRNUM    IFNE 0
+     C           STRNUM    CHAINTBLSTR               55
+B003 C           *IN55     IFEQ '1'
+     C                     MOVE ERR,1     ERROR
+     C                     SETON                     21
+     C                     GOTO START
+E003 C                     END
+     C                     ELSE
+     C                     MOVE ERR,1     ERROR
+     C                     SETON                     21
+     C                     GOTO START
+E002 C                     END
+     C* SHIP DATE CANNOT BE ZERO
+B002 C           POSDTO    IFEQ 0
+     C                     MOVE ERR,2     ERROR
+     C                     SETON                     22
+     C                     GOTO START
+X002 C                     ELSE
+     C                     Z-ADDPOSDTO    YYMMDD  80
+7302 C*          POSDTO    MULT 10000.01  YYMMDD  60
+     C           YYMMDD    CHAININVCAL               55
+B005 C           *IN55     IFEQ '1'
+     C                     MOVE '1'       *IN22
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO START
+E005 C                     END
+E005 C                     END
+B002 C           POSDTN    IFEQ 0
+     C                     MOVE ERR,2     ERROR
+     C                     SETON                     23
+     C                     GOTO START
+X002 C                     ELSE
+     C                     Z-ADDPOSDTN    YYMMDD
+7302 C*          POSDTN    MULT 10000.01  YYMMDD  60
+     C           YYMMDD    CHAININVCAL               55
+B005 C           *IN55     IFEQ '1'
+     C                     MOVE '1'       *IN23
+     C                     MOVE ERR,3     ERROR
+     C                     GOTO START
+E005 C                     END
+E005 C                     END
+     C*
+     C                     ENDSR
+     C*
+     C******************************************************
+**   ERR
+      Invalid store                                         01
+                    No Ship Date entered                    02
+       Entering Date not on the file                        03
+              The password entered is invalid               04

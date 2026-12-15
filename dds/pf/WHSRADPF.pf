@@ -1,0 +1,74 @@
+      *PARMS SIZE(*NOMAX)
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  WHSRADPF                                  |*
+      *   DATE CREATED..:  07-24-95                                  |*
+      *   S. R. NUMBER..:  4605                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  RETURN AS DELIVERED                       |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R RWHSRAD
+     A*
+     A            ASWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            ASRAD     R               REFFLD(CHRCTRA010 JDAREF)
+     A                                      COLHDG('RAD Number')
+     A            ASNNO     R               REFFLD(CHRCTRA030 JDAREF)
+     A                                      COLHDG('ASN Number')
+     A            ASBOL     R               REFFLD(CHRCTRA030 JDAREF)
+     A                                      COLHDG('BOL Number')
+     A            ASVNO     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Vendor' 'Number')
+     A            ASLIN     R               REFFLD(CHRCTRA002 JDAREF)
+     A                                      COLHDG('Receiving' 'Line' 'No')
+     A            ASTRL     R               REFFLD(CHRCTRA010 JDAREF)
+     A                                      COLHDG('Trailer' 'ID')
+     A            ASINV     R               REFFLD(CHRCTRA012 JDAREF)
+     A                                      COLHDG('Invoice' 'No')
+     A            ASVBR     R               REFFLD(CHRCTRA020 JDAREF)
+     A                                      COLHDG('Vendor' 'Barcode')
+     A            ASERR     R               REFFLD(CHRCTRA002 JDAREF)
+     A                                      COLHDG('Error' 'Code')
+     A            ASUPC     R               REFFLD(UPCNUMP150 JDAREF)
+     A                                      COLHDG('UPC Number')
+     A            ASQTY     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Requested')
+     A            ASPOT     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('PO' 'Type')
+     A            ASPON     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('PO' 'Number')
+     A            ASPOS     R               REFFLD(STRNUMP040 JDAREF)
+     A                                      COLHDG('PO' 'Store')
+     A            ASRVR     R               REFFLD(NUMBERS090 JDAREF)
+     A                                      COLHDG('Receiver')
+     A            ASUPF     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Upload' 'Flag')
+     A            ASRCV     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Rcvd' 'from Boyson' 'Y/N')
+     A            ASBIL     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('LNT' 'BOL' 'Number')
+     A            ASPRT     R               REFFLD(CHRCTRA001 JDAREF)
+     A                                      COLHDG('Manifest' 'Printed' 'Y/N')
+     A            ASPDT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Manifest' 'Print' 'Date')
+     A            ASPTM     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Manifest' 'Print' 'Time')
+     A            ASRTV     R               REFFLD(CHRCTRA008 JDAREF)
+     A                                      COLHDG('RTV' 'Number')
+     A            ASCDT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Record' 'Create' 'Date')

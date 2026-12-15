@@ -1,0 +1,192 @@
+     F****************************************************************
+     F*                 *COMPANY*        INC.                        *
+     F*--------------------------------------------------------------*
+     F* DATE:10/12/90       AUTHOR: *REDACTED*                        *
+     F*--------------------------------------------------------------*
+     F*                                                              *
+     F* THIS PROGRAM DOES THE FOLLOWING:                             *
+     F*                                                              *
+     F*   EXTRACT DATA OF MISSING POLLING STORES                     *
+     F*                                                              *
+     F****************************************************************
+     F* PROGRAM MODIFICATIONS LOG:                                    *
+     F*                                                               *
+     F* ..DATE..  ..PROGRAMMER..  FLAG   .........DESCRIPTION.........*
+     F* 11/29/90  Fabian Rosario  A-FR1  Added logic to calculate comp*
+     F*                                  Range of dates.              *
+     F* 12/07/90  Fabian Rosario  A-FR2  Added logic to use from and  *
+     F*                                  to comp dates from BOTH strs *
+     F*                                  in a replacement store situa-*
+     F*                                  tion.                        *
+     F* 12/08/90  Fabian Rosario  A-FR3  Added logic to omit writing  *
+     F*                                  records to FSMISS for stores *
+     F*                                  closed on processing date.   *
+     F* 12/12/90  Fabian Rosario  A-FR4  Fixed bug which caused re-   *
+     F*                                  placed stores to be written  *
+     F*                                  to FSMISS.                   *
+     F* 05/31/91  *REDACTED*       A-AY1  Added logic to omit writing  *
+     F*                                  records to FSMISS for stores *
+     F*                                  do not open.                 *
+     F*                                  Change logic to using TRNDAT *
+     F*                                  as key instead of POLDAT to  *
+     F*                                  CHAIN POLACT and change file *
+     F*                                  POLACT to POLACTL1.          *
+     F* 12/31/91  Fabian Rosario  A-FR5  Corrected program to use     *
+     F*                                  retail year instead of calen-*
+     F*                                  dar year in calculating first*
+     F*                                  day of current & prior years.*
+     F* 02/06/92  *REDACTED*       A-AY2  Remove the logic to build    *
+     F*                                  FSCOMP file.                 *
+     F* 08/28/92  *REDACTED*       A-AY3  MOD USING FSTBLFLD FILE TO   *
+     F*                                  INSTEAD OF TBLFLD            *
+     F* 04/04/01  FAYNBERG  GXF040401 INCREASE NUMBER OF STORE TO USE *
+BXG   *===============================================================*        |
+BXG   * PROGRAM MODIFICATION:                                         *        |
+BXG   * 01/22/98  BXG  7305      Y2K CONVERSION - DATE FORMAT CHANGE  *        |
+BXG   *===============================================================*        |
+      *===============================================================*        |
+     FTBLSTR  IP  E           K        DISK
+     FTBLFLD  IF  E           K        DISK
+     FFSTBLFLDIF  E           K        DISK
+     FPOLACTL1IF  E           K        DISK
+     FFSDATE  IF  E                    DISK                           UC
+     FINVCAL  IF  E           K        DISK
+     FFSMISS  O   E                    DISK
+      *
+     I            DS
+      *
+     I                                        1   80DAT454
+     I                                        1   60CYRPER
+7305 I                                        1   40DATCYR
+ |   I                                        5   60DATPER
+ |   I                                        7   70DATWKP
+7305 I                                        8   80DATDAY
+     C           ACTKEY    KLIST
+     C                     KFLD           STRNUM
+     C                     KFLD           TRNDAT
+      *
+     C           TBLKEY    KLIST
+     C                     KFLD           TBLNAM
+     C                     KFLD           TBLVAL
+      *
+      *
+     C           FSTBL     KLIST
+     C                     KFLD           FSNAM
+     C                     KFLD           FSVAL
+     C                     KFLD           FSDSC
+      *
+      * First time processing...
+B001 C           *IN10     IFEQ '0'
+      *
+     C                     MOVE '1'       *IN10
+     C                     OPEN FSDATE
+     C           1         CHAINFSDATE               33
+     C                     CLOSEFSDATE
+7487 C                     Z-ADDDAT454    TODAY   80
+      * Chain to INVCAL...
+     C                     Z-ADDDATCUR    TRNDAT
+     C                     Z-ADDDATCUR    SUMDAT
+     C           DATCUR    CHAININVCAL               90
+B002 C           *IN90     IFEQ '0'
+      * If day of week is one, set on the SUNDAY flag...
+B003 C           DATDAY    IFEQ 1
+     C                     MOVE 'Y'       SUNDAY  1
+E003 C                     END
+     C                     Z-ADDDATCUR    ENDING  80
+E002 C                     END
+E001 C                     END
+      *
+B001 C*GXF04     STRNUM    IFGE 100
+GXF04C           STRNUM    IFGE 10
+JXF  C***********STRNUM    ANDLE900  <--NO LONGER VALID
+     C           STPOLL    ANDNE'N'
+      *
+7305 C                     Z-ADDSTSDAT    OPENED  80       YY/MM/DD
+      *
+7305 C                     Z-ADDSTEDAT    ACTCLO  80
+B002 C           OPENED    IFNE *ZEROS
+     C           OPENED    ANDLEENDING
+     C                     EXSR WRTCMP
+B003 C           STEDAT    IFEQ *ZEROS
+     C           STEDAT    ORGT ENDING                     VALID STORE
+      *
+      * Execute routine to determine if store was closed...
+     C                     EXSR $CHKCL
+      *
+      * Chain to POLACT to check if store is missing (Only if open)...
+B004 C           @STRCL    IFEQ ' '
+     C           ACTKEY    CHAINPOLACTL1             33
+B005 C           *IN33     IFEQ '1'
+     C                     WRITERFSMISS
+E005 C                     END                             *IN33
+E004 C                     END                             *IN33
+     C*
+E003 C                     END                             STEDAT = 0
+E002 C                     END                             STEDAT = 0
+E001 C                     END                             STRDST NE 0
+     C*
+     C************************************************************************
+     C           WRTCMP    BEGSR
+      *
+      *  Date is Comp (year + 1 , period + 2)
+     C           STSDAT    CHAININVCAL               66
+     C                     ADD  102       CYRPER           YER + 1 PER + 2
+     C                     Z-ADD1         DATWKP
+     C                     Z-ADD1         DATDAY
+B001 C           DATPER    IFGT 12
+     C                     SUB  12        DATPER
+     C                     ADD  1         DATCYR
+E001 C                     END
+      *
+7487 C**                   Z-ADDDAT454    CMPDAT  60
+7487 C                     Z-ADDDAT454    CMPDAT  80
+      *
+      * Only calculate Comp range if store is comp...
+B001 C           CMPDAT    IFLE TODAY
+      *
+     C                     MOVE 'Y'       CMPFLG
+     C*
+X001 C                     ELSE
+     C                     MOVE 'N'       CMPFLG
+E001 C                     END
+     C                     ENDSR
+      ************************************************************************
+      * $CHKCL - Check if store was closed for special purpose.       ********
+      ************************************************************************
+     C           $CHKCL    BEGSR
+      *
+     C                     MOVE ' '       @STRCL  1
+      *
+      * Check if store is closed on Sundays (if today is a sunday)...
+B001 C           SUNDAY    IFEQ 'Y'
+     C           STSNDY    ANDEQ'N'
+     C                     MOVE 'Y'       @STRCL
+E001 C                     END
+      *
+      * Check if today is a holiday...
+     C                     MOVEL'HOLDAY'  TBLNAM
+     C                     MOVE *BLANKS   TBLVAL
+     C                     MOVE TRNDAT    TBLVAL
+     C           TBLKEY    CHAINTBLFLD               33
+B001 C           *IN33     IFEQ '0'
+     C                     MOVE 'Y'       @STRCL
+E001 C                     END
+      *
+      * Check if today is a special day...
+A-AY3C                     MOVEL'SPECIL'  FSNAM
+     C                     MOVELSTRNUM    FSVAL
+7305 C                     MOVE TRNDAT    PLDATE  8
+A-AY3C                     MOVELPLDATE    FSDSC
+A-AY3C           FSTBL     CHAINFSTBLFLD             33
+B001 C           *IN33     IFEQ '0'
+     C                     MOVE 'Y'       @STRCL
+E001 C                     END
+      *
+      * Check if actual closing day is before current day (Applies to
+      *     replacement stores only).
+B001 C           ACTCLO    IFGT 0
+     C           ACTCLO    ANDLEENDING
+     C                     MOVE 'Y'       @STRCL
+E001 C                     END
+      *
+     C                     ENDSR
