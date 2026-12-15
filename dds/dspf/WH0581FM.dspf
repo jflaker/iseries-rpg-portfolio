@@ -1,0 +1,155 @@
+     A*%%TS  SD  20020814  153857  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN1
+     A*%%TS  SD  20020814  153806  JXF         REL-V4R4M0  5769-PW1
+     A  75                                  CF08
+     A                                      CF10
+     A                                      CF14
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 32'*COMPANY*        '
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 25'CASS Inbound File Maintenance'
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            PROGRAM       10A  O  3  2COLOR(WHT)
+     A            ASNTXT         7A  O  3 25COLOR(BLU)
+     A                                      DSPATR(RI)
+     A            INBOL     R        O  3 33REFFLD(RCASINB/CIBOL *LIBL/CASINBPF)
+     A                                      COLOR(BLU)
+     A                                  3 65'Trlr:'
+     A                                      DSPATR(RI)
+     A                                      COLOR(BLU)
+     A            PTRL      R        O  3 71REFFLD(RCASIHD/CHTRL *LIBL/CASIHDPF)
+     A                                      COLOR(BLU)
+     A            WHSNAM    R        O  4  2REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A                                  5  3'Destination DC..........:'
+     A                                      COLOR(PNK)
+     A            INDDC     R        B  5 29REFFLD(WHSNUMP040 JDAREF)
+     A N88                                  DSPATR(PR)
+     A  61                                  COLOR(RED)
+     A  61                                  DSPATR(RI)
+     A                                      CHECK(RB)
+     A            STRNAM    R        O  5 37REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                  6  3'Vendor..................:'
+     A                                      COLOR(PNK)
+     A            INVNO     R        B  6 29REFFLD(RCASINB/CIVNO *LIBL/CASINBPF)
+     A N88                                  DSPATR(PR)
+     A  62                                  COLOR(RED)
+     A  62                                  DSPATR(RI)
+     A                                      CHECK(RB)
+     A            ASNAME    R        O  6 37REFFLD(RAPSUPP/ASNAME *LIBL/APSUPP)
+     A                                  8  3'Master Receiver ID......:'
+     A                                      COLOR(PNK)
+     A            INMRI     R        B  8 29REFFLD(RCASINB/CIMRI *LIBL/CASINBPF)
+     A  63                                  COLOR(RED)
+     A  63                                  DSPATR(RI)
+     A                                  9  3'Receiver ID.............:'
+     A                                      COLOR(PNK)
+     A            INRID     R        B  9 29REFFLD(RCASINB/CIRID *LIBL/CASINBPF)
+     A  64                                  COLOR(RED)
+     A  64                                  DSPATR(RI)
+     A                                 10  3'Stop-off Sequence.......:'
+     A                                      COLOR(PNK)
+     A            INSOS     R        B 10 29REFFLD(RCASINB/CISOS *LIBL/CASINBPF)
+     A  65                                  COLOR(RED)
+     A  65                                  DSPATR(RI)
+     A                                      CHECK(RB)
+     A                                 10 33'(0-4)'
+     A                                      COLOR(PNK)
+     A                                 10 41'Last stop?'
+     A                                      COLOR(PNK)
+     A            INLST          1A  B 10 52VALUES('Y' 'N')
+     A                                 10 54'(Y/N)'
+     A                                      COLOR(PNK)
+     A                                 11  3'Ship Date...............:'
+     A                                      COLOR(PNK)
+     A            INSHP     R        B 11 29REFFLD(RCASINB/CISHP *LIBL/CASINBPF)
+     A  66                                  COLOR(RED)
+     A  66                                  DSPATR(RI)
+     A                                      EDTWRD('    -  -  ')
+     A                                      EDTMSK('    &  &  ')
+     A                                 11 41'(YYYY-MM-DD)'
+     A                                      COLOR(PNK)
+     A                                 12  3'SCAC Code...............:'
+     A                                      COLOR(PNK)
+     A            INSCC     R        B 12 29REFFLD(RCASINB/CISCC *LIBL/CASINBPF)
+     A  67                                  COLOR(RED)
+     A  67                                  DSPATR(RI)
+     A                                 12 34'(?)'
+     A                                      COLOR(WHT)
+     A                                 13  3'Freight Classification..:'
+     A                                      COLOR(PNK)
+     A            INFCL     R        B 13 29REFFLD(RCASINB/CIFCL *LIBL/CASINBPF)
+     A  68                                  COLOR(RED)
+     A  68                                  DSPATR(RI)
+     A                                 15  3'Total weight............:'
+     A                                      COLOR(PNK)
+     A            INWGT     R        B 15 29REFFLD(RCASINB/CIWGT *LIBL/CASINBPF)
+     A  69                                  COLOR(RED)
+     A  69                                  DSPATR(RI)
+     A                                      CHECK(RB)
+     A                                 16 40'Origin City........:'
+     A                                      COLOR(PNK)
+     A            INCTY     R        B 16 61REFFLD(RCASINB/CICTY *LIBL/CASINBPF)
+     A  70                                  COLOR(RED)
+     A  70                                  DSPATR(RI)
+     A                                 17  3'BOL Carton Qty....:'
+     A                                      COLOR(PNK)
+     A            INBCQ     R        B 17 23REFFLD(RCASINB/CIBCQ *LIBL/CASINBPF)
+     A  35                                  DSPATR(PR)
+     A  60                                  COLOR(RED)
+     A  60                                  DSPATR(RI)
+     A                                      CHECK(RB)
+     A                                 17 40'Origin State/Prov..:'
+     A                                      COLOR(PNK)
+     A            INSTT     R        B 17 61REFFLD(RCASINB/CISTT *LIBL/CASINBPF)
+     A  71                                  COLOR(RED)
+     A  71                                  DSPATR(RI)
+     A                                 18  3'Cartons Received..:'
+     A                                      COLOR(PNK)
+     A            CIACQ     R        O 18 23REFFLD(RCASINB/CIACQ *LIBL/CASINBPF)
+     A  72                                  COLOR(RED)
+     A  72                                  DSPATR(RI)
+     A                                      EDTCDE(Z)
+     A                                 18 40'Origin Zip Code....:'
+     A                                      COLOR(PNK)
+     A            INZIP     R        B 18 61REFFLD(RCASINB/CIZIP *LIBL/CASINBPF)
+     A  73                                  COLOR(RED)
+     A  73                                  DSPATR(RI)
+     A                                 19  3'Difference........:'
+     A                                      COLOR(PNK)
+     A            CTNDIFF        7Y 0O 19 23EDTCDE(M)
+     A                                 19 40'Origin Country.....:'
+     A                                      COLOR(PNK)
+     A            INCON     R        B 19 61REFFLD(RCASINB/CICON *LIBL/CASINBPF)
+     A  74                                  COLOR(RED)
+     A  74                                  DSPATR(RI)
+     A                                 20  3'BOL/Trailer Total.:'
+     A                                      COLOR(PNK)
+     A            BTTOTAL   R        O 20 23REFFLD(RCASINB/CIACQ *LIBL/CASINBPF)
+     A                                      EDTCDE(Z)
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  2'F3=End'
+     A                                      COLOR(BLU)
+     A  75                             22 13'F8=Approve'
+     A                                      COLOR(BLU)
+     A                                 22 28'F10=Accept Changes'
+     A                                      COLOR(BLU)
+     A                                 22 51'F14=Override DC/Vendor'
+     A                                      COLOR(BLU)
+     A            ERROR         60A  O 24  2COLOR(WHT)

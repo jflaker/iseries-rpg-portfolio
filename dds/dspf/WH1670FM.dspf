@@ -1,0 +1,143 @@
+     A*%%TS  SD  20040127  123628  LXS         REL-V5R2M0  5722-WDS
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20020724  115005  JXF         REL-V4R4M0  5769-PW1
+     A            PONO      R        O 11  2REFFLD(RASN856/D5PONO *LIBL/ASN856P-
+     A                                      F)
+     A            UPCNO     R        O 11 10REFFLD(RASN856/D8UPC *LIBL/ASN856PF)
+     A  61                                  COLOR(PNK)
+     A  61                                  DSPATR(RI)
+     A            A_CT      R        O 11 25REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            A_CP      R        O 11 31REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            A_UN      R        O 11 37REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            P_CP      R        O 11 45REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            P_UN      R        O 11 51REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            M_CP      R        O 11 59REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            M_UN      R        O 11 65REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            VARIANCE  R        O 11 73REFFLD(RASN856/CVTQTY *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(M)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20040127  123628  LXS         REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0010)
+     A                                      SFLPAG(0009)
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 33'*COMPANY*        '
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 32'BOL  Summary by PO'
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            PROGRAM       10A  O  3  2COLOR(WHT)
+     A                                  5  2'Vendor:'
+     A                                      COLOR(PNK)
+     A            IN_VNO    R        O  5 10REFFLD(RASN856/D5VND# *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTCDE(Z)
+     A            VNAME         15A  O  5 17
+     A                                  5 48'Trans Date...:'
+     A                                      COLOR(PNK)
+     A            H1SHGD    R        O  5 63REFFLD(RASN856/H1SHGD *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTWRD('    -  -  ')
+     A                                  6  2'ShipID:'
+     A                                      COLOR(PNK)
+     A            IN_ASN    R        O  6 10REFFLD(RASN856/H1SHID *LIBL/ASN856P-
+     A                                      F)
+     A                                  6 48'Ship Date....:'
+     A                                      COLOR(PNK)
+     A            D1SHPD    R        O  6 63REFFLD(RASN856/D1SHPD *LIBL/ASN856P-
+     A                                      F)
+     A                                      EDTWRD('    -  -  ')
+     A                                  7  2'BOL...:'
+     A                                      COLOR(PNK)
+     A            IN_BOL    R        O  7 10REFFLD(RASN856/D1BLD# *LIBL/ASN856P-
+     A                                      F)
+     A                                  7 48'Ship to Store:'
+     A                                      COLOR(PNK)
+     A            D1STR#    R        O  7 63REFFLD(STRNUMP040 JDAREF)
+     A            STSHRT    R        O  7 67REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A                                  8 63'SKU'
+     A                                      COLOR(WHT)
+     A                                  9 25'*----- ASN -----*'
+     A                                      COLOR(WHT)
+     A                                  9 45'*--- PO ---*'
+     A                                      COLOR(WHT)
+     A                                  9 59'*- Master -*'
+     A                                      COLOR(WHT)
+     A                                 10  2'P.O.'
+     A                                      COLOR(WHT)
+     A                                 10 10'UPC'
+     A                                      COLOR(WHT)
+     A                                 10 26'Ctns'
+     A                                      COLOR(WHT)
+     A                                 10 33'C/P'
+     A                                      COLOR(WHT)
+     A                                 10 39'Qty'
+     A                                      COLOR(WHT)
+     A                                 10 47'C/P'
+     A                                      COLOR(WHT)
+     A                                 10 53'Qty'
+     A                                      COLOR(WHT)
+     A                                 10 61'C/P'
+     A                                      COLOR(WHT)
+     A                                 10 67'Qty'
+     A                                      COLOR(WHT)
+     A                                 10 72'Variance'
+     A                                      COLOR(WHT)
+     A          R SCRN3
+     A*%%TS  SD  20020121  102701  MXK         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                 21 14'Totals:'
+     A                                      COLOR(BLU)
+     A            TA_CT          5Y 0O 21 23COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TA_UN          5Y 0O 21 35COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TP_UN          5Y 0O 21 50COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TM_UN          5Y 0O 21 65COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            TVAR           5Y 0O 21 73COLOR(BLU)
+     A                                      EDTCDE(M)
+     A                                 22  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 23  2'F3 = End'
+     A                                      COLOR(BLU)
+     A                                 23 19'   '
+     A                                      DSPATR(RI)
+     A                                      COLOR(PNK)
+     A                                 23 23'= Case Pack Mis-match'
+     A                                      COLOR(BLU)
+     A            ERROR         70A  O 24  2COLOR(WHT)

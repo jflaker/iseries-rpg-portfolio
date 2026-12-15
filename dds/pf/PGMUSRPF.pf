@@ -1,0 +1,12 @@
+     A****************************************************************
+     A* AUTHOR............... JEFF FLAKER                            *
+     A* CREATION DATE........ |12|27|2000|                           *
+     A* DESCRIPTION AND USE.. LIMIT USER CAPABILITIES ON PROGRAMS    *
+     A****************************************************************
+     A          R PGMUSRFM
+     A            USER          10A         TEXT('USERNAME')
+     A            PGM           10A         TEXT('PGMNAME')
+     A            ALLOW          1A         TEXT('ALLOW ACCESS')
+     A                                      COLHDG('COLUMN' 'HEAD')
+     A          K USER
+     A          K PGM

@@ -1,0 +1,72 @@
+     A*%%TS  SD  20020724  112413  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN1
+     A*%%TS  SD  20010430  103331  MXK         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3=End'
+     A                                      COLOR(WHT)
+     A  66                             24 13'F7=Accept'
+     A                                      COLOR(WHT)
+     A          R SCRN2                     SFL
+     A*%%TS  SD  20020724  112413  JXF         REL-V4R4M0  5769-PW1
+     A            HSTR      R        H      REFFLD(RPRLOC/PLSTR *LIBL/PRLOCPF)
+     A            INSTR     R     Y  B  7  3REFFLD(STRNUMP040 JDAREF)
+     A                                      EDTCDE(Z)
+     A  50                                  DSPATR(RI)
+     A                                      COLOR(TRQ)
+     A            STSHRT    R        O  7  8REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A            INPA1     R        B  7 17REFFLD(RPRARA/PAPA1 *LIBL/PRARAPF)
+     A  51                                  DSPATR(RI)
+     A                                      COLOR(TRQ)
+     A                                      VALUES('B' 'F' 'S' 'W')
+     A            INPA2     R        B  7 19REFFLD(RPRARA/PAPA2 *LIBL/PRARAPF)
+     A  51                                  DSPATR(RI)
+     A                                      VALUES('B' 'F' 'S' 'W')
+     A                                      COLOR(TRQ)
+     A            INPA3     R        B  7 21REFFLD(RPRARA/PAPA3 *LIBL/PRARAPF)
+     A  51                                  DSPATR(RI)
+     A                                      VALUES('B' 'F' 'S' 'W')
+     A                                      COLOR(TRQ)
+     A            INPA4     R        B  7 23REFFLD(RPRARA/PAPA4 *LIBL/PRARAPF)
+     A  51                                  DSPATR(RI)
+     A                                      VALUES('B' 'F' 'S' 'W')
+     A                                      COLOR(TRQ)
+     A          R SCRN3                     SFLCTL(SCRN2)
+     A*%%TS  SD  20010716  135501  MXK         REL-V4R4M0  5769-PW1
+     A  *DS3                                SFLLIN(0006)
+     A                                      SFLSIZ(0131)
+     A                                      SFLPAG(0042)
+     A  66                                  CF07
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A            PROGRAM       10A  O  1  2COLOR(WHT)
+     A            CTLCTR    R        O  1 22REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 22'   Push Rack General Area Maintena-
+     A                                      nce   '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  3  2SYSNAME
+     A                                      COLOR(WHT)
+     A            WHSNAM    R        O  5  2REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)

@@ -1,0 +1,197 @@
+     A*%%TS  SD  20020724  112506  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A                                      CF08
+     A          R SCRN0
+     A*%%TS  SD  20010726  134038  MXK         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                 21  9'Totals:'
+     A                                      COLOR(BLU)
+     A            PIHCT          7Y 0O 21 17COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            PIHNT          5Y 0O 21 25COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            POHCT          7Y 0O 21 31COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            POHNT          5Y 0O 21 39COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            PIRCT          7Y 0O 21 45COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            PIRNT          5Y 0O 21 53COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            PALCT          7Y 0O 21 59COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            PALNT          5Y 0O 21 67COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            PTTLT          7Y 0O 21 73COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CIHCT          7Y 0O 22 17COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CIHNT          5Y 0O 22 25COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            COHCT          7Y 0O 22 31COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            COHNT          5Y 0O 22 39COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CIRCT          7Y 0O 22 45COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CIRNT          5Y 0O 22 53COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CALCT          7Y 0O 22 59COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CALNT          5Y 0O 22 67COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A            CTTLT          7Y 0O 22 73COLOR(BLU)
+     A                                      EDTCDE(Z)
+     A                                 23  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 24  2'F3=End'
+     A                                      COLOR(BLU)
+     A                                 24 13'F8=Print'
+     A                                      COLOR(BLU)
+     A                                 24 65'Rollup/Rolldown'
+     A                                      COLOR(BLU)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20020724  112506  JXF         REL-V4R4M0  5769-PW1
+     A            STRNAM    R        H      REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A            HOLD_STR  R        O  7  2REFFLD(STRNUMP040 JDAREF)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            STSHRT    R        O  7  6REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A                                  7 15'P'
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PIHC           7Y 0O  7 17EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PIHN           5Y 0O  7 25EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            POHC           7Y 0O  7 31EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            POHN           5Y 0O  7 39EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PIRC           7Y 0O  7 45EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PIRN           5Y 0O  7 53EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PALC           7Y 0O  7 59EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PALN           5Y 0O  7 67EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            PTTL           7Y 0O  7 73EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A                                  8 15'C'
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CIHC           7Y 0O  8 17EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CIHN           5Y 0O  8 25EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            COHC           7Y 0O  8 31EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            COHN           5Y 0O  8 39EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CIRC           7Y 0O  8 45EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CIRN           5Y 0O  8 53EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CALC           7Y 0O  8 59EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CALN           5Y 0O  8 67EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A            CTTL           7Y 0O  8 73EDTCDE(Z)
+     A  31                                  COLOR(PNK)
+     A  32                                  COLOR(WHT)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20010719  120146  MXK         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0071)
+     A                                      SFLPAG(0007)
+     A                                      OVERLAY
+     A  42                                  SFLDSPCTL
+     A  42                                  SFLDSP
+     A N42                                  SFLCLR
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 33'*COMPANY*        '
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 28'Push Rack Summary Inquiry'
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            PROGRAM       10A  O  3  2COLOR(WHT)
+     A            WHSNAM    R        O  3 27REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A                                  4 25'In'
+     A                                      COLOR(WHT)
+     A                                  4 38'Out'
+     A                                      COLOR(WHT)
+     A                                  4 52'In'
+     A                                      COLOR(WHT)
+     A                                  4 66'-A-'
+     A                                      COLOR(WHT)
+     A                                  5 22'* Hold *'
+     A                                      COLOR(WHT)
+     A                                  5 36'* Hold *'
+     A                                      COLOR(WHT)
+     A                                  5 49'* Racks *'
+     A                                      COLOR(WHT)
+     A                                  5 63'Locations'
+     A                                      COLOR(WHT)
+     A                                  6  2'Store'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 21'Con'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 27'Non'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 35'Con'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 41'Non'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 49'Con'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 55'Non'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 63'Con'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 69'Non'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 75'Total'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)

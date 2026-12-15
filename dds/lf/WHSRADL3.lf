@@ -1,0 +1,34 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   FILE NAME.....:  WHSRADL3                                  |*
+      *   DATE CREATED..:  07-28-95                                  |*
+      *   S. R. NUMBER..:  4622                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  LOGICAL                                   |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *
+      *****************************************************************
+     A          R RWHSRAD                   PFILE(WHSRADPF)
+     A*
+     A          K ASWHS
+     A          K ASPOT
+     A          K ASPON
+     A          K ASPOS
+     A          K ASBIL
+     A          K ASUPC
+     A          K ASRAD
+     A          K ASVBR

@@ -1,0 +1,10 @@
+      *
+      *   DATE MODIFIED.: 2002-04-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                   RECOMPILE
+     A          R RINVWFC                   PFILE(INVWFC)
+     A          K IYEAR
+     A          K ISTORE
+     A          S ILEVEL                    COMP(EQ 1)

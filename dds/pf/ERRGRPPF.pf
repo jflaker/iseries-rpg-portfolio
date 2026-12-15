@@ -1,0 +1,13 @@
+     A****************************************************************
+     A* AUTHOR............... JEFF FLAKER                            *
+     A* CREATION DATE........ |03|21|2003|                           *
+     A* DESCRIPTION AND USE.. GROUPING OF USERS                      *
+     A****************************************************************
+     A          R ERRGRPFM
+     A*
+     A            USERID        10A         TEXT('USERNAME')
+     A            GRPID         10A         TEXT('GROUP')
+     A            AUTHRTY        1A         TEXT('PERMISSIONS')
+     A*
+     A          K USERID
+     A          K GRPID

@@ -1,0 +1,24 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   FILE NAME.....: POSPATHSPF                                 |*
+      *   DATE CREATED..: 03/12/2004                                 |*
+      *   WRITTEN BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE PC Dir LISTINGS - PATHS
+      *===============================================================*
+     A          R RPOSPATH
+     A*
+     A            POSSTR         5P 0       TEXT('STORE NUMBER')
+     A            POSSYS        15A         TEXT('SYSTEM NAME')
+     A            POSLUD         8P 0       TEXT('Date Last UPDATED')
+     A            POSLUT         6P 0       TEXT('Time Last UPDATED')
+     A            POSPTH       512A         TEXT('PATH Name')
+     A*
+     A          K POSSTR
+     A          K POSSYS
+     A          K POSPTH

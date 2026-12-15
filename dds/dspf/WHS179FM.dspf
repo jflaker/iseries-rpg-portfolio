@@ -1,0 +1,50 @@
+     A*%%TS  SD  20020814  084408  JXF         REL-V4R4M0  5769-PW1
+     A*  89/04/20  10:38:47    ROBINSON    REL-R01M02  5728-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      REF(*LIBL/INVMST)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A*  89/04/20  10:38:47    ROBINSON    REL-R01M02  5728-PW1
+     A          R SCRN1
+     A*%%TS  SD  20020814  084408  JXF         REL-V4R4M0  5769-PW1
+     A                                      CF01
+     A                                      ROLLUP(88 'roll up')
+     A                                      ROLLDOWN(89 'roll backward')
+     A                                      CF05
+     A                                      KEEP
+     A                                      BLINK
+     A                                  1  4'WHS179'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'        Adjust Warehouse On Hand  -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A            ERROR         60A  O 20 11DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR        78A  O 21  3COLOR(WHT)
+     A                                 22  3'F1=Return'
+     A                                      COLOR(WHT)
+     A                                 10 29'Warehouse:'
+     A                                      COLOR(WHT)
+     A                                 22 66'F5=Accept'
+     A                                      COLOR(WHT)
+     A            STRNUM         4Y 0B 10 41COLOR(TRQ)
+     A  20                                  DSPATR(RI)
+     A                                      DSPATR(PC)
+     A                                      TEXT('STORE NUMBER')
+     A                                      EDTCDE(Z)

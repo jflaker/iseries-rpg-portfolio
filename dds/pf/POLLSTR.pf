@@ -1,0 +1,14 @@
+     A****************************************************************
+     A*                                                              *
+     A* APPLICATION.......... POLL SCHED                             *
+     A* NAME................. POLLSTR                                *
+     A* AUTHOR............... JEFF FLAKER                            *
+     A* CREATION DATE........ |10|03|2000|                           *
+     A* DESCRIPTION AND USE.. MODEL FILE FOR POLL SCHED  ---WILL NOT *
+     A*                        HOLD ANY DATA--COPIES WILL BE MADE    *
+     A****************************************************************
+     A          R POLLFM
+     A            PLSTOR         5P 0       TEXT('STORE')
+     A                                      COLHDG('STORE')
+     A*
+     A          K PLSTOR

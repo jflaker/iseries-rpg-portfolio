@@ -1,0 +1,125 @@
+     A*%%TS  SD  20021220  090627  RXC         REL-V5R2M0  5722-WDS
+     A*PARMS RSTDSP(*YES)
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R TODSFL                    SFL
+     A*%%TS  SD  20021220  090023  RXC         REL-V5R2M0  5722-WDS
+     A                                      SFLNXTCHG
+     A            S1FILH        10A  H
+     A            OPTION         1A  B  4  3COLOR(WHT)
+     A                                      VALUES(' ' 'D' 'U')
+     A  78                                  DSPATR(PR)
+     A            USR           10A  O  4  6
+     A  40                                  COLOR(BLU)
+     A            TIP#           5Y 0O  4 30EDTCDE(4)
+     A            PRG           10A  O  4 18
+     A  40                                  COLOR(BLU)
+     A          R TODCTL                    SFLCTL(TODSFL)
+     A*%%TS  SD  20021220  090627  RXC         REL-V5R2M0  5722-WDS
+     A  *DS3                                SFLLIN(0006)
+     A                                      SFLSIZ(0050)
+     A                                      SFLPAG(0036)
+     A                                      CF03(03 'EXIT')
+     A                                      CF05(05 'REFRESH')
+     A                                      CF06(06 'PROCESS')
+     A                                      OVERLAY
+     A  21                                  SFLDSP
+     A  22                                  SFLDSPCTL
+     A  23                                  SFLCLR
+     A N23                                  SFLEND
+     A            RRN            4S 0H
+     A            PROG          10A  B  1  2DSPATR(PR)
+     A                                      COLOR(WHT)
+     A                                  1 32' *COMPANY*         '
+     A                                      DSPATR(RI)
+     A                                      DSPATR(HI)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2  2'TODUSRD'
+     A                                  2 20' Tip of the Day User Inquiry/Maint-
+     A                                      enance '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  2'(X)'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3  6'USER NAME '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 30'TIP #'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 18'PROGRAM   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 44'USER NAME '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 56'PROGRAM   '
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 68'TIP #'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  3 40'(X)'
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A          R TODKEY
+     A*%%TS  SD  20021220  090023  RXC         REL-V5R2M0  5722-WDS
+     A                                      OVERLAY
+     A                                 22  2'Options:'
+     A                                 22 11'D'
+     A                                      COLOR(YLW)
+     A                                 22 13'elete'
+     A                                 22 19'U'
+     A                                      COLOR(YLW)
+     A                                 22 21'pdate Tip number'
+     A                                 23 10'F3=Exit'
+     A                                      COLOR(BLU)
+     A                                 23 36'F5=Refresh'
+     A                                      COLOR(BLU)
+     A                                 23 62'F6=Process'
+     A                                      COLOR(BLU)
+     A          R NOUSER
+     A*%%TS  SD  20010907  104701  JXF         REL-V4R4M0  5769-PW1
+     A                                      OVERLAY
+     A                                  7 22' NO USERS ARE SPECIFIED AT THIS TI-
+     A                                      ME '
+     A                                      COLOR(WHT)
+     A                                      DSPATR(RI)
+     A          R CHGTIPW
+     A*%%TS  SD  20010907  115858  JXF         REL-V4R4M0  5769-PW1
+     A                                      CF03(03 'EXIT')
+     A                                      CF06(06 'PROCESS')
+     A                                      OVERLAY
+     A                                      WINDOW(8 30 11 20)
+     A                                  1  6'Reset Tip#'
+     A                                      DSPATR(RI)
+     A                                      COLOR(RED)
+     A            TIPFLD         5Y 0B  8  9EDTCDE(Z)
+     A            USRFLD        10A  O  3  6
+     A            PGMFLD        10A  O  6  6
+     A                                  5  6'On Program'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  2  6'User Name'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                  7  7'New Value'
+     A                                      DSPATR(UL)
+     A                                      COLOR(TRQ)
+     A                                 10  1'F3=EXIT'
+     A                                      COLOR(RED)
+     A                                 10 12'F6=CHANGE'
+     A                                      COLOR(RED)

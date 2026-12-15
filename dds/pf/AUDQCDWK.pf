@@ -1,0 +1,65 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  AUDQCDPF                                  |*
+      *   DATE CREATED..:  2001-02-14                                |*
+      *   S. R. NUMBER..:                                            |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  AUDIT DETAIL FOR ACCESS UPLOAD            |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-22                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R RAUDQCD
+      *
+     A            ADWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            ADVNO     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Vendor' 'Number')
+     A            ADBOL     R               REFFLD(CHRCTRA030 JDAREF)
+     A                                      COLHDG('BOL Number')
+     A            ADVBR     R               REFFLD(CHRCTRA020 JDAREF)
+     A                                      COLHDG('Vendor' 'Barcode')
+     A            ADLBR     R               REFFLD(CHRCTRA020 JDAREF)
+     A                                      COLHDG('LNT' 'Barcode')
+     A            ADPON     R               REFFLD(CHRCTRA008 JDAREF)
+     A                                      COLHDG('PO' 'Type' 'Num')
+     A            ADSKU     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('SKU Number')
+     A            ADUPC     R               REFFLD(UPCNUMP150 JDAREF)
+     A                                      COLHDG('UPC Number')
+     A            ADCST     R               REFFLD(NUMBERP072 JDAREF)
+     A                                      COLHDG('Unit' 'Cost')
+     A            ADAQT     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('ASN' 'Quantity')
+     A            ADART     R               REFFLD(NUMBERP072 JDAREF)
+     A                                      COLHDG('ASN' 'Retail')
+     A            ADEOV     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Over')
+     A            ADESH     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Short')
+     A            ADESB     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Sub')
+     A            ADERT     R               REFFLD(NUMBERP072 JDAREF)
+     A                                      COLHDG('Entered' 'Retail')
+     A            ADERR     R               REFFLD(CHRCTRA006 JDAREF)
+     A                                      COLHDG('Error' 'Code')
+     A            ADUSR     R               REFFLD(CHRCTRA010 JDAREF)
+     A                                      COLHDG('User')
+      *
+     A          K ADWHS
+     A          K ADVNO
+     A          K ADBOL
+     A          K ADVBR
+     A          K ADUPC

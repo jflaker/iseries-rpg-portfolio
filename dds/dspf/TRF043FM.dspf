@@ -1,0 +1,146 @@
+     A*%%TS  SD  20050208  131336  NBELMONT    REL-V5R2M0  5722-WDS
+     A*  8/21/92  KXL             A-KL1  ADDED ABILITY TO SHOW ALL OF *
+     A*                                  THE UPC ASSOCIATED WITH A SKU*
+     A*                                  WITH CMD-5. ALSO, SCREEN SIZE*
+     A*                                  CHANGED TO 10.               *
+     A*  2/16/93  KXL             A-KL2  ADDED REASON CODE AND CHANGED*
+     A*                                  DATE TO BE INIT OR RECV DATE *
+     A*  4/01/93  KXL             A-KL3  DELETED PRIORITY AND ADDED A *
+     A*                                  FIELD TO SHOW RETAIL$.       *
+     A*  21/06/98  #7552 - GXB   Y2K CHANGE                           *
+     A*
+     A* 03-02-94   *REDACTED*   #2628   ADD RECORDS FROM WHSINTPF        *
+     A*                                                               *
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R SCRN2                     SFL
+     A*%%TS  SD  20050208  131336  NBELMONT    REL-V5R2M0  5722-WDS
+     A                                      KEEP
+     A            SEL            1A  B 10  2DSPATR(HI)
+     A                                      CHECK(ER)
+     A N41                                  DSPATR(CS)
+     A  41                                  DSPATR(PR)
+     A                                      COLOR(TRQ)
+     A            SFBDT          8  0O 10 25
+     A  79                                  DSPATR(ND)
+     A                                      COLOR(PNK)
+UPCC A********    UPCREF        13A  O 10 35COLOR(BLU)
+     A            UPCREF        15A  O 10 35COLOR(BLU)
+     A            RTLOUT         7Y 2O 10 51EDTCDE(M)
+     A  77                                  DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            RTLIN          7Y 2O 10 61EDTCDE(M)
+     A  77                                  DSPATR(UL)
+     A                                      COLOR(BLU)
+UPCC A*******     DRFSHP         5Y 0O 10 69EDTCDE(Z)
+     A            DRFSHP         4Y 0O 10 71EDTCDE(Z)
+     A  77                                  DSPATR(UL)
+     A                                      COLOR(PNK)
+UPCC A*******     DRFREC         5Y 0O 10 75EDTCDE(Z)
+     A            DRFREC         4Y 0O 10 76EDTCDE(Z)
+     A  77                                  DSPATR(UL)
+     A                                      COLOR(BLU)
+     A            TRFSTS    R        O 10 23REFFLD(TRFSTS TRFHDR)
+     A                                      COLOR(BLU)
+     A            TRFBCH        16   O 10  5TEXT('Transfer number')
+     A                                      COLOR(PNK)
+     A          R SCRN1                     SFLCTL(SCRN2)
+     A*%%TS  SD  20050208  131336  NBELMONT    REL-V5R2M0  5722-WDS
+     A                                      SFLSIZ(0012)
+     A                                      SFLPAG(0010)
+     A                                      CF01
+     A                                      CF03
+     A                                      CF05
+     A N55                                  ROLLUP(03)
+     A                                      CHANGE(02)
+     A                                      KEEP
+     A                                      BLINK
+     A                                      OVERLAY
+     A N50 51                               SFLDSP
+     A N50                                  SFLDSPCTL
+     A  50                                  SFLCLR
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A                                  1  3'TRF043'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 65'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 71DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'            Transfers by Sku      -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 65'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 71TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                      DSPATR(UL)
+     A                                  4  2'Sku Number:...:'
+     A                                      COLOR(WHT)
+     A            INSKU     R        B  4 20REFFLD(INUMBR WHSLSK)
+     A  21                                  DSPATR(RI)
+     A  21                                  DSPATR(PC)
+     A                                      TEXT('Sku Number')
+     A            SKUDSC    R        O  4 27REFFLD(IDESCR INVMST)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  5  2'From Location.:'
+     A                                      COLOR(WHT)
+     A            INFROM    R     Y  B  5 20REFFLD(TRFFLC TRFHDR)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A            FRMNAM    R        O  5 27REFFLD(STRNAM TBLSTR)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  5 59'To Location:'
+     A                                      COLOR(WHT)
+     A            INTOLC    R     Y  B  5 72REFFLD(TRFTLC TRFHDR)
+     A                                      CHECK(ER)
+     A                                  6  2'Show only Status:'
+     A                                      COLOR(WHT)
+     A            INSTS     R        B  6 20REFFLD(RTRFDTL/TRFSTS *LIBL/TRFDTL)
+     A                                  6 24'Date:'
+     A                                      COLOR(WHT)
+     A            INDAT          8Y 0B  6 30CHECK(RB)
+     A                                  6 40'(YYYYMMDD)'
+     A                                      COLOR(WHT)
+     A                                  8  2'                     t  Ship      -
+     A                                       UPC/          Ship      Rec    Shp-
+     A                                      /Req  Req'
+     A                                      COLOR(WHT)
+     A                                  9  2'   Transfer/Batch#   s  Date     R-
+     A                                      eference       Retl      Retl      -
+     A                                      Qty   Qty'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                  7 23'S'
+     A                                      COLOR(WHT)
+     A*  90/08/15  09:02:08    HEINCHON    REL-R02M00  5728-PW1
+     A*            16:07:48    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN3
+     A*%%TS  SD  20020904  092057  JXF         REL-V5R1M0  5722-WDS
+     A                                      KEEP
+     A            ERROR         60A  O 20 12DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR    R        O 21  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 22  2'Cmd 01 = End'
+     A                                      COLOR(WHT)
+     A N41                             22 32'Select with an ''X'''
+     A                                      COLOR(WHT)
+     A                                 22 63'Roll Keys to Page'
+     A                                      COLOR(WHT)
+     A                                 23  2'Cmd 03 = Sku Search'
+     A                                      COLOR(WHT)
+     A                                 23 32'Cmd 05 = All Upc for Sku'
+     A                                      COLOR(WHT)

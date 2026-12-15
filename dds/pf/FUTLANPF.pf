@@ -1,0 +1,41 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  FUTLANPF                                  |*
+      *   DATE CREATED..:  1998-05-12                                |*
+      *   S. R. NUMBER..:  7608                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  FUTURE LANE/STORE FILE MAINTAINED BY USER |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-05-26                                 |*
+      *   S. R. NUMBER..: 8668                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: INCREASE FIELD SIZE FOR SHIPPING LANE      |*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-02                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *
+      *   DATE MODIFIED.: 2002-04-04
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                                                               *
+      *****************************************************************
+     A          R RFUTLAN
+     A*
+     A            LSWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            LSLAN     R               REFFLD(CHRCTRA004 JDAREF)
+     A                                      COLHDG('Shipping' 'Lane' 'No')
+     A            LSSTR     R               REFFLD(STRNUMP040 JDAREF)
+     A                                      COLHDG('Store' 'Number')

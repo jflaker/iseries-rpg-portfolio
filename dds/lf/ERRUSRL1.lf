@@ -1,0 +1,10 @@
+     A****************************************************************
+     A* AUTHOR............... JEFF FLAKER
+     A* CREATION DATE........ 03/11/2003
+     A* DESCRIPTION AND USE.. BY GROUP THEN USER
+     A****************************************************************
+     A          R ERRUSRFM                  PFILE(ERRUSRPF)
+     A*
+     A          K USERID
+     A          K PGMERR
+     A          K INTADR

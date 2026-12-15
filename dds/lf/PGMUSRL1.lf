@@ -1,0 +1,9 @@
+     A****************************************************************
+     A* AUTHOR............... JEFF FLAKER
+     A* CREATION DATE........ 05/05/2003
+     A* DESCRIPTION AND USE.. BY GROUP THEN USER
+     A****************************************************************
+     A          R PGMUSRFM                  PFILE(PGMUSRPF)
+     A*
+     A          K PGM
+     A          K USER

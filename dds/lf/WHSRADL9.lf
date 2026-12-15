@@ -1,0 +1,34 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   FILE NAME.....:  WHSRADL9                                  |*
+      *   DATE CREATED..:  12-14-99                                  |*
+      *   S. R. NUMBER..:  9635                                      |*
+      *   WRITTEN BY....:  SXC                                       |*
+      *   DESCRIPTION...:  LOGICAL                                   |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R RWHSRAD                   PFILE(WHSRADPF)
+     A*
+     A          K ASWHS
+     A          K ASRTV
+     A          K ASVNO
+     A          K ASPOT
+     A          K ASPON
+     A          K ASPOS
+     A          K ASVBR
+     A          K ASUPC

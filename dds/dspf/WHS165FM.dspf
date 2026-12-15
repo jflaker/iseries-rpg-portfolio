@@ -1,0 +1,72 @@
+     A*%%TS  SD  20020809  153323  JXF         REL-V4R4M0  5769-PW1
+     A*  88/12/09  14:24:53    QPGMR       REL-R01M00  5728-PW1
+     A*            08:37:52    QPGMR       REL-R08M00  5714-UT1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A*  88/12/09  14:24:53    QPGMR       REL-R01M00  5728-PW1
+     A*            08:37:52    QPGMR       REL-R08M00  5714-UT1
+     A          R SCRN1
+     A*%%TS  SD  20020809  153323  JXF         REL-V4R4M0  5769-PW1
+     A                                      CF01
+     A                                      CHANGE(02)
+     A                                      CF07
+     A                                      KEEP
+     A                                      BLINK
+     A                                  1  2'WHS165'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A            TITLE         40A  O  2 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  8 22'Warehouse...:'
+     A                                      COLOR(WHT)
+     A            INLOC          4Y 0B  8 36EDTCDE(Z)
+     A  21                                  DSPATR(RI)
+     A  21                                  DSPATR(PC)
+     A  40                                  DSPATR(UL)
+     A  40                                  DSPATR(PR)
+     A N40                                  DSPATR(CS)
+     A                                      TEXT('STORE NUMBER/4')
+     A            STRNAM    R        O  8 46REFFLD(STRNAM TBLSTR)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                 10 22'From Date...:'
+     A                                      COLOR(WHT)
+     A            FRMDAT         8Y 0B 10 36EDTWRD('    -  -  ')
+     A                                      EDTMSK('    &  &  ')
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A                                 10 49'YMD'
+     A                                      COLOR(WHT)
+     A                                 12 22'To Date.....:'
+     A                                      COLOR(WHT)
+     A            TODAT          8Y 0B 12 36EDTWRD('    -  -  ')
+     A                                      EDTMSK('    &  &  ')
+     A  23                                  DSPATR(RI)
+     A  23                                  DSPATR(PC)
+     A                                 12 49'YMD'
+     A                                      COLOR(WHT)
+     A                                 14 22'Number of Copies.:'
+     A                                      COLOR(WHT)
+     A            INCOPY         2Y 0B 14 42EDTCDE(Z)
+     A            ERROR         60A  O 19 10DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR        78A  O 21  2COLOR(WHT)
+     A                                 22  2'F1=Return'
+     A                                      COLOR(WHT)
+     A                                 22 54'F7=Accept Selections'
+     A                                      COLOR(WHT)

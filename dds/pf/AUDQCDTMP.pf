@@ -1,0 +1,58 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  AUDQCDTMP                                |*
+      *   DATE CREATED..:  2004-02-27                                |*
+      *   S. R. NUMBER..:                                            |*
+      *   WRITTEN BY....:  WXQ                                       |*
+      *   DESCRIPTION...:  TEMP FILE FOR PROMOTE                     |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-22                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R TAUDQCD
+      *
+     A            TDWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            TDVNO     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Vendor' 'Number')
+     A            TDBOL     R               REFFLD(CHRCTRA030 JDAREF)
+     A                                      COLHDG('BOL Number')
+     A            TDVBR     R               REFFLD(CHRCTRA020 JDAREF)
+     A                                      COLHDG('Vendor' 'Barcode')
+     A            TDPON     R               REFFLD(CHRCTRA008 JDAREF)
+     A                                      COLHDG('PO' 'Type' 'Num')
+     A            TDUPC     R               REFFLD(UPCNUMP150 JDAREF)
+     A                                      COLHDG('UPC Number')
+     A            TDCST     R               REFFLD(NUMBERP072 JDAREF)
+     A                                      COLHDG('Unit' 'Cost')
+     A            TDAQT     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('ASN' 'Quantity')
+     A            TDART     R               REFFLD(NUMBERP072 JDAREF)
+     A                                      COLHDG('ASN' 'Retail')
+     A            TDEOV     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Over')
+     A            TDESH     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Short')
+     A            TDESB     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Quantity' 'Sub')
+     A            TDERT     R               REFFLD(NUMBERP072 JDAREF)
+     A                                      COLHDG('Entered' 'Retail')
+     A            TDERR     R               REFFLD(CHRCTRA006 JDAREF)
+     A                                      COLHDG('Error' 'Code')
+     A            TDUSR     R               REFFLD(CHRCTRA010 JDAREF)
+     A                                      COLHDG('User')
+     A            TDDAT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Audit' 'Date')
+     A            TDVCW          1A         COLHDG('Sent to VCW')

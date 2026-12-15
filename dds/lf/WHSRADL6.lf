@@ -1,0 +1,32 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..:  WHSRADL6                                  |*
+      *   DATE CREATED..:  09-25-95                                  |*
+      *   S. R. NUMBER..:  4851                                      |*
+      *   WRITTEN BY....:  AXG                                       |*
+      *   DESCRIPTION...:  LOGICAL OVER FILE-WHSRADPF                |*
+      *                    BY VENDOR/TYPE/PO/STORE/RAD/CARTON.       |*
+      *                                                               *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *
+      *===============================================================*
+     A          R RWHSRAD                   PFILE(WHSRADPF)
+     A          K ASVNO
+     A          K ASPOT
+     A          K ASPON
+     A          K ASPOS
+     A          K ASRAD
+     A          K ASVBR

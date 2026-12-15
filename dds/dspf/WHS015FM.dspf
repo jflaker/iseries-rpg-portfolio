@@ -1,0 +1,414 @@
+     A*%%TS  SD  20020501  162525  KXS         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CHGINPDFT(CS)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A          R SCRN1
+     A*%%TS  SD  20020501  162525  KXS         REL-V4R4M0  5769-PW1
+     A                                      ROLLUP(88 'Roll Up')
+     A                                      ROLLDOWN(89 'Roll Down')
+     A                                      CF01
+     A                                      CF02
+     A                                      CF05
+     A                                      CF03
+     A                                      HELP(95)
+     A                                      KEEP
+     A                                      BLINK
+     A                                  1  3'1'
+     A                                      COLOR(WHT)
+     A            QPROG         10A  O  1  5COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'    Warehouse Zone Table Maintenan-
+     A                                      ce    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  9 26'Warehouse Number:'
+     A                                      COLOR(WHT)
+     A            WSSTR1    R        B  9 45REFFLD(STRNUMP040 JDAREF)
+     A  21                                  DSPATR(RI)
+     A N41N22                               DSPATR(PC)
+     A N41N22                               DSPATR(CS)
+     A N41N22                               COLOR(TRQ)
+     A  41                                  DSPATR(PR)
+     A  41                                  COLOR(PNK)
+     A                                      DSPATR(HI)
+     A                                      TEXT('Warehouse Number')
+JXF  A**************************************CHANGE(02)
+     A                                      EDTCDE(Z)
+     A            STRNAM    R        O  9 51REFFLD(STRNAM TBLSTR)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                 11 28'Warehouse Zone:'
+     A                                      COLOR(WHT)
+     A            WHZONE    R        B 11 45REFFLD(WHZONE TBLZON)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A                                      TEXT('Warehouse Zone')
+     A                                      CHECK(ER)
+     A            ERROR         60A  O 14 11DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR        78A  O 21  2COLOR(WHT)
+     A                                 22  2'F1=Return'
+     A                                      COLOR(WHT)
+     A                                 22 30'F3=Zone Search'
+     A                                      COLOR(WHT)
+     A                                 22 63'HELP'
+     A                                      COLOR(WHT)
+     A                                 22 68'is Available'
+     A                                      COLOR(WHT)
+     A                                 23 30'F5=Print'
+     A                                      COLOR(WHT)
+     A                                 23 63'Roll Keys to Page'
+     A                                      COLOR(WHT)
+     A                                 23  2'F2=Aisle Maintenance'
+     A                                      COLOR(WHT)
+     A          R SCRN2
+     A*%%TS  SD  20020501  162525  KXS         REL-V4R4M0  5769-PW1
+     A                                      CF01
+     A                                      CF04
+     A                                      HELP(95)
+     A                                      KEEP
+     A                                      BLINK
+     A                                      RTNDTA
+     A                                  1  3'2'
+     A                                      COLOR(WHT)
+     A            QPROG         10A  O  1  5COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'    Warehouse Zone Table Maintenan-
+     A                                      ce    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  5'Warehouse:'
+     A                                      COLOR(WHT)
+     A            WSSTR2    R        O  4 16REFFLD(STRNUMP040 JDAREF)
+     A                                      DSPATR(UL)
+     A                                      TEXT('Warehouse Number')
+     A                                      COLOR(PNK)
+     A            STRNAM    R        O  4 22REFFLD(STRNAM TBLSTR)
+     A                                      DSPATR(UL)
+     A                                      TEXT('Warehouse Name')
+     A                                      COLOR(PNK)
+     A                                  4 56'Warehouse Zone:'
+     A                                      COLOR(WHT)
+     A            WHZONE    R        O  4 73REFFLD(WHZONE TBLZON)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  6 17'Warehouse Sub-Area:'
+     A                                      COLOR(WHT)
+     A            WZSUBA         3A  B  6 38
+     A  30                                  DSPATR(RI)
+     A  30                                  DSPATR(PC)
+     A            WZHGBX         1A  B 20 45
+     A  36                                  DSPATR(RI)
+     A  36                                  DSPATR(PC)
+     A                                 20 48'?'
+     A                                      COLOR(WHT)
+     A                                  7 26'Zone Name:'
+     A                                      COLOR(WHT)
+     A            WHZNAM    R        B  7 38REFFLD(WHZNAM TBLZON)
+     A                                      CHECK(LC)
+     A  21                                  DSPATR(RI)
+     A  21                                  DSPATR(PC)
+     A                                  8 26'Zone Type:'
+     A                                      COLOR(WHT)
+     A            WHZTYP    R        B  8 38REFFLD(WHZTYP TBLZON)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A                                  8 40'?'
+     A                                      COLOR(WHT)
+     A            ZTYPDS    R        O  8 42REFFLD(TBLDSC TBLFLD)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  9 23'Primary Zone:'
+     A                                      COLOR(WHT)
+     A            WHPMYN    R        B  9 38REFFLD(WHPMYN TBLZON)
+     A  31                                  DSPATR(RI)
+     A  31                                  DSPATR(PC)
+     A                                  9 42'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 10 23'Zone is Hold:'
+     A                                      COLOR(WHT)
+     A            WZHOYN         1A  B 10 38
+     A  32                                  DSPATR(RI)
+     A  32                                  DSPATR(PC)
+     A                                 10 42'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 11 23'Pick Allowed:'
+     A                                      COLOR(WHT)
+     A            WZPIKA         1A  B 11 38
+     A  33                                  DSPATR(RI)
+     A  33                                  DSPATR(PC)
+     A                                 11 42'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 12 22'Allow Putaway:'
+     A                                      COLOR(WHT)
+     A            WHAPYN    R        B 12 38REFFLD(WHAPYN TBLZON)
+     A  27                                  DSPATR(RI)
+     A  27                                  DSPATR(PC)
+     A                                 12 42'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 13 24'Letdown Y/N:'
+     A                                      COLOR(WHT)
+     A            WZLETA         1A  B 13 38
+     A  37                                  DSPATR(RI)
+     A  37                                  DSPATR(PC)
+     A                                 13 42'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 14 16'Delete Item/Loc When Empty:'
+     A                                      COLOR(WHT)
+     A            WHDLYN    R        B 14 45REFFLD(WHDLYN TBLZON)
+     A  23                                  DSPATR(RI)
+     A  23                                  DSPATR(PC)
+     A                                 14 52'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 15 14'Allow Multiple SKUs Per Slot:'
+     A                                      COLOR(WHT)
+     A            WHAMYN    R        B 15 45REFFLD(WHAMYN TBLZON)
+     A  24                                  DSPATR(RI)
+     A  24                                  DSPATR(PC)
+     A                                 15 52'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 16 19'Replenish Slot When Low:'
+     A                                      COLOR(WHT)
+     A            WHRSYN    R        B 16 45REFFLD(WHRSYN TBLZON)
+     A  25                                  DSPATR(RI)
+     A  25                                  DSPATR(PC)
+     A                                 16 52'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 17 17'Replenish Slot Percentage:'
+     A                                      COLOR(WHT)
+     A            WHRSPC    R        B 17 45REFFLD(WHRSPC TBLZON)
+     A  26                                  DSPATR(RI)
+     A  26                                  DSPATR(PC)
+     A                                      EDTCDE(3)
+     A                                 17 52'(as decimal value)'
+     A                                      COLOR(WHT)
+     A                                 18 15'Letdown Rounding Percentage:'
+     A                                      COLOR(WHT)
+     A            WHLDPC    R        B 18 45REFFLD(WHLDPC TBLZON)
+     A                                      EDTCDE(1)
+     A                                 18 52'(as whole number value)'
+     A                                      COLOR(WHT)
+     A                                 19 26'Consolidate Slot:'
+     A                                      COLOR(WHT)
+     A            WHCNYN    R        B 19 45REFFLD(WHCNYN TBLZON)
+     A  29                                  DSPATR(RI)
+     A  29                                  DSPATR(PC)
+     A                                 19 48'(Y/N)'
+     A                                      COLOR(WHT)
+     A            ERROR         60A  O 22 12DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR        78A  O 23  2COLOR(WHT)
+     A                                 24  2'F1=Return'
+     A                                      COLOR(WHT)
+     A                                 24 30'F4=Delete'
+     A                                      COLOR(WHT)
+     A                                 24 63'HELP'
+     A                                      COLOR(WHT)
+     A                                 24 68'is available'
+     A                                      COLOR(WHT)
+     A                                 20 29'Handling Code:'
+     A                                      COLOR(WHT)
+     A                                  6 43'?'
+     A                                      COLOR(WHT)
+     A          R SCRN3
+     A*%%TS  SD  20020501  151203  KXS         REL-V4R4M0  5769-PW1
+     A                                      CF01
+     A                                      HELP(95)
+     A                                      KEEP
+     A                                      BLINK
+     A                                      RTNDTA
+     A                                  1  3'3'
+     A                                      COLOR(WHT)
+     A            QPROG         10A  O  1  5COLOR(WHT)
+     A            CTLCTR        40A  O  1 20DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 66'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 20'    Warehouse Zone Table Maintenan-
+     A                                      ce    '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 66'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 72TIME
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  4  5'Warehouse:'
+     A                                      COLOR(WHT)
+     A            WSSTR3    R        O  4 16REFFLD(STRNUMP040 JDAREF)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A            STRNAM    R        O  4 22REFFLD(STRNAM TBLSTR)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  4 56'Warehouse Zone:'
+     A                                      COLOR(WHT)
+     A            WHZONE    R        O  4 73REFFLD(WHZONE TBLZON)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  6  8'Pick Pack Each/Carton:'
+     A                                      COLOR(WHT)
+     A            WZPPAK         1A  B  6 31
+     A  29                                  DSPATR(RI)
+     A  29                                  DSPATR(PC)
+     A                                  6 33'?'
+     A                                      COLOR(WHT)
+     A                                  6 35'((E)ach (C)arton)'
+     A                                      COLOR(WHT)
+     A                                  7 16'Pick Sequence:'
+     A                                      COLOR(WHT)
+     A            WHPSEQ    R        B  7 31REFFLD(WHPSEQ TBLZON)
+     A  21                                  DSPATR(RI)
+     A  21                                  DSPATR(PC)
+     A                                  7 33'?'
+     A                                      COLOR(WHT)
+     A            PSEQDS    R        O  7 35REFFLD(TBLDSC TBLFLD)
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A                                  8 12'Pick To Container:'
+     A                                      COLOR(WHT)
+     A            WHPCYN    R        B  8 31REFFLD(WHPCYN TBLZON)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A  31                                  DSPATR(PR)
+     A                                  8 45'Pick Container Cube:'
+     A                                      COLOR(WHT)
+     A            WHPCCB    R        B  8 66REFFLD(WHPCCB TBLZON)
+     A                                      EDTCDE(3)
+     A  23                                  DSPATR(RI)
+     A  23                                  DSPATR(PC)
+     A                                  8 33'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                  9 14'Case Conveyable:'
+     A                                      COLOR(WHT)
+     A            WHCVYN    R        B  9 31REFFLD(WHCVYN TBLZON)
+     A  24                                  DSPATR(RI)
+     A  24                                  DSPATR(PC)
+     A                                  9 33'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                  9 44'Putaway Rounding Pct:'
+     A                                      COLOR(WHT)
+     A            WHPTPC    R        B  9 66REFFLD(WHPTPC TBLZON)
+     A                                      EDTCDE(1)
+     A            WHPMAX    R        B 10 66REFFLD(WHPMAX TBLZON)
+     A  25                                  DSPATR(RI)
+     A  25                                  DSPATR(PC)
+     A                                 10  1'Break Picklist at Max Pieces:'
+     A                                      COLOR(WHT)
+     A                                 10 42'Max Pieces on Picklist:'
+     A                                      COLOR(WHT)
+     A            WHPBRK    R        B 10 31REFFLD(WHPBRK TBLZON)
+     A  26                                  DSPATR(RI)
+     A  26                                  DSPATR(PC)
+     A                                      TEXT('Break Picklist at Max Qty Y/N-
+     A                                      ')
+     A                                 10 33'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 11 10'Putaway Check Digit:'
+     A                                      COLOR(WHT)
+     A                                 11 33'(Y/N)'
+     A                                      COLOR(WHT)
+     A            WZPUCK         1A  B 11 31
+     A  30                                  DSPATR(PR)
+     A  33                                  DSPATR(RI)
+     A  33                                  DSPATR(PC)
+     A                                 12 11'Letdown Using Cube:'
+     A                                      COLOR(WHT)
+     A                                 12 33'(Y/N)'
+     A                                      COLOR(WHT)
+     A                                 12 41'Default Min Letdown Qty:'
+     A                                      COLOR(WHT)
+     A            WHCBYN    R        B 12 31REFFLD(WHCBYN TBLZON)
+     A  22                                  DSPATR(RI)
+     A  22                                  DSPATR(PC)
+     A            WHDFLT    R        B 12 66REFFLD(WHDFLT TBLZON)
+     A  34                                  DSPATR(RI)
+     A  34                                  DSPATR(PC)
+     A                                 13 10'Outq for Picklists:'
+     A                                      COLOR(WHT)
+     A            WHPCKQ    R        B 13 31REFFLD(WHPCKQ TBLZON)
+     A  28                                  DSPATR(RI)
+     A  28                                  DSPATR(PC)
+     A                                 14 11'Outq for Putaways:'
+     A                                      COLOR(WHT)
+     A            WHPWYQ    R        B 14 31REFFLD(WHPWYQ TBLZON)
+     A  27                                  DSPATR(RI)
+     A  27                                  DSPATR(PC)
+     A                                 15  2'                                  -
+     A                                                                         -
+     A                                               '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A                                 17 13'Primary Zone:'
+     A                                      COLOR(YLW)
+     A            WHPMYN    R        O 17 27REFFLD(WHPMYN TBLZON)
+     A                                      COLOR(YLW)
+     A                                 17 47'Zone is Hold:'
+     A                                      COLOR(YLW)
+     A            WZHOYN         1A  O 17 61COLOR(YLW)
+     A                                 18 13'Pick Allowed:'
+     A                                      COLOR(YLW)
+     A            WZPIKA         1A  O 18 27COLOR(YLW)
+     A                                 18 46'Allow Putaway:'
+     A                                      COLOR(YLW)
+     A            WHAPYN    R        O 18 61REFFLD(WHAPYN TBLZON)
+     A                                      COLOR(YLW)
+     A                                 19 14'Letdown Y/N:'
+     A                                      COLOR(YLW)
+     A            WZLETA         1A  O 19 27COLOR(YLW)
+     A                                 19 33'Delete Item/Loc When Empty:'
+     A                                      COLOR(YLW)
+     A            WHDLYN    R        O 19 61REFFLD(WHDLYN TBLZON)
+     A                                      COLOR(YLW)
+     A                                 20  2'Replenish Slot When Low:'
+     A                                      COLOR(YLW)
+     A            WHRSYN    R        O 20 27REFFLD(WHRSYN TBLZON)
+     A                                      COLOR(YLW)
+     A                                 20 43'Consolidate Slot:'
+     A                                      COLOR(YLW)
+     A            WHCNYN    R        O 20 61REFFLD(WHCNYN TBLZON)
+     A                                      COLOR(YLW)
+     A                                 21  2'                                  -
+     A                                                                         -
+     A                                               '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A            ERROR         60A  O 22 12DSPATR(HI)
+     A                                      DSPATR(BL)
+     A            CTLSCR        78A  O 23  2COLOR(WHT)
+     A                                 24  2'F1=Return'
+     A                                      COLOR(WHT)
+     A                                 24 63'HELP'
+     A                                      COLOR(WHT)
+     A                                 24 68'is available'
+     A                                      COLOR(WHT)

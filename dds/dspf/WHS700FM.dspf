@@ -1,0 +1,105 @@
+     A*%%TS  SD  20020806  111057  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R WHS700F1
+     A*%%TS  SD  20020328  094805  JXJ         REL-V4R4M0  5769-PW1
+     A                                      CF03(03)
+     A                                      CF07(07)
+     A                                      KEEP
+     A                                      BLINK
+     A                                      OVERLAY
+     A                                  1  2'WHS700F1'
+     A                                      COLOR(WHT)
+     A            CTLCTR        40A  O  1 21DSPATR(HI)
+     A                                      COLOR(RED)
+     A                                  1 67'Date:'
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      DSPATR(UL)
+     A                                      COLOR(YLW)
+     A                                  2 67'Time:'
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      DSPATR(HI)
+     A                                      COLOR(YLW)
+     A                                  2 22'Reinstate Cancelled Quantities for-
+     A                                       a PO'
+     A                                      COLOR(WHT)
+     A                                  8  3'Vendor:'
+     A                                      COLOR(BLU)
+     A  35                                  DSPATR(ND)
+     A                                  9  3'Dept..:'
+     A                                      DSPATR(HI)
+     A                                      COLOR(BLU)
+     A  35                                  DSPATR(ND)
+     A            W1VND#         6Y 0O  8 11EDTCDE(Z)
+     A  35                                  DSPATR(ND)
+     A            W1DPT#         3Y 0O  9 11EDTCDE(Z)
+     A  35                                  DSPATR(ND)
+     A                                 24 30'-Submit to Batch  '
+     A N75                                  DSPATR(ND)
+     A            W1MSG         75A  O 21  3DSPATR(HI)
+     A            W1VNDN        35A  O  8 18DSPATR(HI)
+     A                                      COLOR(YLW)
+     A  35                                  DSPATR(ND)
+     A            W1DPTN        35A  O  9 18DSPATR(HI)
+     A                                      COLOR(YLW)
+     A  35                                  DSPATR(ND)
+     A                                 22  4'F3-Exit'
+     A                                 22 28'F7 - Restore Quantities'
+     A                                      COLOR(RED)
+     A  35                                  DSPATR(ND)
+     A                                  5  3'PO Type:'
+     A            W1POTP         1A  B  5 12
+     A  34                                  DSPATR(PC)
+     A  34                                  DSPATR(HI)
+     A                                  5 15'PO Number:'
+     A            W1PONM         6Y 0B  5 26
+     A  34                                  DSPATR(HI)
+     A                                      EDTCDE(Z)
+     A                                 13  3'Ship Date..:'
+     A                                      COLOR(BLU)
+     A  35                                  DSPATR(ND)
+     A                                 14  3'Cancel Date:'
+     A                                      COLOR(BLU)
+     A  35                                  DSPATR(ND)
+     A            W1SHDT         8Y 0O 13 17EDTWRD('  /  /    ')
+     A  35                                  DSPATR(ND)
+     A            W1CNDT         8Y 0O 14 17EDTWRD('  /  /    ')
+     A  35                                  DSPATR(ND)
+     A                                 11  3'Status:'
+     A                                      COLOR(BLU)
+     A  35                                  DSPATR(ND)
+     A            W1STAT         1A  O 11 11
+     A  35                                  DSPATR(ND)
+     A                                  7  3'**********************************-
+     A                                      ***********************************-
+     A                                      ******'
+     A  35                                  DSPATR(ND)
+     A                                 16  3'Totals to be restored-'
+     A                                      DSPATR(UL)
+     A                                      COLOR(PNK)
+     A  35                                  DSPATR(ND)
+     A                                 17  3'Units:'
+     A                                      COLOR(WHT)
+     A  35                                  DSPATR(ND)
+     A                                 17 22'Cost:'
+     A                                      COLOR(WHT)
+     A  35                                  DSPATR(ND)
+     A                                 17 44'Retail:'
+     A                                      COLOR(WHT)
+     A  35                                  DSPATR(ND)
+     A            W1RSUN         7Y 0O 17 10EDTCDE(L)
+     A  35                                  DSPATR(ND)
+     A            W1RSCS         9Y 2O 17 28EDTCDE(L)
+     A  35                                  DSPATR(ND)
+     A            W1RSRT        11Y 2O 17 52EDTCDE(L)
+     A  35                                  DSPATR(ND)
+     A                                 19  3'**********************************-
+     A                                      ***********************************-
+     A                                      ******'
+     A  35                                  DSPATR(ND)
+     A          R WHS700B1
+     A*%%TS  SD  20010412  144838  JXJ         REL-V4R2M0  5769-PW1
+     A                                  1  3' '

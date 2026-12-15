@@ -1,0 +1,83 @@
+     A*%%TS  SD  20020605  085035  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN00
+     A*%%TS  SD  19971002  163434  MXK         REL-V3R6M0  5716-PW1
+     A          R SCRN0
+     A*%%TS  SD  19971002  163434  MXK         REL-V3R6M0  5716-PW1
+     A                                      OVERLAY
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3=End'
+     A                                      COLOR(WHT)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  19980112  164304  MXK         REL-V3R6M0  5716-PW1
+     A            DATE      R        O  7  3REFFLD(RWHSRAD/ASCDT *LIBL/WHSRADPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(WHT)
+     A            ASRAD     R        O  7 16REFFLD(RWHSRAD/ASRAD *LIBL/WHSRADPF)
+     A                                      COLOR(PNK)
+     A            ASVNO     R        O  7 29REFFLD(RWHSRAD/ASVNO *LIBL/WHSRADPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(WHT)
+     A            ASNAME    R        O  7 36REFFLD(RAPSUPP/ASNAME *LIBL/APSUPP)
+     A                                      COLOR(WHT)
+     A            NOCTN          7Y 0O  7 73EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20020605  085035  JXF         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0015)
+     A                                      SFLPAG(0014)
+     A                                      OVERLAY
+     A                                      CHANGE(02)
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A                                  1  3'WH7056'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 22REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  3USER
+     A                                      COLOR(WHT)
+     A                                  2 22'       Warehouse RAD Aged Inquiry -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Warehouse....:'
+     A                                      COLOR(WHT)
+     A            INWHS     R        B  4 17REFFLD(RWHSRAD/ASWHS *LIBL/WHSRADPF)
+     A  69                                  DSPATR(PR)
+     A                                      CHECK(RB)
+     A                                      CHECK(ER)
+     A                                      COLOR(TRQ)
+     A            STRNAM    R        O  4 22REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  4 57'RADs older than'
+     A                                      COLOR(RED)
+     A            DAYS           3Y 0O  4 73COLOR(RED)
+     A                                      EDTCDE(Z)
+     A                                  4 77'days'
+     A                                      COLOR(RED)
+     A                                  6  6'Date'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 16'RGF Number'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 29'Vendor'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  6 72'# Cartons'
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)

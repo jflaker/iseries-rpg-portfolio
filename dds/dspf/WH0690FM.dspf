@@ -1,0 +1,87 @@
+     A*%%TS  SD  20020228  125049  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN0
+     A*%%TS  SD  20000615  154411  SXC         REL-V4R2M0  5769-PW1
+     A                                  1  2'WH0690'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 20'              Store Table         -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  7  4'Enter the following:'
+     A                                      COLOR(WHT)
+     A            TBLNAM         8A  B 12 36COLOR(TRQ)
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3=End'
+     A                                      COLOR(WHT)
+     A                                 10 18'Store Table Name for Vendor Shippi-
+     A                                      ng Inquiry:'
+     A                                      COLOR(PNK)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20020228  125049  JXF         REL-V4R4M0  5769-PW1
+     A            OPTION         1A  I  7  2COLOR(TRQ)
+     A                                      VALUES(' ' 'D' 'C')
+     A            NUMBER         4Y 0O  7  7COLOR(PNK)
+     A                                      EDTCDE(Z)
+     A            NAME          30A  O  7 13COLOR(PNK)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20020228  125049  JXF         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0029)
+     A                                      SFLPAG(0014)
+     A                                      CHANGE(99)
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A                                  1  2'WH0690'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A            USER          10A  O  2  2COLOR(WHT)
+     A                                  2 20'              Store Table         -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  3'New Store..:'
+     A                                      COLOR(TRQ)
+     A            STORE          4S 0B  4 17COLOR(TRQ)
+     A                                  6  2'     Store                        -
+     A                                                          '
+     A                                      DSPATR(UL)
+     A                                      COLOR(WHT)
+     A          R SCRN3
+     A*%%TS  SD  20000519  091004  SXC         REL-V4R2M0  5769-PW1
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3=End'
+     A                                      COLOR(WHT)
+     A                                 24 15'D=Delete'
+     A                                      COLOR(WHT)
+     A                                 24 30'C=Change'
+     A                                      COLOR(WHT)

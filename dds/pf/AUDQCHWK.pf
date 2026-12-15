@@ -1,0 +1,47 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  AUDQCHPF                                  |*
+      *   DATE CREATED..:  2001-02-14                                |*
+      *   S. R. NUMBER..:                                            |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  AUDIT HEADER FOR ACCESS UPLOAD            |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 2002-04-22                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *                                                               *
+      *****************************************************************
+     A          R RAUDQCH
+      *
+     A            AHWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            AHVNO     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Vendor' 'Number')
+     A            AHBOL     R               REFFLD(CHRCTRA030 JDAREF)
+     A                                      COLHDG('BOL Number')
+     A            AHADT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Audit' 'Date')
+     A            AHCRC     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Cartons' 'Received')
+     A            AHCAU     R               REFFLD(NUMBERP070 JDAREF)
+     A                                      COLHDG('Cartons' 'Audited')
+     A            AHURC     R               REFFLD(NUMBERP090 JDAREF)
+     A                                      COLHDG('Units' 'Received')
+     A            AHUAU     R               REFFLD(NUMBERP090 JDAREF)
+     A                                      COLHDG('Units' 'Audited')
+     A            AHRRC     R               REFFLD(NUMBERP112 JDAREF)
+     A                                      COLHDG('Retail' 'Received')
+      *
+     A          K AHWHS
+     A          K AHVNO
+     A          K AHBOL

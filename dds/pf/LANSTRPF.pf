@@ -1,0 +1,41 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  LANSTRPF                                  |*
+      *   DATE CREATED..:  1996-08-13                                |*
+      *   S. R. NUMBER..:  5961                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  BOYSON UPLOADED LANE/STORE FILE           |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-05-26                                 |*
+      *   S. R. NUMBER..: 8668                                       |*
+      *   CHANGED BY....: SXC                                        |*
+      *   DESCRIPTION...: INCREASE FIELD SIZE OF SHIPPING LANE       |*
+      *                                                               *
+      *
+      *   DATE MODIFIED.: 2002-04-02
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *****************************************************************
+     A          R RLANSTR
+     A*
+     A            LSWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            LSLAN     R               REFFLD(CHRCTRA004 JDAREF)
+     A                                      COLHDG('Shipping' 'Lane' 'No')
+     A            LSSTR     R               REFFLD(STRNUMP040 JDAREF)
+     A                                      COLHDG('Store' 'Number')
+     A            LSDAT     R               REFFLD(NUMBERS080 JDAREF)
+     A                                      COLHDG('Date')
+     A            LSTIM     R               REFFLD(NUMBERS060 JDAREF)
+     A                                      COLHDG('Time')

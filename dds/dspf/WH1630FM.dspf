@@ -1,0 +1,266 @@
+     A*%%TS  SD  20020812  133250  MXK         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN0
+     A*%%TS  SD  20010404  115608  MXK         REL-V4R2M0  5769-PW1
+     A                                      OVERLAY
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  2'F3=End'
+     A                                      COLOR(BLU)
+     A                                 22 20'F5=All Pallets'
+     A                                      COLOR(BLU)
+     A                                 22 42'F6=In-Hold'
+     A                                      COLOR(BLU)
+     A                                 22 65'F7=In Storage'
+     A                                      COLOR(BLU)
+     A                                 23  2'F8=Out-Hold'
+     A                                      COLOR(BLU)
+     A                                 23 20'F9=In Door'
+     A                                      COLOR(BLU)
+     A                                 23 42'F10=Active Pallets'
+     A                                      COLOR(BLU)
+     A                                 23 65'Rollup/Rolldown'
+     A                                      COLOR(BLU)
+     A                                      DSPATR(RI)
+     A            ERROR         60A  O 24  2COLOR(WHT)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  20020812  133250  MXK         REL-V4R4M0  5769-PW1
+     A            OPTION         1A  B 11  2VALUES(' ' '1')
+     A                                      CHECK(ER)
+     A                                      DSPATR(PC)
+     A  69                                  DSPATR(PR)
+     A            PDPID     R        O 11  4REFFLD(RPRDET/PDPID *LIBL/PRDETPF)
+     A                                      EDTCDE(Z)
+     A            PDSTR     R        O 11 14REFFLD(STRNUMP040 JDAREF)
+     A                                      EDTCDE(Z)
+     A            STSHRT    R        O 11 19REFFLD(RTBLSTR/STSHRT *LIBL/TBLSTR)
+     A            PDCTN     R        O 11 28REFFLD(RPRDET/PDCTN *LIBL/PRDETPF)
+     A                                      EDTCDE(Z)
+     A            PDIBL     R        O 11 34REFFLD(RPRDET/PDIBL *LIBL/PRDETPF)
+     A            PDIBD     R        O 11 39REFFLD(RPRDET/PDIBD *LIBL/PRDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A            PDIBT     R        O 11 50REFFLD(RPRDET/PDIBT *LIBL/PRDETPF)
+     A                                      EDTWRD('  :  :  ')
+     A            PDIHA     R        O 11 59REFFLD(RPRDET/PDIHA *LIBL/PRDETPF)
+     A            PDHPA     R        O 11 65REFFLD(RPRDET/PDHPA *LIBL/PRDETPF)
+     A            PDPHA     R        O 11 71REFFLD(RPRDET/PDPHA *LIBL/PRDETPF)
+     A            PDHDA     R        O 11 77REFFLD(RPRDET/PDHDA *LIBL/PRDETPF)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  20020812  133250  MXK         REL-V4R4M0  5769-PW1
+     A                                      SFLSIZ(0010)
+     A                                      SFLPAG(0009)
+     A                                      CA05
+     A                                      CA06
+     A                                      CA07
+     A                                      CA08
+     A                                      CA09
+     A                                      CA10
+     A                                      CA11
+     A                                      ROLLUP(99)
+     A                                      CHANGE(02)
+     A                                      OVERLAY
+     A                                      SFLCSRRRN(&RECSFL)
+     A  42                                  SFLDSPCTL
+     A  44                                  SFLDSP
+     A N42                                  SFLCLR
+     A            SFSTRT         4S 0H      SFLRCDNBR
+     A            RECSFL         5S 0H
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 33'*COMPANY*        '
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 30'Push Rack Work Inquiry'
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            PROGRAM       10A  O  3  2COLOR(WHT)
+     A            WHSNAM    R        O  3 27REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A            MESSAGE       18A  O  4 32COLOR(BLU)
+     A                                      DSPATR(RI)
+     A                                  4 59'Position to:'
+     A            INPID     R     Y  B  4 72REFFLD(RPRDET/PDPID *LIBL/PRDETPF)
+     A                                      EDTCDE(Z)
+     A                                      CHECK(RB)
+     A                                      CHECK(ER)
+     A                                  5  2'Type option, press Enter.'
+     A                                      COLOR(BLU)
+     A                                  6  3'1=Select'
+     A                                      COLOR(BLU)
+     A                                  9 34'*------ In Bound ------*'
+     A                                      COLOR(WHT)
+     A                                  9 60'In'
+     A                                      COLOR(WHT)
+     A                                  9 71'Out'
+     A                                      COLOR(WHT)
+     A                                 10  1'Opt'
+     A                                      COLOR(WHT)
+     A                                 10  5'Pallet'
+     A                                      COLOR(WHT)
+     A                                 10 14'Store'
+     A                                      COLOR(WHT)
+     A                                 10 28'# Ctn'
+     A                                      COLOR(WHT)
+     A                                 10 34'Lane'
+     A                                      COLOR(WHT)
+     A                                 10 42'Date'
+     A                                      COLOR(WHT)
+     A                                 10 52'Time'
+     A                                      COLOR(WHT)
+     A                                 10 59'Hold'
+     A                                      COLOR(WHT)
+     A                                 10 65'P/A'
+     A                                      COLOR(WHT)
+     A                                 10 71'Hold'
+     A                                      COLOR(WHT)
+     A                                 10 77'Door'
+     A                                      COLOR(WHT)
+     A          R SCRN3
+     A*%%TS  SD  20020724  092651  JXF         REL-V4R4M0  5769-PW1
+     A                                  1  2SYSNAME
+     A                                      COLOR(WHT)
+     A                                  1 33'*COMPANY*        '
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A                                  2  2USER
+     A                                      COLOR(WHT)
+     A                                  2 30'Push Rack Work Inquiry'
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A            PROGRAM       10A  O  3  2COLOR(WHT)
+     A            WHSNAM    R        O  3 27REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(WHT)
+     A                                  5  2'Pallet ID........:'
+     A                                      COLOR(WHT)
+     A            PDPID     R        O  5 21REFFLD(RPRDET/PDPID *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                  6  2'Store............:'
+     A                                      COLOR(WHT)
+     A            PDSTR     R        O  6 21REFFLD(STRNUMP040 JDAREF)
+     A                                      COLOR(PNK)
+     A            STRNAM    R        O  6 25REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  7  2'Cartons on Pallet:'
+     A                                      COLOR(WHT)
+     A            PDCTN     R        O  7 21REFFLD(RPRDET/PDCTN *LIBL/PRDETPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A                                  8  2'Inbound Lane.....:'
+     A                                      COLOR(WHT)
+     A            PDIBL     R        O  8 21REFFLD(RPRDET/PDIBL *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                  9  2'Inbound Date/Time:'
+     A                                      COLOR(WHT)
+     A            PDIBD     R        O  9 21REFFLD(RPRDET/PDIBD *LIBL/PRDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A                                  9 32'/'
+     A                                      COLOR(PNK)
+     A            PDIBT     R        O  9 34REFFLD(RPRDET/PDIBT *LIBL/PRDETPF)
+     A                                      EDTWRD('  :  :  ')
+     A                                      COLOR(PNK)
+     A                                 11  2'Inbound Hold Area'
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 11 44'Outbound Hold Area'
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 12  2'Address....:'
+     A                                      COLOR(WHT)
+     A            PDIHA     R        O 12 15REFFLD(RPRDET/PDIHA *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 12 44'Address....:'
+     A                                      COLOR(WHT)
+     A            PDPHA     R        O 12 57REFFLD(RPRDET/PDPHA *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 13  2'User.......:'
+     A                                      COLOR(WHT)
+     A            PDIHU     R        O 13 15REFFLD(RPRDET/PDIHU *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 13 44'User.......:'
+     A                                      COLOR(WHT)
+     A            PDPHU     R        O 13 57REFFLD(RPRDET/PDPHU *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 14  2'Date/Time..:'
+     A                                      COLOR(WHT)
+     A            PDIHD     R        O 14 15REFFLD(RPRDET/PDIHD *LIBL/PRDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A  61                             14 26'/'
+     A                                      COLOR(PNK)
+     A            PDIHT     R        O 14 28REFFLD(RPRDET/PDIHT *LIBL/PRDETPF)
+     A                                      EDTWRD('  :  :  ')
+     A                                      COLOR(PNK)
+     A                                 14 44'Date/Time..:'
+     A                                      COLOR(WHT)
+     A            PDPHD     R        O 14 57REFFLD(RPRDET/PDPHD *LIBL/PRDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A  62                             14 68'/'
+     A                                      COLOR(PNK)
+     A            PDPHT     R        O 14 70REFFLD(RPRDET/PDPHT *LIBL/PRDETPF)
+     A                                      EDTWRD('  :  :  ')
+     A                                      COLOR(PNK)
+     A                                 16  2'Put Away'
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 16 44'Door'
+     A                                      COLOR(BLU)
+     A                                      DSPATR(UL)
+     A                                 17  2'Address....:'
+     A                                      COLOR(WHT)
+     A            PDHPA     R        O 17 15REFFLD(RPRDET/PDHPA *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 17 44'Address....:'
+     A                                      COLOR(WHT)
+     A            PDHDA     R        O 17 57REFFLD(RPRDET/PDHDA *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 18  2'User.......:'
+     A                                      COLOR(WHT)
+     A            PDHPU     R        O 18 15REFFLD(RPRDET/PDHPU *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 18 44'User.......:'
+     A                                      COLOR(WHT)
+     A            PDHDU     R        O 18 57REFFLD(RPRDET/PDHDU *LIBL/PRDETPF)
+     A                                      COLOR(PNK)
+     A                                 19  2'Date/Time..:'
+     A                                      COLOR(WHT)
+     A            PDHPD     R        O 19 15REFFLD(RPRDET/PDHPD *LIBL/PRDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A  63                             19 26'/'
+     A                                      COLOR(PNK)
+     A            PDHPT     R        O 19 28REFFLD(RPRDET/PDHPT *LIBL/PRDETPF)
+     A                                      EDTWRD('  :  :  ')
+     A                                      COLOR(PNK)
+     A                                 19 44'Date/Time..:'
+     A                                      COLOR(WHT)
+     A            PDHDD     R        O 19 57REFFLD(RPRDET/PDHDD *LIBL/PRDETPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(PNK)
+     A  64                             19 68'/'
+     A                                      COLOR(PNK)
+     A            PDHDT     R        O 19 70REFFLD(RPRDET/PDHDT *LIBL/PRDETPF)
+     A                                      EDTWRD('  :  :  ')
+     A                                      COLOR(PNK)
+     A                                 21  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ---------'
+     A                                      COLOR(WHT)
+     A                                 22  2'F3=End'
+     A                                      COLOR(BLU)
+     A            ERROR         60A  O 24  2COLOR(WHT)

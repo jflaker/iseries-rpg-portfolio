@@ -1,0 +1,34 @@
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   FILE NAME.....:  FUTLANL1                                  |*
+      *   DATE CREATED..:  1998-05-12                                |*
+      *   S. R. NUMBER..:  7608                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  FUTURE LANE/STORE FILE                    |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.: 1999-06-10                                 |*
+      *   S. R. NUMBER..: 8668                                       |*
+      *   PROGRAMMER....: SXC                                        |*
+      *   DESCRIPTION...: RE-COMPILE DUE TO CHANGE IN SIZE OF LSLAN  |*
+      *
+      *   DATE MODIFIED.: 2002-04-04
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                                                               *
+      *****************************************************************
+     A          R RFUTLAN                   PFILE(FUTLANPF)
+     A*
+     A          K LSWHS
+     A          K LSSTR
+     A          K LSLAN

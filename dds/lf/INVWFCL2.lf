@@ -1,0 +1,65 @@
+      *
+      *   DATE MODIFIED.: 2002-04-25
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *                    RECOMPILE
+     A          R RINVWFC2                  PFILE(INVWFC)
+     A            IYEAR
+     A            ILEVEL
+     A            ISTORE
+     A            IFCS01
+     A            IFCS02
+     A            IFCS03
+     A            IFCS04
+     A            IFCS05
+     A            IFCS06
+     A            IFCS07
+     A            IFCS08
+     A            IFCS09
+     A            IFCS11
+     A            IFCS12
+     A            IFCS13
+     A            IFCS14
+     A            IFCS15
+     A            IFCS16
+     A            IFCS17
+     A            IFCS18
+     A            IFCS19
+     A            IFCS20
+     A            IFCS21
+     A            IFCS22
+     A            IFCS23
+     A            IFCS24
+     A            IFCS25
+     A            IFCS26
+     A            IFCS27
+     A            IFCS28
+     A            IFCS29
+     A            IFCS30
+     A            IFCS31
+     A            IFCS32
+     A            IFCS33
+     A            IFCS34
+     A            IFCS35
+     A            IFCS36
+     A            IFCS37
+     A            IFCS38
+     A            IFCS39
+     A            IFCS40
+     A            IFCS41
+     A            IFCS42
+     A            IFCS43
+     A            IFCS44
+     A            IFCS45
+     A            IFCS46
+     A            IFCS47
+     A            IFCS48
+     A            IFCS49
+     A            IFCS50
+     A            IFCS51
+     A            IFCS52
+     A            IFCS53
+     A          K IYEAR
+     A          K ISTORE
+     A          S ILEVEL                    COMP(EQ 2)

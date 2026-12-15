@@ -1,0 +1,115 @@
+     A*%%TS  SD  20020531  112601  JXF         REL-V4R4M0  5769-PW1
+     A*%%EC
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      MSGLOC(24)
+     A                                      PRINT
+     A                                      CA03
+     A          R SCRN0
+     A*%%TS  SD  19981005  104502  MXK         REL-V3R7M0  5716-PW1
+     A                                      CF07
+     A                                  1  2'WH7009'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A            USER          10   O  2  2COLOR(WHT)
+     A                                  2 20'         Reprint RAD Worksheet    -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  6  2'Enter the following:'
+     A                                      COLOR(WHT)
+     A                                  8  9'Warehouse........:'
+     A                                      COLOR(WHT)
+     A            INWHS          4S 0B  8 28
+     A  69                                  DSPATR(PR)
+     A                                      CHECK(RB)
+     A                                      COLOR(TRQ)
+     A            STRNAM    R        O  8 34REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                 10  9'Trailer Number...:'
+     A                                      COLOR(WHT)
+     A            INTRL     R        B 10 28REFFLD(RWHSRAD/ASTRL *LIBL/WHSRADPF)
+     A                                      COLOR(TRQ)
+     A            ERROR         60A  O 22 11COLOR(RED)
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3 = End'
+     A                                      COLOR(WHT)
+     A          R SCRN1                     SFL
+     A*%%TS  SD  19990617  103652  SXC         REL-V4R2M0  5769-PW1
+     A            OPTION         1A  B  9  2COLOR(TRQ)
+     A                                      VALUES(' ' 'X')
+     A                                      CHECK(ER)
+     A            INRAD     R        O  9  4REFFLD(RWHSRAD/ASRAD *LIBL/WHSRADPF)
+     A                                      COLOR(PNK)
+     A            INBIL     R        O  9 30REFFLD(RWHSRAD/ASBIL *LIBL/WHSRADPF)
+     A                                      EDTCDE(Z)
+     A                                      COLOR(PNK)
+     A            INPDT     R        O  9 41REFFLD(RWHSRAD/ASPDT *LIBL/WHSRADPF)
+     A                                      EDTWRD('    -  -  ')
+     A                                      COLOR(WHT)
+     A            ASRTV     R        O  9 18REFFLD(RWHSRAD/ASRTV LNTPROD/WHSRAD-
+     A                                      PF)
+     A                                      COLOR(WHT)
+     A          R SCRN2                     SFLCTL(SCRN1)
+     A*%%TS  SD  19990617  103652  SXC         REL-V4R2M0  5769-PW1
+     A                                      SFLSIZ(0080)
+     A                                      SFLPAG(0011)
+     A                                      OVERLAY
+     A  42                                  SFLDSP
+     A  42                                  SFLDSPCTL
+     A N42                                  SFLCLR
+     A  42                                  SFLEND(*MORE)
+     A                                  1  2'WH7009'
+     A                                      COLOR(WHT)
+     A            CTLCTR    R        O  1 20REFFLD(CTLCTR MENUCTL)
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  1 73DATE
+     A                                      EDTCDE(Y)
+     A                                      COLOR(WHT)
+     A            USER          10A  O  2  2COLOR(WHT)
+     A                                  2 20'         Reprint RAD Worksheet    -
+     A                                            '
+     A                                      DSPATR(RI)
+     A                                      COLOR(WHT)
+     A                                  2 73TIME
+     A                                      COLOR(WHT)
+     A                                  4  2'Warehouse...:'
+     A                                      COLOR(WHT)
+     A            STRNAM    R        O  4 16REFFLD(RTBLSTR/STRNAM *LIBL/TBLSTR)
+     A                                      COLOR(PNK)
+     A                                  5  2'Trailer No..:'
+     A                                      COLOR(WHT)
+     A            INTRL     R        O  5 16REFFLD(RWHSRAD/ASTRL *LIBL/WHSRADPF)
+     A                                      COLOR(PNK)
+     A                                  8  2'X'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  8  4'RGF Number'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  8 30'LNT BOL'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  8 17'RTV Number'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                  8 43'Date'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A          R SCRN9
+     A*%%TS  SD  19981002  141502  MXK         REL-V3R7M0  5716-PW1
+     A                                      OVERLAY
+     A            CTLSCR    R        O 23  2REFFLD(CTLSCR MENUCTL)
+     A                                      COLOR(WHT)
+     A                                      DSPATR(UL)
+     A                                 24  2'F3 = End'
+     A                                      COLOR(WHT)

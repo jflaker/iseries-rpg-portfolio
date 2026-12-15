@@ -1,0 +1,37 @@
+      *****************************************************************
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *****************************************************************
+      *****************************************************************
+      *                                                               *
+      *   PROGRAM NAME..:  FUTSTRPF                                  |*
+      *   DATE CREATED..:  1999-01-22                                |*
+      *   S. R. NUMBER..:  8222                                      |*
+      *   WRITTEN BY....:  *REDACTED*                                   |*
+      *   DESCRIPTION...:  FUTURE LANE/STORE FILE MAINTAINED BY USER |*
+      *                                                               *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      * * * * * * * * * * PROGRAM MODIFICATIONS LOG|* * * * * * * * * *
+      * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+      *                                                               *
+      *   DATE MODIFIED.:                                            |*
+      *   S. R. NUMBER..:                                            |*
+      *   CHANGED BY....:                                            |*
+      *   DESCRIPTION...:                                            |*
+      *                                                               *
+      *
+      *   DATE MODIFIED.: 2002-04-02
+      *   S. R. NUMBER..: STONE
+      *   CHANGED BY....: JEFF FLAKER
+      *   DESCRIPTION...: STORE NUMBER EXPANSION
+      *
+      *****************************************************************
+     A          R RFUTSTR
+     A*
+     A            LSWHS     R               REFFLD(WHSNUMP040 JDAREF)
+     A                                      COLHDG('Warehouse')
+     A            LSLAN     R               REFFLD(CHRCTRA004 JDAREF)
+     A                                      COLHDG('Shipping' 'Lane' 'No')
+     A            LSSTR     R               REFFLD(STRNUMP040 JDAREF)
+     A                                      COLHDG('Store' 'Number')

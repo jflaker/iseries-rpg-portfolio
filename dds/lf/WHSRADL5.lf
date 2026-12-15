@@ -1,0 +1,31 @@
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *               |*COMPANY*                                     |*
+      *                                                               *
+      *===============================================================*
+      *===============================================================*
+      *                                                               *
+      *   PROGRAM NAME..:  WHSRADL5                                  |*
+      *   DATE CREATED..:  09-15-95                                  |*
+      *   S. R. NUMBER..:  4851                                      |*
+      *   WRITTEN BY....:  AXG                                       |*
+      *   DESCRIPTION...:  LOGICAL OVER FILE-WHSRADPF                |*
+      *                    BY ASBIL(LNT BOL NUMBER).                 |*
+      *                                                               *
+      *===============================================================*
+      *                   PROGRAM MODIFICATIONS LOG|                  *
+      *===============================================================*
+      *                                                               *
+      *   DATE MODIFIED.: 2002-05-31                                 |*
+      *   S. R. NUMBER..: STONE                                      |*
+      *   CHANGED BY....: JEFF FLAKER                                |*
+      *   DESCRIPTION...: STORE NUMBER EXPANSION                     |*
+      *
+      *===============================================================*
+     A          R RWHSRAD                   PFILE(WHSRADPF)
+     A          K ASWHS
+     A          K ASBIL
+     A          K ASPOT
+     A          K ASPON
+     A          K ASPOS

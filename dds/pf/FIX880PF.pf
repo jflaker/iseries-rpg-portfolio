@@ -1,0 +1,39 @@
+      *************************************************************************
+      *  FILE:         FIX880PF
+      *  NAME:         SKUHST DUPLICATE RECORDS FROM FIX880 PROGRAM
+      *  APPLICATION:
+      *  WRITTEN BY:   JEFF FLAKER
+      *  DATE WRITTEN: |2002|08|27|
+      *  PROGRAM TYPE: BATCH
+      *  FREQUENCY:    AS REQUIRED
+      *
+      *       THIS FILE HOLDS THE FOLLOWING:
+      *LNTWEK DUPLICATES ENCOUNTERED WHILE RUNNING FIX880 PGM
+      *************************************************************************
+     A          R RFIX880                   TEXT('WEEKLY SALES HISTORY DUPS')
+      *
+     A            LCOMP     R               REFFLD(COMPNYP030 JDAREF)
+     A            LRECTP         2S 0       COLHDG('Record Type') EDTCDE(Z)
+     A            LCENT          1S 0       COLHDG('Century') EDTCDE(Z)
+     A            LYEAR          2S 0       COLHDG('Year') EDTCDE(Z)
+     A            LMONTH         2S 0       COLHDG('Period') EDTCDE(Z)
+     A            LWEEK          1S 0       COLHDG('Week in Period') EDTCDE(Z)
+     A            LSTORE         4P 0       COLHDG('Store') EDTCDE(Z)
+     A            LDEPT     R     P         REFFLD(IDEPT INVMST)
+     A            LSDEPT    R     P         REFFLD(ISDEPT INVMST)
+     A            LCLAS     R     P         REFFLD(ICLAS INVMST)
+     A            LSCLAS    R     P         REFFLD(ISCLAS INVMST)
+     A            LSTYL#    R               REFFLD(ISTYL# INVMST)
+     A*
+     A          K LCOMP
+     A          K LRECTP
+     A          K LSTORE
+     A          K LDEPT
+     A          K LSDEPT
+     A          K LCLAS
+     A          K LSCLAS
+     A          K LSTYL#
+     A          K LCENT
+     A          K LYEAR
+     A          K LMONTH
+     A          K LWEEK
